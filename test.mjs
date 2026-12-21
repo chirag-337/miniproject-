@@ -6,7 +6,7 @@ const src=readFileSync('index.html','utf8').split('<script>')[1].split('</script
 const elements={}
 const context=new Proxy({},{get:()=>()=>{}})
 function element(){return {hidden:true,classList:{toggle(){}},getContext:()=>context,append(){},replaceChildren(){},close(){},showModal(){},value:''}}
-const env={window:{},document:{getElementById:id=>elements[id]??=element(),createElement:element},cancelAnimationFrame(){},assert}
+const env={crypto,AbortSignal,window:{},document:{getElementById:id=>elements[id]??=element(),createElement:element},cancelAnimationFrame(){},assert}
 vm.runInNewContext(src+`
 assert.equal(describe(examples[0].rows[0]).label,'Below')
 assert.equal(describe(examples[0].rows[2]).label,'Above')
@@ -34,6 +34,17 @@ review({kind:'rx',rows:[['?','?','?','?']]},'2026-01-01')
 $('accept').onclick();assert.equal(imported.length,0)
 review({kind:'lab',rows:[row]},'2026-01-01')
 $('accept').onclick();assert.equal(imported.length,1);assert.equal(previous,undefined)
+
+assert.equal(key(['Hb','12','g/dL']),key(['Haemoglobin','12','g/dL']))
+assert.notEqual(key(['PLT','3','U']),key(['Platelets','3','u']))
+assert.throws(()=>checkedVisit({date:'2026-02-31',rows:[row]}))
+assert.throws(()=>checkedVisit({date:'2026-01-01',rows:[row],tasks:[{text:'x',day:'2025-01-01',done:false}]}))
+const snap=snapshot()
+const records=[{report:snap,visit_date:snap.date,revision:'abcdeabc-1234-1234-1234-abcdef123456'}]
+assert.throws(()=>mergeVisits(records,imported))
+assert.equal(mergeVisits(records,[]).length,1)
+assert.throws(()=>mergeVisits([...records,...records],[]))
+assert.equal(checkedVisit({...snap,sample:true,rx:true}).rx,undefined)
 `,env)
 const res={setHeader(){},status(n){this.n=n;return this},json(x){return [this.n,x]}}
 const req={method:'POST',headers:{}}
@@ -51,3 +62,24 @@ assert.deepEqual(await handler(req,res),[200,draft])
 draft={kind:'rx',rows:[['A']]}
 assert.equal((await handler(req,res))[0],422)
 console.log('Passed report logic, canvas calls (mock), draft isolation and mock API tests')
+const {default:config}=await import('./api/config.mjs')
+process.env.SUPABASE_URL='https://test.supabase.co'
+process.env.SUPABASE_PUBLISHABLE_KEY='sb_secret_fake'
+assert.equal(config({},res)[0],503)
+process.env.SUPABASE_PUBLISHABLE_KEY='sb_publishable_fake'
+assert.equal(config({},res)[0],200)
+env.fetch=async(url,opts)=>{
+ assert.equal(opts.headers.Authorization,'Bearer test')
+ assert.ok(!opts.body.includes('owner_id'))
+ return {ok:true,status:200,json:async()=>[{revision:'abcdeabc-1234-1234-1234-abcdef123456'}]}
+}
+await vm.runInNewContext("settings={url:'https://test.supabase.co',key:'fake'};account='test';$('saveVisit').onclick()",env)
+assert.match(elements.cloudMessage.textContent,/Saved snapshot/)
+env.fetch=async(url,opts)=>{
+ assert.equal(opts.method,'PATCH')
+ assert.match(url,/revision=eq/)
+ return {ok:true,status:200,json:async()=>[]}
+}
+await vm.runInNewContext("$('saveVisit').onclick()",env)
+assert.match(elements.cloudMessage.textContent,/Version conflict/)
+console.log('Passed visit backup, alias, configuration and mock save conflict tests')
