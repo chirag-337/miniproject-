@@ -29,3 +29,11 @@ Guest mode requires no credentials. Download an imported visit under My visits a
 For a dedicated empty Supabase project, run supabase/visits.sql once. Set SUPABASE_URL (https://PROJECTREF.supabase.co without a trailing slash) and SUPABASE_PUBLISHABLE_KEY on the host. Never use a secret or service role key. Configure email/password authentication and the site URL for confirmation. Redeploy. Register, confirm by email if requested, then sign in. Save each visit explicitly. Cloud saves include lab values, notes and follow-ups. Session tokens are memory-only. Sign in again after expiry or reload. Back up unsaved edits first. One fictional patient per account, one lab visit per date. Clear session reloads the page without deleting remote rows.
 
 Before demonstrating, test with two separate accounts. Save a fictional lab visit in A. Confirm B cannot see or change it, even for the same date. Reopen A, change a note, save, reload and verify it persists. Use two tabs to confirm a stale update reports a conflict. These are live acceptance checks, separate from the mocked tests. Do not use real health data.
+
+## Using the interface
+- Reports opens the selected visit. Filter values outside the lab interval and expand a test to compare the previous visit. The dot shows position relative to the printed interval and stops at the edge of the scale for extreme values. Read the exact number next to the test name.
+- Upload report opens a separate workflow. Select the report date first. Choose PDF or photo for a synthetic cloud demo, or CSV file to download a template and import locally. Review the draft against the original before accepting it.
+- History holds lab visits and sample prescriptions. Unverified prescriptions remain review-only. Visit plan keeps notes and follow-ups for the selected report. Guest or Account opens sign-in and offline backup.
+- The walkthrough opens separately from the results. The browser checks below do not test recording or voice output.
+
+For a headless Linux UI test, install playwright-core@1.55.0 and @sparticuz/chromium@140.0.0 as temporary test dependencies and run node browser-test.mjs. The test serves the real HTML through a browser route and simulates remote responses. No account, API credentials or patient data are required. This is separate from live service verification.
