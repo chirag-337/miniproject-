@@ -1,0 +1,65 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MediTalk · Report studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7f6;color:#133634;font:16px/1.5 system-ui}main{max-width:1150px;margin:auto;padding:4vw}header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding-bottom:24px;border-bottom:1px solid #d6e2df}strong{font-size:24px;letter-spacing:-1px}b{color:#087969}small{color:#486961}h1{font-size:clamp(32px,5vw,54px);letter-spacing:-.05em;line-height:1.1;margin:42px 0 12px}section{display:grid;grid-template-columns:2fr 1fr;gap:24px;margin:32px 0}article{background:white;padding:20px;border-radius:20px;border:1px solid #dae6e1}canvas{width:100%;border-radius:12px;display:block;margin-bottom:18px}button,label,a{display:inline-block;font:600 14px system-ui;padding:12px 16px;background:#086e60;color:white;border:0;border-radius:10px;cursor:pointer;text-decoration:none}label,button+button{background:#e2f3ed;color:#12594d}button:disabled{opacity:.45}p{color:#45635e}li{margin:14px 0}ul{padding-left:20px}summary{cursor:pointer}code{overflow-wrap:anywhere}input{width:100%;margin:12px 0}a[hidden]{display:none}@media(max-width:800px){section{grid-template-columns:1fr}}
+</style><main><header><strong>✳ Medi<b>Talk</b></strong><small>REPORT STUDIO &nbsp; / &nbsp; LOCAL DEMO</small></header>
+<h1>Your report, one result at a time.</h1>
+<p>Explore the fictional sample or open a test CSV. Everything stays in this browser.</p>
+<section><article><canvas id="screen" width="1280" height="720" aria-label="Animated comparison with the supplied lab intervals"></canvas>
+<footer><button id="play">▶ Play walkthrough</button><button id="save">Export WebM</button><a hidden id="link" download="meditalk.webm">Download video</a></footer><p id="msg" role="status"></p></article>
+<article><b id="title">Fictional sample</b><ul id="rows"></ul><label for="file">Open test CSV</label><input type="file" id="file" accept=".csv"><details><summary>CSV format</summary><p>Use fictional data only. Include 1–12 rows with the lab's supplied lower and upper limits. No quotes or commas inside fields.</p><code>test,value,unit,low,high<br>Haemoglobin,11.2,g/dL,12,16</code></details></article></section>
+<small>Educational prototype · Compares numbers with the interval in the file. It cannot determine a diagnosis or recommend treatment. Videos are silent.</small></main>
+<script>
+const $=id=>document.getElementById(id), c=$('screen'),g=c.getContext('2d'),play=$('play'),save=$('save'),file=$('file'),link=$('link'),msg=$('msg')
+let data,frame,recording=false
+const compare=([n,v,u,l,h])=>+v<+l?'Below':+v>+h?'Above':'Within'
+function load(text,title){
+ const [head,...lines]=text.trim().split(/\r?\n/)
+ if(head.trim().toLowerCase()!=='test,value,unit,low,high'||!lines.length||lines.length>12)throw Error('Check the CSV header and row count.')
+ const parsed=lines.map((line,i)=>{
+ const a=line.split(',').map(x=>x.trim()),[n,v,u,l,h]=a
+ if(a.length!==5||!n||!u||n.length>36||u.length>14||line.includes('"')||![v,l,h].every(x=>/^-?\d{1,9}(\.\d{1,6})?$/.test(x))||+l>=+h)throw Error('Check row '+(i+2)+'. Expected a test, number, unit and two increasing limits.')
+ return a})
+ data=parsed;$('title').textContent=title
+ $('rows').replaceChildren(...data.map(a=>{const li=document.createElement('li');li.textContent=a[0]+' · '+a[1]+' '+a[2]+' — '+compare(a).toLowerCase()+' '+a[3]+' to '+a[4];return li}))
+ msg.textContent=data.length+' results · '+data.length*5+' seconds'
+ draw(1500)
+}
+function draw(t){
+ const i=Math.min(data.length-1,Math.floor(t/5000)),a=data[i],[n,v,u,l,h]=a
+ const progress=Math.min(1,(t-i*5000)/1500), span=h-l,min=Math.min(+v,+l)-span*.35,max=Math.max(+v,+h)+span*.35
+ const x=num=>100+1080*(num-min)/(max-min)
+ function rect(x,y,w,h,color){g.fillStyle=color;g.fillRect(x,y,w,h)}
+ function txt(str,x,y,size,color='#fff',width=1100){g.fillStyle=color;g.font='600 '+size+'px sans-serif';g.fillText(str,x,y,width)}
+ rect(0,0,1280,720,'#123936');txt('✳  MediTalk',80,84,34,'#8de7c6');txt('RESULT  '+(i+1)+' / '+data.length,960,84,26)
+ txt(n,80,200,60);txt(v+' '+u,80,310,75,'#a6f3d4')
+ rect(100,392,1080,22,'#53726d');rect(x(l),392,x(h)-x(l),22,'#91e8c1')
+ g.beginPath();g.arc(100+(x(v)-100)*(1-(1-progress)**3),403,22,0,Math.PI*2);g.fillStyle='#ffda90';g.fill()
+ txt('Lab interval   '+l+' to '+h+' '+u,80,505,36,'#a6f3d4')
+ txt(compare(a)+' the interval shown in your report.',80,600,43)
+ rect(0,708,1280*t/(5000*data.length),12,'#ffda90')
+}
+function reset(){cancelAnimationFrame(frame);play.textContent='▶ Play walkthrough';file.disabled=play.disabled=false;save.disabled=!supported;recording=false}
+const supported=!!c.captureStream&&!!window.MediaRecorder&&MediaRecorder.isTypeSupported('video/webm')
+function start(exporting){
+ if(recording)return
+ if(play.textContent==='Stop'){reset();draw(1500);if(!exporting)return}
+ let rec,stream
+ if(exporting){
+ try{
+ stream=c.captureStream(24);rec=new MediaRecorder(stream,{mimeType:'video/webm'})
+ const parts=[];rec.ondataavailable=e=>parts.push(e.data)
+ rec.onstop=()=>{stream.getTracks().forEach(x=>x.stop());if(parts.length){link.href=URL.createObjectURL(new Blob(parts,{type:'video/webm'}));link.hidden=false;msg.textContent='Video ready.'}else msg.textContent='Export failed.';reset()}
+ rec.start();recording=true;play.disabled=true;msg.textContent='Recording… keep this tab visible.';link.hidden=true;URL.revokeObjectURL(link.href)
+ }catch{stream?.getTracks().forEach(x=>x.stop());msg.textContent='Export unavailable. Try Chrome.';return}
+ }else play.textContent='Stop'
+ file.disabled=save.disabled=true
+ const begin=performance.now(),duration=data.length*5000
+ function tick(now){const t=Math.min(duration,Math.max(0,now-begin));draw(t);if(t<duration)frame=requestAnimationFrame(tick);else if(rec)rec.stop();else reset()}
+ frame=requestAnimationFrame(tick)
+}
+play.onclick=()=>start(false);save.onclick=()=>start(true)
+file.onchange=async()=>{const f=file.files[0];if(!f)return;reset();link.hidden=true;URL.revokeObjectURL(link.href)
+ try{if(f.size>16384)throw Error('File too large.');load(await f.text(),'Imported test results')}
+ catch(e){msg.textContent=e.message+' Import rejected. Previous results remain.';file.value=''}}
+reset();load('test,value,unit,low,high\nHaemoglobin,11.2,g/dL,12,16\nPlatelets,245,10^9/L,150,450\nWhite blood cells,12,10^9/L,4,11','Fictional sample')
+</script></html>
