@@ -1,19 +1,33 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MediTalk | Report studio</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MediTalk · My reports</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f6f7f2;color:#143e38;font:15px/1.55 system-ui}main{max-width:1180px;margin:auto;padding:0 4% 48px}header,.bar,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding:24px 0;border-bottom:1px solid #d9e0d9}strong{font-size:24px;letter-spacing:-1px}b{color:#087465}small,.tag{font-size:12px;color:#506963}.tag{background:#e2ece5;padding:6px 12px;border-radius:40px;font-weight:650}nav{justify-content:start;margin:24px 0}h1{font-size:clamp(34px,5vw,54px);line-height:1.1;letter-spacing:-.05em;margin:28px 0 10px}h2{font-size:21px;letter-spacing:-.03em;margin:0 0 12px}p{color:#47625e;margin:8px 0 16px}.grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(285px,1fr);gap:20px;margin:24px 0}article,details{background:white;border:1px solid #dde4dc;border-radius:20px;padding:20px;margin:0 0 18px}canvas{width:100%;display:block;border-radius:14px;margin-bottom:16px}button,a,select,input{font:600 14px system-ui;border:0;border-radius:10px;padding:11px 14px;max-width:100%}button,a,summary,select{cursor:pointer}button,a{background:#0b695c;color:white;text-decoration:none}button.secondary,nav button{background:#e6eee8;color:#215149}nav button.active{background:#173f37;color:white}button:disabled{opacity:.45;cursor:default}input,select{background:#f5f7f4;border:1px solid #dae2dc;color:inherit}input{width:100%;margin:6px 0 12px;font-weight:400}input[type=checkbox]{width:auto}button:hover{filter:brightness(.93)}.line{padding:14px 0;border-top:1px solid #e2e8e1;overflow-wrap:anywhere}.line p{margin:3px 0}summary{font-weight:650}code{overflow-wrap:anywhere}#status{color:#894423;font-weight:600}#history button{margin:4px}dialog{width:min(94%,820px);max-height:85vh;border:0;border-radius:18px;color:inherit;padding:24px}dialog::backdrop{background:#062a24aa}.edit{display:grid;grid-template-columns:2fr repeat(4,1fr);gap:6px}.edit input{min-width:0;padding:8px}aside{min-width:0}.notice{border-left:4px solid #d39b40;background:#fff4dd;padding:12px;color:#624515}#entries{max-height:510px;overflow:auto}[hidden]{display:none!important}
-@media(max-width:820px){.grid{grid-template-columns:1fr}article{padding:14px}.edit{grid-template-columns:1fr 1fr}.edit label:first-child{grid-column:1/-1}nav{gap:5px}button,nav button{padding:10px;font-size:13px}}
-@media print{header,nav,button,aside,canvas,select,details,#status,.bar,a,small{display:none!important}#entries{max-height:none;overflow:visible}.grid{display:block}}
-#visitPlan hr{border:0;border-top:1px solid #dde4dc;margin:24px 0}#visitPlan .line button{margin:8px 6px 0 0;padding:6px 10px;font-size:12px}#visitPlan .line label{display:block}#visitPlan .line input{width:auto}#visitPlan h2{margin:0}#unclear{margin-top:10px}@media print{.noPrint,#feedback{display:none}}
+*{box-sizing:border-box}body{margin:0;background:#f6f8fa;color:#192f40;font:15px/1.55 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;--mint:#00796e;--muted:#53687a;--edge:#e1e7ec}
+[hidden]{display:none!important}button,input,select,a{font:inherit}button,a,summary,select{cursor:pointer}button,a{border:0;background:var(--mint);color:white;font-weight:600;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:42px;padding:10px 17px;border-radius:10px;text-decoration:none}button:hover,a:hover{filter:brightness(.92)}button:disabled{opacity:.5;cursor:default}button.secondary,select{background:#eff4f5;color:#294656}button.flat,a{background:transparent;color:var(--mint);padding:4px 0}button.flat:hover,a:hover{text-decoration:underline}button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #4188e1;outline-offset:3px}
+header{background:white;border-bottom:1px solid var(--edge)}.wrap,main{width:min(1140px,92%);margin:auto}.wrap,.bar,nav,.brand,.meta,.actions,.row,.toolbar{display:flex;align-items:center;gap:12px}.bar,.wrap,.toolbar{justify-content:space-between}.bar,.actions,.meta{flex-wrap:wrap}.wrap{height:78px}.brand{font-weight:750;font-size:24px;letter-spacing:-1px;gap:9px}.brand svg{width:35px;height:35px}svg{width:19px;height:19px;flex:none}nav{gap:22px;height:100%}nav button{padding:0 5px;height:100%;border-bottom:3px solid transparent;border-radius:0;background:white;color:var(--muted)}nav button.active{border-color:var(--mint);color:var(--mint)}#profile{background:#fff;color:#284556;border:1px solid var(--edge);border-radius:30px;padding:6px 14px 6px 7px}.avatar,.ico{display:grid;place-items:center;background:#e0f3ef;color:#007266;border-radius:50%;width:30px;height:30px;flex:none}
+main{padding:42px 0}.toolbar{margin-bottom:28px}h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,3.2vw,42px);font-weight:680;line-height:1.16;letter-spacing:-1.6px}h2{font-size:20px;line-height:1.35;letter-spacing:-.55px}h3{font-size:16px}p,small,.meta,footer{color:var(--muted)}p{margin:8px 0 14px}small,footer{font-size:13px}.meta{margin-top:11px;font-size:14px;gap:9px}.meta svg{width:16px}.tag,.pill{display:inline-flex;align-items:center;gap:5px;background:#edf1f5;border-radius:6px;font-size:12px;line-height:1.5;font-weight:600;padding:4px 9px;color:#506375}.primary{min-height:48px;padding:0 21px;box-shadow:0 3px 6px #07595015}
+.layout{display:grid;grid-template-columns:minmax(0,2.13fr) minmax(300px,1fr);gap:24px;align-items:start}article,.panel,dialog{background:white;border-radius:18px;border:1px solid var(--edge);padding:25px;min-width:0;box-shadow:0 3px 7px #263d4f04;margin-bottom:20px}.filters{display:flex;gap:5px;background:#f0f4f6;border-radius:9px;padding:4px}.filters button{font-size:13px;background:transparent;color:var(--muted);padding:6px 10px;min-height:32px;border-radius:7px}.filters .active{background:white;color:var(--mint);box-shadow:0 1px 4px #1831411c}
+.result{border-top:1px solid var(--edge);padding:20px 0 0}.result:has(+.result){padding-bottom:20px}.insight{padding-bottom:18px}.result:last-child{padding-bottom:4px}.result[open]+.insight{display:none}.result[open]{padding-bottom:18px}.result summary:hover .test{color:var(--mint)}#entries{margin-top:19px}.result summary{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(120px,.85fr) 94px 16px;gap:18px;align-items:center;list-style:none}summary::-webkit-details-marker{display:none}.row{min-width:0}.ico{width:42px;height:42px;border-radius:13px}.ico svg{width:23px;height:23px}.pink{background:#fcecef;color:#b34a65}.blue{background:#eaf1ff;color:#4468b7}.purple{background:#f1edff;color:#7252b5}.row>div{min-width:0;overflow-wrap:anywhere}.test{font-size:16px;font-weight:650;overflow-wrap:anywhere}.number{display:block;font-size:22px;line-height:1.5;letter-spacing:-.5px}.number small{font-weight:400;letter-spacing:0}.gauge{height:7px;background:linear-gradient(90deg,#f4d9a4 24%,white 24% 25%,#80cabe 25% 75%,white 75% 76%,#f4d9a4 76%);border-radius:8px;position:relative;margin:10px 0}.gauge i{position:absolute;top:50%;width:14px;height:14px;transform:translate(-50%,-50%);background:#223848;border:2px solid white;box-shadow:0 0 0 1px #192f4050;border-radius:50%}.range small{display:block;text-align:center;font-size:12px}.pill{justify-self:start;border-radius:30px;font-size:13px;padding:5px 10px;background:#fff1d9;color:#895007}.Within{background:#e0f5ee;color:#006b55}.chev{color:#6b7e8c;transition:transform .2s}details[open] .chev{transform:rotate(180deg)}.answer{background:#f5f8fa;padding:16px;border-radius:12px;margin-top:17px}.answer p{margin:3px 0}.insight{font-size:14px;color:var(--muted);margin:12px 0 0 54px}.callout{background:#ddf3ec;border:1px solid #c9ebe2;color:#10473f;position:relative;overflow:hidden}.callout p{font-size:14px;color:#39635f;max-width:77%;margin:10px 0 18px}.callout h2{max-width:68%;font-size:23px}.callout svg.book{position:absolute;right:5px;top:13px;width:32%;height:auto}.callout button{background:white;color:#006e63}.history{width:100%;background:white;color:inherit;text-align:left;justify-content:start;gap:12px;border-top:1px solid var(--edge);border-radius:0;padding:16px 0}.history small{display:block;font-weight:400}.history svg:last-child{margin-left:auto}.history.sel{color:#00766b}#history{margin-top:14px}#history .history:last-child{padding-bottom:0}.explain{display:flex;gap:10px;margin:0 4px;font-size:14px;color:var(--muted)}footer{border-top:1px solid var(--edge);padding:18px 0;margin-top:28px}footer a{min-height:0;font-size:inherit}
+.line{padding:14px 0;border-top:1px solid var(--edge);overflow-wrap:anywhere}input,select{font-size:15px;padding:11px;border-radius:9px;border:1px solid #ced9df;background:white;color:inherit;width:100%;margin:6px 0 15px}input[type=checkbox]{width:auto;accent-color:var(--mint)}label{font-size:14px;font-weight:550}#visitPlan .line button{margin:8px 6px 0 0;font-size:13px;padding:5px 12px;min-height:34px}hr{border:0;border-top:1px solid var(--edge);margin:25px 0}#questions{counter-reset:q}#questions p{border-top:1px solid var(--edge);padding-top:16px}#questions p:before{counter-increment:q;content:counter(q) ". ";color:var(--mint);font-weight:bold}dialog{margin:auto;width:min(94%,700px);color:inherit;max-height:90dvh}dialog::backdrop{background:#0e2b3d66}.edit{display:grid;grid-template-columns:2fr repeat(4,1fr);gap:6px}.edit label{min-width:0}.notice,#status:not(:empty),#error:not(:empty){background:#fff4df;color:#754706;padding:12px;border-radius:8px;margin:14px 0}.drop{padding:22px;background:#f4faf9;border:1px dashed #78b2a9;margin:5px 0 16px;border-radius:12px}.drop input{margin-bottom:0}.close{background:#eff4f6;color:#294656;border-radius:50%;width:40px;min-height:40px;font-size:21px}#vault{box-shadow:none;border:none;margin:0;padding:0}canvas{width:100%;border-radius:12px;margin:18px 0}#voice{width:auto;margin:0}#fields{overflow-wrap:anywhere}#source{margin-bottom:12px}.detailsLink{margin-top:17px}#summary{font-size:15px}#timeline,#accountPage,#upload{max-width:700px;margin:auto}code{overflow-wrap:anywhere}.footrow{border-top:1px solid var(--edge);margin-top:20px;padding-top:16px}#status:empty{display:none}
+@media(max-width:960px){.layout{grid-template-columns:1fr}aside{display:grid;grid-template-columns:1fr 1fr;gap:18px}nav{gap:9px}.wrap{height:70px}.callout svg.book{max-width:110px}}
+@media(max-width:710px){.wrap{height:auto;flex-wrap:wrap;padding-top:15px;gap:8px}nav{order:3;justify-content:space-between;width:100%;gap:2px}nav button{font-size:13px;height:50px;padding:0 3px;gap:5px}nav svg{width:16px}main{padding:25px 0}.toolbar{align-items:start;flex-direction:column;margin-bottom:17px}.primary{width:100%;min-height:44px}article,.panel,dialog{padding:17px;border-radius:14px}aside{display:block}.layout{gap:14px}.result summary{grid-template-columns:1fr auto 18px;gap:10px}.range{grid-column:1/-1;grid-row:2}.range small{text-align:left}.insight{margin:8px 0 0}.ico{width:34px;height:34px}.test{font-size:15px}.row{gap:8px}.pill{font-size:12px;padding:4px 7px}.edit{grid-template-columns:1fr 1fr}.edit label:first-child{grid-column:1/-1}.edit input{margin:0}.edit{margin-bottom:15px}h1{font-size:31px}#summary{font-size:14px}.brand{font-size:21px}.result{padding:16px 0 0}.callout p{max-width:70%}.filters button{font-size:12px}.meta{font-size:13px}}
+@media print{header,button,aside,dialog,footer,form,.filters,.noPrint,.explain,.footrow{display:none!important}.layout{display:block}article{break-inside:avoid}main{width:100%;padding:0}}
 </style>
-<main><header><strong>✳ Medi<b>Talk</b></strong><span class="tag">Student demo · Fictional data only</span></header>
-<nav><button id="lab" class="active">Before consultation</button><button id="rx">After consultation</button><button id="clear">Clear session</button></nav>
-<h1 id="heading"></h1><p id="intro"></p>
-<div class="grid"><div><article><canvas id="screen" width="1280" height="720" aria-label="Animated report walkthrough"></canvas>
-<div class="bar"><button id="play">▶ Play</button><select id="voice" aria-label="Playback narration"><option value="">Silent</option><option value="en">English voice</option><option value="kn">ಕನ್ನಡ voice</option></select><button class="secondary" id="save">Export WebM</button><a id="link" hidden download="meditalk.webm">Download</a></div>
-<p id="msg" role="status"></p><small>Export is silent. Playback uses available on-device voices.</small></article>
-<article><div class="bar"><h2 id="summary"></h2><button class="secondary" onclick="window.print()">Print notes</button></div><div id="entries"></div></article><article><h2>Questions for your clinician</h2><div id="questions"></div></article><article id="visitPlan">
+<header><div class="wrap"><div class="brand"><svg viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#00796e"/><path fill="#fff" d="M14 6h8v8h8v8h-8v8h-8v-8H6v-8h8z"/><path d="M6 18h8l2-4 3 8 2-4h9" stroke="#00796e" stroke-width="2" fill="none"/></svg>MediTalk</div>
+<nav><button id="lab"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg> Reports</button><button id="timelineBtn"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 9-9A9 9 0 0 0 3 12M12 7v5l4 2"/></svg> History</button><button id="planBtn"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M8 4H5v17h14V4h-3M9 2h6v4H9zM9 11h6M9 15h4"/></svg> Visit plan</button></nav>
+<button id="profile"><span class="avatar"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M8 8a4 4 0 1 0 8 0 4 4 0 1 0-8 0M4 21v-2c0-6 16-6 16 0v2"/></svg></span><span id="identity">Guest</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button></div></header>
+<main>
+<div class="toolbar"><div><h1 id="heading"></h1><div class="meta"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 5h16v16H4zM4 10h16M8 3v4m8-4v4"/></svg> <span id="stamp"></span><span class="tag" id="badge"></span></div></div><button class="primary" id="new"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 16V3m-6 6 6-6 6 6M4 15v5h16v-5"/></svg> Upload report</button></div>
+<section id="home" class="layout">
+<div><article><div class="bar"><h2 id="title">Test results</h2><div class="filters" id="filters"><button class="active" aria-pressed="true" id="all">All</button><button aria-pressed="false" id="outside">Outside range</button></div></div>
+<div id="entries"></div><div class="bar footrow"><button class="flat" id="walk"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M10 8l6 4-6 4z"/></svg> View walkthrough</button><button class="flat" onclick="window.print()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6z"/></svg> Print results</button></div></article>
+<div class="explain"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M12 11v5M12 7v.5"/></svg> <span id="intro"></span></div></div>
+<aside><article class="callout">
+<svg class="book" aria-hidden="true" viewBox="0 0 120 125"><circle cx="63" cy="62" r="48" fill="#bde5da"/><g transform="rotate(12 62 62)"><rect x="29" y="20" width="63" height="84" rx="9" fill="#168779"/><rect x="34" y="26" width="53" height="72" rx="5" fill="white"/><rect x="48" y="16" width="26" height="15" rx="4" fill="#165b55"/><path d="M55 46h24M55 61h24M55 76h24" stroke="#a2c9c4" stroke-width="4" stroke-linecap="round"/><path d="m40 44 3 4 6-7m-9 18 3 4 6-7m-9 18 3 4 6-7" fill="none" stroke="#118577" stroke-width="3"/></g><circle cx="88" cy="89" r="18" fill="#fff" stroke="#ddf3ec" stroke-width="3"/><path d="M88 80v18m-9-9h18" stroke="#00796e" stroke-width="5"/></svg>
+<h2>Prepare for your visit</h2><p>Keep questions, notes and follow-ups together for this report.</p><button id="planOpen">Open visit plan <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button></article>
+<article><div class="bar"><h2>Recent reports</h2><button class="flat" id="more">View all</button></div><div id="history"></div></article></aside></section>
+<section id="timeline" hidden><article><h2>Report history</h2><p>Choose a report to see its results and visit plan. Samples are separate from your uploads.</p><div id="fullHistory"></div></article><article><h2>Prescription review</h2><p>Try a fictional draft with missing details. Unverified medicines cannot create reminders.</p><button id="unclear" class="secondary">Review sample draft</button></article></section>
+<section id="plan" class="layout" hidden><div><article id="visitPlan">
 <div class="bar"><h2>Visit notebook</h2><span class="tag" id="progress"></span></div>
-<p id="scope"></p>
+<p id="scope"></p><div class="bar"><button id="toAccount" class="flat">Save or back up this visit →</button></div>
 <form id="noteForm" class="noPrint">
 <label>Question or note<input id="note" required maxlength="240" autocomplete="off" placeholder="What would I like to ask?"></label>
 <button>Add to visit</button></form>
@@ -27,24 +41,29 @@
 <button>Add follow-up</button></form>
 <div id="tasks"></div><p id="feedback" role="status"></p>
 <button class="secondary" id="downloadNotes">Save visit summary (.txt)</button>
-</article>
-</div>
-<aside><article id="vault"><h2>My visits</h2>
+</article></div><article><h2>Questions for your clinician</h2><div id="questions"></div><button class="flat" onclick="window.print()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6z"/></svg> Print plan</button></article></section>
+<section id="accountPage" hidden><article><article id="vault"><h2>My visits</h2><p class="notice" id="storageHint"></p>
 <p>One fictional patient per account. Save a checked lab visit with its notes and follow-ups. Original files and prescription drafts stay out of the timeline.</p>
 <form id="login"><label>Email<input type="email" id="email" required autocomplete="username"></label>
 <label>Password<input type="password" id="password" required minlength="8" autocomplete="current-password"></label>
 <div class="bar"><button>Sign in</button><button class="secondary" id="join">Register</button></div></form>
 <div id="signed" hidden><div class="bar"><button id="saveVisit">Save this visit</button><button class="secondary" id="exit">Sign out</button></div></div>
 <p role="status" id="cloudMessage">Guest mode · Save a backup before reloading.</p>
-<details><summary>Offline backup</summary><p>One checked visit per file. Unencrypted JSON for fictional data only.</p><button id="backup">Download visit</button><label>Restore visit<input type="file" id="restore" accept=".json"></label></details></article>
-<article><h2>Try a report</h2><p>Switch between two fictional visits to compare matching tests.</p><div class="bar"><button id="sample">Latest visit</button><button id="past" class="secondary">Earlier visit</button></div><p></p><button class="secondary" id="prescription">Prescription sample</button><button class="secondary" id="unclear">Try unclear handwriting draft</button></article>
-<article><h2>Open a document</h2><label>Visit date<input id="date" type="date"></label>
-<label>Lab CSV · processed here<input type="file" id="csv" accept=".csv"></label>
-<details><summary>CSV example</summary><code>test,value,unit,low,high<br>Haemoglobin,11.2,g/dL,12,16</code><p>Up to 30 rows. Use simple decimals and no quotes or embedded commas.</p></details>
-<details><summary>PDF or photo · cloud reader</summary><p>Only synthetic examples. Sends the complete file to Gemini through our server. Extraction may miss or misread entries.</p><input type="file" id="doc" accept="application/pdf,image/jpeg,image/png"><input type="password" id="code" placeholder="Demo access code" autocomplete="off"><label><input type="checkbox" id="consent"> This is a fictional document.</label><br><button id="read">Extract draft</button></details>
-<div id="status" role="alert"></div></article>
-<article><h2>Session timeline</h2><div id="history"></div><small>Unsaved imports disappear on reload. Samples are separate.</small></article></aside></div>
-<small>Sample definitions from <a style="background:none;color:inherit;padding:0;text-decoration:underline" href="https://medlineplus.gov/lab-tests/complete-blood-count-cbc/" target="_blank" rel="noreferrer">MedlinePlus</a>. Educational prototype. No diagnosis, treatment or automated medication instructions. Check the complete original with a qualified professional.</small></main>
+<details><summary>Offline backup</summary><p>One checked visit per file. Unencrypted JSON for fictional data only.</p><button id="backup">Download visit</button><label>Restore visit<input type="file" id="restore" accept=".json"></label></details></article><hr><button id="clear" class="secondary">Clear session</button></article></section>
+<section id="upload" hidden><article><div class="bar"><h2>Choose a document</h2><button id="back" class="flat">Cancel</button></div>
+<p>Use fictional data only. You’ll review the extracted details before adding a report.</p>
+<label>Report date<input id="date" required max="9999-12-31" type="date"></label>
+<div class="filters"><button id="cloudTab" class="active">PDF or photo</button><button id="csvTab">CSV file</button></div>
+<div id="cloudBox"><p>Gemini reads one report or prescription at a time. Check the draft for missing or incorrect details.</p>
+<div class="drop"><label>PDF, JPG or PNG · up to 3 MB<input type="file" id="doc" accept="application/pdf,image/jpeg,image/png"></label></div>
+<label>Demo access code<input type="password" id="code" autocomplete="off" placeholder="Provided by the demo organiser"></label>
+<label><input type="checkbox" id="consent"> This is fictional and can be sent to Gemini.</label><br><button id="read"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5M3 12h18"/></svg> Extract draft</button></div>
+<div id="csvBox" hidden><p>Read a lab report on your device without an access code.</p><div class="drop"><label>CSV · up to 30 results<input type="file" id="csv" accept=".csv"></label></div><button id="template" class="flat"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3v13m-5-5 5 5 5-5M4 19v2h16v-2"/></svg> Download example CSV</button><p>Column order</p><code>test,value,unit,low,high</code></div>
+<div id="status" role="alert"></div></article></section>
+<footer>Student demo · Fictional documents only. Check results with a clinician. Sample explanations from <a target="_blank" rel="noreferrer" href="https://medlineplus.gov/lab-tests/complete-blood-count-cbc/">MedlinePlus</a>.</footer></main>
+<dialog id="viewer"><div class="bar"><h2 id="summary"></h2><button class="close" id="dismiss" aria-label="Close walkthrough">×</button></div><canvas id="screen" width="1280" height="720" aria-label="Animated report walkthrough"></canvas>
+<div class="bar"><button id="play">▶ Play</button><select id="voice" aria-label="Playback narration"><option value="">Silent</option><option value="en">English voice</option><option value="kn">ಕನ್ನಡ voice</option></select><button class="secondary" id="save">Export WebM</button><a id="link" hidden download="meditalk.webm">Download</a></div>
+<p id="msg" role="status"></p><small>Export is silent. Playback uses available on-device voices.</small></dialog>
 <dialog id="review"><h2>Check against your original</h2><p class="notice">Compare every row, unit and interval. Missing rows may go undetected. Unclear prescriptions must be reviewed by a pharmacist or prescriber.</p><div id="source"></div><div id="fields"></div><p id="error" role="alert"></p><div class="bar"><button id="accept">Use checked lab values</button><button id="cancel" class="secondary">Discard</button></div></dialog>
 <script>
 'use strict'
@@ -93,24 +112,83 @@ function add(id,tag,text,cls=''){
  const e=document.createElement(tag);e.textContent=text;e.className=cls;$(id).append(e);return e
 }
 function clearLink(){if(!$('link').hidden)URL.revokeObjectURL($('link').href);$('link').hidden=true}
+const dayLabel=d=>new Date(d+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})
+function page(id){
+ if(recording)return
+ const pages=['home','timeline','plan','accountPage','upload']
+ for(const p of pages)$(p).hidden=p!==id
+ if(id==='accountPage')$('storageHint').textContent=current.sample?'Sample visits cannot be saved. Upload a lab report first.':'Selected lab report · '+dayLabel(current.date)
+ for(const [j,btn] of ['lab','timelineBtn','planBtn','profile'].entries())$(btn).classList.toggle('active',id===pages[j])
+ const title=current.rx?'Prescription':current.sample?'Blood test results':'Lab results'
+ $('heading').textContent=({home:title,timeline:'Your history',plan:'Visit plan',accountPage:'Account & backups',upload:'Upload report'})[id]
+ $('stamp').textContent=id==='timeline'?'All visits':id==='upload'?'Lab report or prescription':id==='accountPage'?'Visit storage':dayLabel(current.date)
+ $('badge').textContent=['home','plan'].includes(id)?(current.sample?'Sample report':'Imported report'):'Fictional data only'
+ $('new').hidden=id==='upload'
+ window.scrollTo?.(0,0)
+}
+for(const [btn,p] of Object.entries({lab:'home',timelineBtn:'timeline',more:'timeline',planBtn:'plan',planOpen:'plan',profile:'accountPage',toAccount:'accountPage',new:'upload',back:'home'}))$(btn).onclick=()=>page(p)
+function tab(csv){
+ $('cloudBox').hidden=csv;$('csvBox').hidden=!csv
+ $('csvTab').classList.toggle('active',csv);$('cloudTab').classList.toggle('active',!csv);$('status').textContent=''
+}
+$('cloudTab').onclick=()=>tab(false);$('csvTab').onclick=()=>tab(true)
+$('walk').onclick=()=>$('viewer').showModal()
+$('dismiss').onclick=()=>$('viewer').close()
+$('viewer').oncancel=e=>{if(recording)e.preventDefault()}
+$('viewer').onclose=()=>stop()
+$('template').onclick=()=>download('test,value,unit,low,high\n'+examples[0].rows.map(r=>r.join(',')).join('\n'),'text/csv','sample.csv')
+function escapeHTML(x){return String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')}
+function position(r){
+ const [,v,,l,h]=r
+ return Math.max(3,Math.min(97,25+50*(v-l)/(h-l)))
+}
+function results(onlyOutside){
+ const rx=current.rx,rows=current.rows
+ $('entries').replaceChildren()
+ $('filters').hidden=!!rx
+ $('title').textContent=rx?'Fictional schedule':'Test results'
+ const out=rx?0:rows.filter(r=>describe(r).label!=='Within').length
+ $('all').textContent='All ('+rows.length+')';$('outside').textContent='Outside range ('+out+')'
+ $('all').setAttribute?.('aria-pressed',String(!onlyOutside));$('outside').setAttribute?.('aria-pressed',String(onlyOutside));$('all').classList.toggle('active',!onlyOutside);$('outside').classList.toggle('active',onlyOutside)
+ if(onlyOutside&&!out)add('entries','p','No results outside the supplied intervals.')
+ for(const r of rows){
+ if(rx){
+ const line=add('entries','div',r.join(' · '),'line')
+ const label=document.createElement('label'),box=document.createElement('input');box.type='checkbox'
+ label.append(box,' Reviewed this example');line.append(document.createElement('br'),label);continue
+ }
+ const status=describe(r).label
+ if(onlyOutside&&status==='Within')continue
+ const [n,v,u,l,h]=r.map(escapeHTML)
+ const icon=({'haemoglobin':'<span class="ico pink"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2C10 6 5 10 5 14a7 7 0 0 0 14 0c0-4-5-8-7-12zM9 14q0 3 3 3"/></svg></span>',platelets:'<span class="ico purple"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 8a4 4 0 1 0 8 0 4 4 0 0 0-8 0M14 7a3 3 0 1 0 6 0 3 3 0 0 0-6 0M9 17a5 4 0 1 0 10 0 5 4 0 1 0-10 0"/></svg></span>','white blood cells':'<span class="ico blue"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2l8 4v6q0 6-8 10-8-4-8-10V6zM9 12l2 2 4-5"/></svg></span>'})[canonical(r[0])]
+ const line=add('entries','details','','result')
+ const prev=comparison(r,previous)
+ line.innerHTML='<summary><div class="row">'+(typeof icon==='string'?icon:'<span class="ico"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6M9 17h4"/></svg></span>')+'<div><div class="test">'+n+'</div><strong class="number">'+v+' <small>'+u+'</small></strong></div></div><div class="range"><div class="gauge" aria-hidden="true"><i style="left:'+position(r)+'%"></i></div><small>Lab range '+l+' – '+h+'</small></div><span class="pill '+status+'">'+({Below:'↓ Below',Within:'✓ Within',Above:'↑ Above'})[status]+'</span><span class="chev"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="answer"><p>'+escapeHTML(describe(r).en)+'</p><p>'+escapeHTML(prev||(previous?'No matching test and unit at the previous visit.':'No earlier report available.'))+'</p></div>'
+ const tip=gloss(r[0])
+ if(tip){const el=document.createElement('p');el.className='insight';el.textContent=tip;line.after?.(el)}
+ }
+}
+$('outside').onclick=()=>results(true);$('all').onclick=()=>results(false)
 function show(report){
  if(recording)return
  stop();clearLink();current=report
+ $('toAccount').hidden=!!report.sample
  const rx=!!report.rx
  previous=(report.sample?examples:imported).filter(p=>!p.rx&&p.date<report.date).sort((a,b)=>b.date.localeCompare(a.date))[0]
- $('lab').classList.toggle('active',!rx);$('rx').classList.toggle('active',rx)
- $('heading').textContent=rx?'Review your prescription.':'Your results, one at a time.'
- $('intro').textContent=rx?'Fictional schedule for demonstration only. Uploaded prescriptions remain locked drafts.':'Compare each value with the interval printed by the lab. A change alone cannot explain its cause.'
- $('summary').textContent=(report.sample?'Sample · ':'Checked import · ')+report.date
- for(const id of ['entries','history','questions'])$(id).replaceChildren()
- report.rows.forEach(r=>{
- const row=add('entries','div',rx?r.join(' · '):describe(r).en,'line')
- if(!rx&&previous){const p=document.createElement('p');p.textContent=comparison(r,previous)||'No matching test and unit at the prior visit.';row.append(p)}
- if(rx){const box=document.createElement('input');box.type='checkbox';const label=document.createElement('label');label.append(box,' Reviewed this example');row.append(document.createElement('br'),label)}
- })
+ page('home')
+ $('intro').textContent=rx?'These are made-up examples. Uploaded prescriptions stay in review.':'Select a test to see its previous value. The green band shows the range printed by the lab. A result outside that range does not explain the cause.'
+ $('summary').textContent=(report.sample?'Sample · ':'Checked import · ')+dayLabel(report.date)
+ for(const id of ['history','fullHistory','questions'])$(id).replaceChildren()
+ results(false)
  const focus=rx?'':(report.rows.find(r=>describe(r).label!=='Within')||report.rows[0])[0]
  for(const q of rx?['Can you confirm the timing and duration for each item?','When should I return for a follow-up?']:['What does '+focus+' measure, and what does my result mean for me?',previous?'Are these two visits comparable?':'Do I need an earlier result for comparison?','Is any follow-up needed, and when?'])add('questions','p',q)
- for(const p of [...examples,...imported].sort((a,b)=>b.date.localeCompare(a.date)))add('history','button',(p.sample?'Sample ':'CSV / lab ')+p.date+(p.rx?' · Rx':''),'secondary').onclick=()=>show(p)
+ const all=[...imported,...examples].sort((a,b)=>b.date.localeCompare(a.date))
+ for(const id of ['history','fullHistory']){
+ for(const p of (id==='history'?[current,...all.filter(x=>x!==current&&x.sample===current.sample)].slice(0,3):all)){
+ const button=add(id,'button','','history'+(p===current?' sel':''))
+ button.innerHTML='<span class="ico"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6M9 17h4"/></svg></span><span>'+(p.rx?'Prescription':p.sample?'Blood test':'Lab report')+'<small>'+escapeHTML(dayLabel(p.date))+(p.sample?' · Sample':' · Imported')+'</small></span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>'
+ button.onclick=()=>show(p)
+ }}
  $('msg').textContent=report.rows.length+' scenes · '+report.rows.length*8+' seconds'
  $('voice').disabled=rx;if(rx)$('voice').value=''
  openPlan();draw(1800)
@@ -171,7 +249,7 @@ function start(exporting){
  frame=requestAnimationFrame(tick)
 }
 function review(result,date,file){
- if(recording)return
+ if(recording||$('review').open)return
  stop();$('fields').replaceChildren();$('error').textContent=''
  if(file){
  const source=add('source','a','Open original for comparison')
@@ -207,7 +285,7 @@ $('accept').onclick=()=>{
 }
 $('review').onclose=()=>{draft=null;const src=$('source').firstChild;if(src)URL.revokeObjectURL(src.href);$('source').replaceChildren();$('fields').replaceChildren()}
 $('cancel').onclick=()=>$('review').close()
-function visit(){if(!$('date').value)throw Error('Choose the visit date first.');return $('date').value}
+function visit(){if(!$('date').value||!$('date').validity.valid)throw Error('Choose the visit date first.');return $('date').value}
 $('csv').onchange=async()=>{
  $('status').textContent=''
  try{
@@ -221,21 +299,21 @@ $('read').onclick=async()=>{
  $('status').textContent=''
  try{
  const file=$('doc').files[0],date=visit()
- if(!file||!['application/pdf','image/jpeg','image/png'].includes(file.type)||file.size>3000000||!$('consent').checked||!$('code').value)throw Error('Choose a fictional file under 3 MB, confirm and enter the demo code.')
- const token=$('code').value;$('code').value='';$('read').disabled=true;$('save').disabled=true
+ if(!file||!['application/pdf','image/jpeg','image/png'].includes(file.type)||file.size>3000000)throw Error('Choose a PDF, PNG or JPEG under 3 MB.')
+ if(!$('code').value)throw Error('Enter your demo access code.')
+ if(!$('consent').checked)throw Error('Confirm the document is fictional before sending it.')
+ const token=$('code').value.trim();$('code').value='';$('read').disabled=true;$('read').textContent='Reading document…';$('save').disabled=true
  $('status').textContent='Reading draft…'
  const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.onerror=()=>reject(Error('File unavailable'));reader.readAsDataURL(file)})
  const response=await fetch('/api/read',{method:'POST',headers:{'content-type':'application/json','x-demo-code':token},body:JSON.stringify({mime:file.type,data})})
  if(!response.headers.get('content-type')?.includes('application/json'))throw Error('Cloud reader unavailable on this host.')
- const result=await response.json();if(!response.ok)throw Error(result.error)
+ const result=await response.json();if(!response.ok)throw Error(result.error||'Could not extract a draft. Please retry.')
  $('status').textContent='';review(result,date,file)
  }catch(e){$('status').textContent=e.message}
- finally{$('read').disabled=false;$('save').disabled=playing||!canExport;$('doc').value='';$('consent').checked=false}
+ finally{$('read').textContent='Extract draft';$('read').disabled=false;$('save').disabled=playing||!canExport;if($('review').open){$('doc').value='';$('consent').checked=false}}
 }
 $('play').onclick=()=>start(false);$('save').onclick=()=>start(true)
-$('sample').onclick=()=>show(examples[0]);$('past').onclick=()=>show(examples[1]);$('prescription').onclick=()=>show(examples[2])
-$('lab').onclick=()=>show([...imported].sort((a,b)=>b.date.localeCompare(a.date))[0]||examples[0]);$('rx').onclick=$('prescription').onclick
-$('clear').onclick=()=>{document.querySelectorAll('input').forEach(i=>{i.value='';i.checked=false});location.reload()}
+$('clear').onclick=()=>{if(!confirm('Discard all unsaved changes and clear this tab?'))return;document.querySelectorAll('input').forEach(i=>{i.value='';i.checked=false});location.reload()}
 window.speechSynthesis?.getVoices()
 function calendar(day,uid,stamp){
  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//MediTalk//Followup//EN','BEGIN:VEVENT','UID:'+uid+'@meditalk.local','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+day.replaceAll('-',''),'SUMMARY:Follow-up','CLASS:PRIVATE','END:VEVENT','END:VCALENDAR',''].join('\r\n')
@@ -247,6 +325,7 @@ function download(text,type,name){
  setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
 function insertItem(report,type,value,day=''){
+ if(report[type].length>=100)return false
  const text=value.trim()
  if(!text||report[type].some(item=>item.day===day&&item.text.toLowerCase()===text.toLowerCase()))return false
  report[type].push({text,day,done:false})
@@ -324,7 +403,7 @@ function snapshot(){
  if(!imported.includes(current)||current.rx)throw Error('Open an imported lab visit first. Samples cannot be saved.')
  return checkedVisit(current)
 }
-function message(text){$('cloudMessage').textContent=text}
+function message(text){$('cloudMessage').textContent=text;if(account)$('identity').textContent='Account'}
 $('backup').onclick=()=>{
  try{const v=snapshot();download(JSON.stringify(v),'application/json','visit-'+v.date+'.json')}
  catch(e){message(e.message)}
@@ -335,7 +414,7 @@ $('restore').onchange=async()=>{
  if(file.size>65536)throw Error()
  const visit=checkedVisit(JSON.parse(await file.text()))
  if(recording||busy||imported.some(v=>v.date===visit.date)){message('Stop recording or wait for sync. Duplicate dates cannot be restored.');return}
- imported.push(visit);show(visit);message('Restored locally. Check the results before cloud save.')
+ imported.push(visit);show(visit);page('accountPage');message('Restored locally. Check the results before cloud save.')
  }catch{message('Invalid visit backup. Nothing imported.')}
  finally{$('restore').value=''}
 }
@@ -344,7 +423,7 @@ async function request(path,method='GET',payload,token){
  if(token)headers.Authorization='Bearer '+token
  if(method==='PATCH'||path.startsWith('/rest/')&&method==='POST')headers.Prefer='return=representation'
  const response=await fetch(settings.url+path,{method,headers,body:JSON.stringify(payload),cache:'no-store',signal:AbortSignal.timeout(18000)})
- if(!response.ok)throw Error(response.status===409?'A visit already exists on that date. Back up and reload.':response.status===401?'Session expired. Back up unsaved visits and sign in again.':'Request failed. Check credentials, verification and project settings.')
+ if(!response.ok)throw Error(response.status===400&&path.includes('token?')?'Check your email, password and email confirmation.':response.status===409?'A visit already exists on that date. Back up and reload.':response.status===401?'Session expired. Back up unsaved visits and sign in again.':'Request failed. Check credentials, verification and project settings.')
  return response.status===204?null:response.json()
 }
 function mergeVisits(saved,local){
@@ -380,7 +459,7 @@ $('login').onsubmit=e=>{
  if(recording)throw Error('Stop recording and sign in again.')
  account=session.access_token;imported.push(...visits)
  $('signed').hidden=false;$('login').hidden=true
- show(visits[0]||current);message('Signed in · '+visits.length+' saved visits loaded. Save each visit after changes.')
+ show(current.sample?(visits[0]||current):current);page('accountPage');message('Signed in · '+visits.length+' saved visits loaded. Save each visit after changes.')
  })
 }
 $('saveVisit').onclick=()=>sync(async()=>{
