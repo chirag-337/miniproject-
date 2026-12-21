@@ -1,0 +1,62 @@
+import {chromium} from 'playwright-core'
+import binary from '@sparticuz/chromium'
+import assert from 'node:assert/strict'
+import {resolve} from 'node:path'
+const browser=await chromium.launch({args:binary.args,executablePath:await binary.executablePath(),headless:true})
+try {
+ const p=await browser.newPage()
+ p.setDefaultTimeout(3500)
+ const errors=[]
+ p.on('pageerror',e=>{console.log('JS error',e.message);errors.push(e.message)})
+ const click=id=>p.click('#'+id)
+ const count=async n=>assert.equal(await p.locator('.result').count(),n)
+ const fit=async()=>assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Horizontal overflow')
+ await p.route('https://demo.invalid/**',route=>{
+ const path=new URL(route.request().url()).pathname
+ if(path==='/')return route.fulfill({path:resolve('index.html'),contentType:'text/html'})
+ if(path==='/api/config')return route.fulfill({json:{url:'https://demo.invalid',key:'fake'}})
+ if(path==='/auth/v1/token')return route.fulfill({json:{access_token:'test'}})
+ if(path==='/rest/v1/meditalk_visits')return route.fulfill({json:route.request().method()==='GET'?[]:[{revision:'12345678-abcd-1234-abcd-123456789abc'}]})
+ if(path==='/api/read')return route.fulfill({json:{kind:'rx',rows:[['Test item','?','?','?']]}})
+ return route.abort()
+ })
+ await p.goto('https://demo.invalid/')
+ for(const width of [1440,1024,768,390,320]){
+ await p.setViewportSize({width,height:900})
+ await fit();await count(3)
+ await click('outside');await count(2);await click('all')
+ await p.locator('.result summary').first().click()
+ assert.match(await p.locator('.answer').first().innerText(),/12.1/)
+ await click('planOpen');await fit()
+ await click('timelineBtn');await fit()
+ await click('unclear');assert.equal(await p.isVisible('#accept'),false);await click('cancel')
+ await click('profile');await fit()
+ await click('new');await fit();await click('csvTab');await fit()
+ await click('back')
+ console.log('Layout and navigation passed',width)
+ }
+ await click('new');await click('csvTab')
+ await p.fill('#date','2026-01-01')
+ const upload=async text=>p.setInputFiles('#csv',{name:'test.csv',mimeType:'text/csv',buffer:Buffer.from(text)})
+ await upload('broken');await p.waitForSelector('#status:not(:empty)')
+ await upload('test,value,unit,low,high\nHb,11,g/dL,12,16')
+ await p.waitForSelector('#review[open]');await click('accept');await count(1)
+ await click('planBtn');await p.fill('#note','Bring previous results');await click('noteForm button')
+ await p.fill('#task','Follow up');await p.fill('#due','2026-02-02');await click('taskForm button')
+ await p.check('#tasks input');await click('timelineBtn');await p.locator('#fullHistory button').last().click()
+ await click('planBtn');assert.match(await p.innerText('#notes'),/Bring previous/)
+ assert.equal(await p.isChecked('#tasks input'),true)
+ await click('toAccount')
+ await p.fill('#email','tester@example.invalid');await p.fill('#password','fictional password')
+ await click('login button:first-child')
+ await click('saveVisit')
+ await p.getByText(/Saved snapshot/).waitFor()
+ await click('new');await click('cloudTab');await p.fill('#date','2026-01-02')
+ await p.setInputFiles('#doc',{name:'test.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4')})
+ await p.fill('#code','test');await p.check('#consent');await click('read')
+ await p.waitForSelector('#review[open]');assert.equal(await p.isVisible('#accept'),false)
+ assert.match(await p.innerText('#fields'),/Unclear/)
+ console.log('Mock login, visit save and prescription review passed')
+ assert.equal(errors.length,0)
+ console.log('CSV and notebook checks passed')
+} finally {await browser.close()}
