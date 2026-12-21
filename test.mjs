@@ -39,6 +39,21 @@ assert.equal(key(['Hb','12','g/dL']),key(['Haemoglobin','12','g/dL']))
 assert.notEqual(key(['PLT','3','U']),key(['Platelets','3','u']))
 assert.throws(()=>checkedVisit({date:'2026-02-31',rows:[row]}))
 assert.throws(()=>checkedVisit({date:'2026-01-01',rows:[row],tasks:[{text:'x',day:'2025-01-01',done:false}]}))
+assert.equal(dictionary.size,21)
+assert.equal(gloss('Mystery'), '')
+assert.equal(gloss('RBC'),gloss('red blood cells'))
+assert.match(describe(row).hi,/2 U/)
+assert.match(describe(row).kn,/2 U/)
+const reminder={name:'Fictional',day:'2026-02-01',time:'09:15',days:7,id:crypto.randomUUID()}
+assert.throws(()=>checkedMeds([{...reminder,time:'26:89'}],current.date))
+assert.throws(()=>checkedMeds([{...reminder,days:0}],current.date))
+assert.match(medCalendar(reminder),/COUNT=7/)
+assert.ok(!medCalendar(reminder).includes('Fictional'))
+current.meds=[reminder]
+current.notes=[{text:'Private note',day:'',done:false}]
+assert.ok(!handoutText(current,{meds:true}).includes('Private note'))
+assert.equal(handoutText(current,{}),'')
+assert.equal(snapshot().meds.length,1)
 const snap=snapshot()
 const records=[{report:snap,visit_date:snap.date,revision:'abcdeabc-1234-1234-1234-abcdef123456'}]
 assert.throws(()=>mergeVisits(records,imported))

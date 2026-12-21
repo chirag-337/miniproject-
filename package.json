@@ -1,0 +1,6 @@
+{
+ "name":"meditalk-report-studio",
+ "private":true,
+ "scripts":{"build":"node build.mjs","test":"node test.mjs && node qa/local-pdf.mjs"},
+ "dependencies":{"pdfjs-dist":"5.6.205"}
+}

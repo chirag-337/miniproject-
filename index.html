@@ -10,6 +10,13 @@ main{padding:42px 0}.toolbar{margin-bottom:28px}h1,h2,h3,p{margin:0}h1{font-size
 @media(max-width:960px){.layout{grid-template-columns:1fr}aside{display:grid;grid-template-columns:1fr 1fr;gap:18px}nav{gap:9px}.wrap{height:70px}.callout svg.book{max-width:110px}}
 @media(max-width:710px){.wrap{height:auto;flex-wrap:wrap;padding-top:15px;gap:8px}nav{order:3;justify-content:space-between;width:100%;gap:2px}nav button{font-size:13px;height:50px;padding:0 3px;gap:5px}nav svg{width:16px}main{padding:25px 0}.toolbar{align-items:start;flex-direction:column;margin-bottom:17px}.primary{width:100%;min-height:44px}article,.panel,dialog{padding:17px;border-radius:14px}aside{display:block}.layout{gap:14px}.result summary{grid-template-columns:1fr auto 18px;gap:10px}.range{grid-column:1/-1;grid-row:2}.range small{text-align:left}.insight{margin:8px 0 0}.ico{width:34px;height:34px}.test{font-size:15px}.row{gap:8px}.pill{font-size:12px;padding:4px 7px}.edit{grid-template-columns:1fr 1fr}.edit label:first-child{grid-column:1/-1}.edit input{margin:0}.edit{margin-bottom:15px}h1{font-size:31px}#summary{font-size:14px}.brand{font-size:21px}.result{padding:16px 0 0}.callout p{max-width:70%}.filters button{font-size:12px}.meta{font-size:13px}}
 @media print{header,button,aside,dialog,footer,form,.filters,.noPrint,.explain,.footrow{display:none!important}.layout{display:block}article{break-inside:avoid}main{width:100%;padding:0}}
+ .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pair label{min-width:0}
+.lang{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px;flex-wrap:wrap;margin-top:14px}
+.lang select{font-size:14px;width:auto;margin:0;padding:7px}.lang small{flex:1;min-width:145px}
+.answer a{font-size:13px;min-height:0}.answer{overflow-wrap:anywhere}.trend{border-collapse:collapse;width:100%;font-size:13px}.trend td,.trend th{padding:7px 3px;text-align:left;border-bottom:1px solid var(--edge)}
+#medList button{margin:6px 6px 0 0}#saveState{font-size:13px;color:#526b73}#handout,#medForm button{margin-top:10px}.edit{grid-template-columns:minmax(92px,1.6fr) repeat(4,minmax(44px,1fr)) auto;align-items:center}
+@media(max-width:710px){.edit{grid-template-columns:1fr 1fr;border-top:1px solid var(--edge);padding-top:14px}.edit button{align-self:end}.pair{grid-template-columns:1fr}}
+@media print{.lang select,#medForm,#sharePanel,.explain{display:none}}
 </style>
 <header><div class="wrap"><div class="brand"><svg viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#00796e"/><path fill="#fff" d="M14 6h8v8h8v8h-8v8h-8v-8H6v-8h8z"/><path d="M6 18h8l2-4 3 8 2-4h9" stroke="#00796e" stroke-width="2" fill="none"/></svg>MediTalk</div>
 <nav><button id="lab"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg> Reports</button><button id="timelineBtn"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 9-9A9 9 0 0 0 3 12M12 7v5l4 2"/></svg> History</button><button id="planBtn"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M8 4H5v17h14V4h-3M9 2h6v4H9zM9 11h6M9 15h4"/></svg> Visit plan</button></nav>
@@ -18,8 +25,9 @@ main{padding:42px 0}.toolbar{margin-bottom:28px}h1,h2,h3,p{margin:0}h1{font-size
 <div class="toolbar"><div><h1 id="heading"></h1><div class="meta"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 5h16v16H4zM4 10h16M8 3v4m8-4v4"/></svg> <span id="stamp"></span><span class="tag" id="badge"></span></div></div><button class="primary" id="new"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 16V3m-6 6 6-6 6 6M4 15v5h16v-5"/></svg> Upload report</button></div>
 <section id="home" class="layout">
 <div><article><div class="bar"><h2 id="title">Test results</h2><div class="filters" id="filters"><button class="active" aria-pressed="true" id="all">All</button><button aria-pressed="false" id="outside">Outside range</button></div></div>
+<div class="lang" id="langBox"><label>Explain in <select id="language"><option value="en">English</option><option value="kn">ಕನ್ನಡ</option><option value="hi">हिन्दी</option></select></label><small id="coverage"></small></div>
 <div id="entries"></div><div class="bar footrow"><button class="flat" id="walk"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M10 8l6 4-6 4z"/></svg> View walkthrough</button><button class="flat" onclick="window.print()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6z"/></svg> Print results</button></div></article>
-<div class="explain"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M12 11v5M12 7v.5"/></svg> <span id="intro"></span></div></div>
+<div class="bar"><span id="saveState"></span><button id="saveNow" class="flat">Save or back up →</button></div><div class="explain"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M12 11v5M12 7v.5"/></svg> <span id="intro"></span></div></div>
 <aside><article class="callout">
 <svg class="book" aria-hidden="true" viewBox="0 0 120 125"><circle cx="63" cy="62" r="48" fill="#bde5da"/><g transform="rotate(12 62 62)"><rect x="29" y="20" width="63" height="84" rx="9" fill="#168779"/><rect x="34" y="26" width="53" height="72" rx="5" fill="white"/><rect x="48" y="16" width="26" height="15" rx="4" fill="#165b55"/><path d="M55 46h24M55 61h24M55 76h24" stroke="#a2c9c4" stroke-width="4" stroke-linecap="round"/><path d="m40 44 3 4 6-7m-9 18 3 4 6-7m-9 18 3 4 6-7" fill="none" stroke="#118577" stroke-width="3"/></g><circle cx="88" cy="89" r="18" fill="#fff" stroke="#ddf3ec" stroke-width="3"/><path d="M88 80v18m-9-9h18" stroke="#00796e" stroke-width="5"/></svg>
 <h2>Prepare for your visit</h2><p>Keep questions, notes and follow-ups together for this report.</p><button id="planOpen">Open visit plan <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button></article>
@@ -41,9 +49,24 @@ main{padding:42px 0}.toolbar{margin-bottom:28px}h1,h2,h3,p{margin:0}h1{font-size
 <button>Add follow-up</button></form>
 <div id="tasks"></div><p id="feedback" role="status"></p>
 <button class="secondary" id="downloadNotes">Save visit summary (.txt)</button>
-</article></div><article><h2>Questions for your clinician</h2><div id="questions"></div><button class="flat" onclick="window.print()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6z"/></svg> Print plan</button></article></section>
+</article><article><h2>Medicine reminders</h2>
+<p>Fictional demo only. Copy one confirmed daily time at a time. Nothing is filled in from handwriting.</p>
+<form id="medForm" class="noPrint">
+<label>Reminder label<input required id="medName" maxlength="64" placeholder="Example: Morning reminder"></label>
+<div class="pair"><label>First day<input id="medDate" required type="date" max="9999-12-31"></label><label>Local time<input id="medTime" type="time" required></label></div>
+<label>Number of days (1–90)<input type="number" min="1" max="90" id="medDays" required></label>
+<label><input type="checkbox" id="verified" required> I checked the fictional timing against the confirmed instructions.</label>
+<br><button>Add daily reminder</button></form>
+<p role="status" id="medStatus"></p><div id="medList"></div>
+<small>Import the calendar file on your device. Calendar settings control alerts. Removing a reminder here does not remove imported events.</small></article>
+<article id="sharePanel"><h2>Caregiver handout</h2><p>Choose what to include in a text file you can share yourself. Nothing is sent automatically.</p>
+<label><input id="includeResults" type="checkbox"> Lab results and explanations</label><br>
+<label><input id="includeTasks" type="checkbox"> Open follow-ups</label><br>
+<label><input id="includeMeds" type="checkbox"> Manual reminders</label><br>
+<button id="handout" class="secondary">Download selected details</button><p id="shareStatus" role="status"></p></article>
+</div><article><h2>Questions for your clinician</h2><div id="questions"></div><button class="flat" onclick="window.print()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6z"/></svg> Print plan</button></article></section>
 <section id="accountPage" hidden><article><article id="vault"><h2>My visits</h2><p class="notice" id="storageHint"></p>
-<p>One fictional patient per account. Save a checked lab visit with its notes and follow-ups. Original files and prescription drafts stay out of the timeline.</p>
+<p>One fictional patient per account. Save a checked lab visit with its notes and follow-ups. Original files and prescription drafts stay out of the timeline. Sign in before importing to avoid date conflicts.</p>
 <form id="login"><label>Email<input type="email" id="email" required autocomplete="username"></label>
 <label>Password<input type="password" id="password" required minlength="8" autocomplete="current-password"></label>
 <div class="bar"><button>Sign in</button><button class="secondary" id="join">Register</button></div></form>
@@ -53,18 +76,22 @@ main{padding:42px 0}.toolbar{margin-bottom:28px}h1,h2,h3,p{margin:0}h1{font-size
 <section id="upload" hidden><article><div class="bar"><h2>Choose a document</h2><button id="back" class="flat">Cancel</button></div>
 <p>Use fictional data only. You’ll review the extracted details before adding a report.</p>
 <label>Report date<input id="date" required max="9999-12-31" type="date"></label>
-<div class="filters"><button id="cloudTab" class="active">PDF or photo</button><button id="csvTab">CSV file</button></div>
-<div id="cloudBox"><p>Gemini reads one report or prescription at a time. Check the draft for missing or incorrect details.</p>
+<div class="filters"><button id="localTab" class="active">PDF</button><button id="cloudTab">Cloud / photo</button><button id="csvTab">CSV</button></div>
+<div id="localPanel"><p>Read a text-based PDF here without sending it to Gemini. The local reader recognises simple tables with supported headers, not scans.</p>
+<div class="drop"><label>PDF · up to 3 MB and 8 pages<input id="localFile" type="file" accept=".pdf,application/pdf"></label><button id="localRead">Review PDF</button></div>
+<div class="bar"><button class="secondary" id="exampleLab">Try lab PDF</button><button class="secondary" id="exampleRx">Try prescription PDF</button></div>
+<details class="detailsLink"><summary>Supported columns</summary><p>Lab · Test, Result, Unit, Reference range</p><p>Prescription · Medicine, Strength, Directions, Duration</p><small>Review-only drafts. Always compare each row with the original.</small></details></div>
+<div id="cloudBox" hidden><details class="detailsLink"><summary>Download fictional PDFs for the demo</summary><p>Use the date on each document. Upload the file below with your demo code.</p><div class="actions"><button class="secondary" id="labPdf">Lab · 10 Aug 2026</button><button class="secondary" id="rxPdf">Prescription · 11 Aug 2026</button></div></details><p>Gemini reads one report or prescription at a time. Check the draft for missing or incorrect details.</p>
 <div class="drop"><label>PDF, JPG or PNG · up to 3 MB<input type="file" id="doc" accept="application/pdf,image/jpeg,image/png"></label></div>
 <label>Demo access code<input type="password" id="code" autocomplete="off" placeholder="Provided by the demo organiser"></label>
 <label><input type="checkbox" id="consent"> This is fictional and can be sent to Gemini.</label><br><button id="read"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5M3 12h18"/></svg> Extract draft</button></div>
 <div id="csvBox" hidden><p>Read a lab report on your device without an access code.</p><div class="drop"><label>CSV · up to 30 results<input type="file" id="csv" accept=".csv"></label></div><button id="template" class="flat"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3v13m-5-5 5 5 5-5M4 19v2h16v-2"/></svg> Download example CSV</button><p>Column order</p><code>test,value,unit,low,high</code></div>
-<div id="status" role="alert"></div></article></section>
-<footer>Student demo · Fictional documents only. Check results with a clinician. Sample explanations from <a target="_blank" rel="noreferrer" href="https://medlineplus.gov/lab-tests/complete-blood-count-cbc/">MedlinePlus</a>.</footer></main>
+<hr><button id="manual" class="secondary">Enter lab values manually</button><p><small>Only use numeric tests with both limits printed on the report. Never guess a missing range.</small></p><div id="status" role="alert"></div></article></section>
+<footer>Student demo · Fictional documents only. Check results with a clinician. CBC explanations from <a target="_blank" rel="noreferrer" href="https://medlineplus.gov/lab-tests/complete-blood-count-cbc/">MedlinePlus</a>.</footer></main>
 <dialog id="viewer"><div class="bar"><h2 id="summary"></h2><button class="close" id="dismiss" aria-label="Close walkthrough">×</button></div><canvas id="screen" width="1280" height="720" aria-label="Animated report walkthrough"></canvas>
 <div class="bar"><button id="play">▶ Play</button><select id="voice" aria-label="Playback narration"><option value="">Silent</option><option value="en">English voice</option><option value="kn">ಕನ್ನಡ voice</option></select><button class="secondary" id="save">Export WebM</button><a id="link" hidden download="meditalk.webm">Download</a></div>
 <p id="msg" role="status"></p><small>Export is silent. Playback uses available on-device voices.</small></dialog>
-<dialog id="review"><h2>Check against your original</h2><p class="notice">Compare every row, unit and interval. Missing rows may go undetected. Unclear prescriptions must be reviewed by a pharmacist or prescriber.</p><div id="source"></div><div id="fields"></div><p id="error" role="alert"></p><div class="bar"><button id="accept">Use checked lab values</button><button id="cancel" class="secondary">Discard</button></div></dialog>
+<dialog id="review"><h2>Check against your original</h2><p class="notice">Compare every row, unit and interval. Missing rows may go undetected. Unclear prescriptions must be reviewed by a pharmacist or prescriber.</p><p id="partial" class="notice" hidden>Some lines or pages could not be read. This is a partial draft. Compare with the original before continuing.</p><div id="source"></div><div id="fields"></div><button class="flat" id="appendRow">+ Add missing row</button><button class="secondary" id="rxNotes" hidden>Download questions for verification</button><p id="error" role="alert"></p><div class="bar"><button id="accept">Use checked lab values</button><button id="cancel" class="secondary">Discard</button></div></dialog>
 <script>
 'use strict'
 const $=id=>document.getElementById(id),ctx=$('screen').getContext('2d')
@@ -99,14 +126,56 @@ function comparison(r,prior){
  const d=+(r[1]-old[1]).toFixed(6)
  return 'Previous '+old[1]+' '+old[2]+' on '+prior.date+' · Change '+(d>0?'+':'')+d+' '+r[2]+(+r[3]!==+old[3]||+r[4]!==+old[4]?' · Interval changed':'')
 }
-function gloss(name){
- const defs=new Map([['haemoglobin','This protein carries oxygen in red blood cells.'],['platelets','Platelets help form clots to stop bleeding.'],['white blood cells','These cells help your body fight infections.']])
- return defs.get(canonical(name))||''
+const dictionary=new Map()
+function term(names,en,kn,hi,group='cmp'){
+ const [name,...other]=names.split('|')
+ for(const alt of other)aliases.set(alt,name)
+ dictionary.set(name,{en,kn,hi,group})
 }
+term('haemoglobin','This protein in red blood cells carries oxygen.','ಕೆಂಪು ರಕ್ತಕಣಗಳಲ್ಲಿರುವ ಈ ಪ್ರೋಟೀನ್ ಆಮ್ಲಜನಕವನ್ನು ಸಾಗಿಸುತ್ತದೆ.','लाल रक्त कोशिकाओं में यह प्रोटीन ऑक्सीजन पहुँचाता है।','cbc')
+term('platelets|platelet count','Platelets help form clots to stop bleeding.','ರಕ್ತಸ್ರಾವ ನಿಲ್ಲಿಸಲು ಪ್ಲೇಟ್‌ಲೆಟ್‌ಗಳು ರಕ್ತ ಹೆಪ್ಪುಗಟ್ಟಲು ಸಹಾಯ ಮಾಡುತ್ತವೆ.','प्लेटलेट्स खून का थक्का बनाकर रक्तस्राव रोकने में मदद करते हैं।','cbc')
+term('white blood cells|wbc count|white blood cell count','These cells help your body fight infections.','ಈ ಕಣಗಳು ಸೋಂಕಿನ ವಿರುದ್ಧ ಹೋರಾಡಲು ಸಹಾಯ ಮಾಡುತ್ತವೆ.','ये कोशिकाएँ संक्रमण से लड़ने में मदद करती हैं।','cbc')
+term('red blood cells|rbc|rbc count|red blood cell count','These cells deliver oxygen around your body.','ಈ ಕಣಗಳು ದೇಹದ ಭಾಗಗಳಿಗೆ ಆಮ್ಲಜನಕ ತಲುಪಿಸುತ್ತವೆ.','ये कोशिकाएँ शरीर में ऑक्सीजन पहुँचाती हैं।','cbc')
+term('haematocrit|hematocrit|hct','This is the share of your blood made up of red cells.','ರಕ್ತದಲ್ಲಿ ಕೆಂಪು ರಕ್ತಕಣಗಳ ಪಾಲು.','यह खून में लाल रक्त कोशिकाओं का अनुपात है।','cbc')
+term('mean corpuscular volume|mcv','This describes the average size of your red blood cells.','ಕೆಂಪು ರಕ್ತಕಣಗಳ ಸರಾಸರಿ ಗಾತ್ರ.','यह लाल रक्त कोशिकाओं का औसत आकार है।','cbc')
+term('glucose|blood glucose|blood sugar','Glucose is a sugar your body uses for energy.','ಗ್ಲೂಕೋಸ್ ದೇಹಕ್ಕೆ ಶಕ್ತಿ ನೀಡುವ ಸಕ್ಕರೆ.','ग्लूकोज़ वह शर्करा है जिससे शरीर को ऊर्जा मिलती है।')
+term('fasting blood glucose|fasting glucose|fasting blood sugar|fbs','This measures blood sugar after fasting.','ಉಪವಾಸದ ನಂತರ ರಕ್ತದಲ್ಲಿನ ಸಕ್ಕರೆಯ ಪ್ರಮಾಣ.','यह खाली पेट खून में शर्करा की मात्रा है।')
+term('albumin|serum albumin','Your liver makes this major blood protein.','ಯಕೃತ್ತು ಈ ಮುಖ್ಯ ರಕ್ತ ಪ್ರೋಟೀನ್ ತಯಾರಿಸುತ್ತದೆ.','यह खून का एक प्रमुख प्रोटीन है जो लिवर बनाता है।')
+term('creatinine|serum creatinine','Your kidneys filter this waste product out of your blood.','ಮೂತ್ರಪಿಂಡಗಳು ಈ ತ್ಯಾಜ್ಯವನ್ನು ರಕ್ತದಿಂದ ಶೋಧಿಸುತ್ತವೆ.','गुर्दे इस अपशिष्ट को खून से छानते हैं।')
+term('blood urea nitrogen|bun','This measures nitrogen in a waste product filtered by your kidneys.','ಮೂತ್ರಪಿಂಡಗಳು ಶೋಧಿಸುವ ಯೂರಿಯಾದಲ್ಲಿನ ನೈಟ್ರೋಜನ್ ಪ್ರಮಾಣ.','यह यूरिया में नाइट्रोजन की मात्रा है। गुर्दे यूरिया को छानते हैं।')
+term('total bilirubin|bilirubin total','This substance forms as old red blood cells break down.','ಹಳೆಯ ಕೆಂಪು ರಕ್ತಕಣಗಳು ಒಡೆದಾಗ ಈ ವಸ್ತು ರೂಪುಗೊಳ್ಳುತ್ತದೆ.','पुरानी लाल रक्त कोशिकाएँ टूटने पर यह पदार्थ बनता है।')
+term('total protein|serum total protein','This measures the combined amount of proteins in the blood.','ರಕ್ತದಲ್ಲಿನ ಒಟ್ಟು ಪ್ರೋಟೀನ್ ಪ್ರಮಾಣ.','यह खून में प्रोटीन की कुल मात्रा है।')
+term('calcium|serum calcium','Your muscles and nerves use this mineral.','ಸ್ನಾಯುಗಳು ಮತ್ತು ನರಗಳಿಗೆ ಈ ಖನಿಜ ಬೇಕು.','मांसपेशियों और नसों को इस खनिज की ज़रूरत होती है।')
+for(const name of ['sodium','potassium','chloride','bicarbonate'])term(name+'|serum '+name,'This mineral helps regulate fluid balance.','ಈ ಖನಿಜ ದೇಹದ ದ್ರವದ ಸಮತೋಲನಕ್ಕೆ ಸಹಾಯ ಮಾಡುತ್ತದೆ.','यह खनिज शरीर में तरल का संतुलन बनाए रखने में मदद करता है।')
+for(const name of ['alt|alanine aminotransferase|sgpt','ast|aspartate aminotransferase|sgot','alp|alkaline phosphatase'])term(name,'This enzyme helps chemical reactions in the body. It is often included in liver tests.','ಈ ಕಿಣ್ವ ರಾಸಾಯನಿಕ ಕ್ರಿಯೆಗಳಿಗೆ ಸಹಾಯ ಮಾಡುತ್ತದೆ. ಯಕೃತ್ತಿನ ಪರೀಕ್ಷೆಗಳಲ್ಲಿ ಇದನ್ನು ಅಳೆಯುತ್ತಾರೆ.','यह एंजाइम शरीर की रासायनिक क्रियाओं में मदद करता है। इसे लिवर की जाँच में भी मापा जाता है।')
+function gloss(name,lang='en'){return dictionary.get(canonical(name))?.[lang]||''}
 function describe(r){
  const [n,v,u,l,h]=r
  const i=+v<+l?0:+v>+h?2:1
- return {label:['Below','Within','Above'][i],en:n+'. '+gloss(n)+' Your result is '+v+' '+u+'. This is '+['below','within','above'][i]+' the interval shown, '+l+' to '+h+'.',kn:n+'. ನಿಮ್ಮ ಫಲಿತಾಂಶ '+v+' '+u+'. ವರದಿಯಲ್ಲಿ ನೀಡಿರುವ ಮಿತಿ '+l+' ರಿಂದ '+h+'. ನಿಮ್ಮ ಫಲಿತಾಂಶ '+['ಮಿತಿಗಿಂತ ಕಡಿಮೆ','ಮಿತಿಯ ಒಳಗೆ','ಮಿತಿಗಿಂತ ಹೆಚ್ಚು'][i]+'.'}
+ return {label:['Below','Within','Above'][i],
+ en:n+'. '+gloss(n)+' Your result is '+v+' '+u+'. This is '+['below','within','above'][i]+' the reported range of '+l+' to '+h+' '+u+'.',
+ kn:n+' · '+gloss(n,'kn')+' ನಿಮ್ಮ ಫಲಿತಾಂಶ '+v+' '+u+'. ವರದಿಯ ಮಿತಿ '+l+' – '+h+' '+u+'. ನಿಮ್ಮ ಫಲಿತಾಂಶ '+['ಮಿತಿಗಿಂತ ಕಡಿಮೆ','ಮಿತಿಯ ಒಳಗೆ','ಮಿತಿಗಿಂತ ಹೆಚ್ಚು'][i]+'.',
+ hi:n+' · '+gloss(n,'hi')+' आपका परिणाम '+v+' '+u+' है। रिपोर्ट की सीमा '+l+' – '+h+' '+u+' है। आपका परिणाम '+['सीमा से कम','सीमा के भीतर','सीमा से अधिक'][i]+' है।'}
+}
+let language='en',outsideOnly=false
+function matchesFor(r){
+ return (current.sample?examples:imported).filter(p=>!p.rx&&p.date<current.date)
+ .sort((a,b)=>b.date.localeCompare(a.date)).flatMap(p=>{
+ const match=p.rows.find(x=>key(x)===key(r))
+ return match?[{date:p.date,rows:[match]}]:[]
+ })
+}
+function questionList(report){
+ if(report.rx)return ['Can you confirm each medicine and strength?','What timing and duration did you prescribe?','When should I return?']
+ const questions=[]
+ for(const r of report.rows){
+ const state=describe(r).label
+ if(state!=='Within')questions.push('My '+r[0]+' result is '+r[1]+' '+r[2]+', '+state.toLowerCase()+' the printed range. What does that mean for me?')
+ const prior=matchesFor(r)[0]
+ if(prior&&(r[3]!==prior.rows[0][3]||r[4]!==prior.rows[0][4]))questions.push('The printed ranges for '+r[0]+' differ between visits. Can these results be compared?')
+ }
+ if(!questions.length)questions.push('What was the reason for checking '+report.rows[0][0]+'?')
+ return [...questions.slice(0,5),'Should I bring any earlier reports or arrange follow-up tests?']
 }
 function add(id,tag,text,cls=''){
  const e=document.createElement(tag);e.textContent=text;e.className=cls;$(id).append(e);return e
@@ -127,11 +196,41 @@ function page(id){
  window.scrollTo?.(0,0)
 }
 for(const [btn,p] of Object.entries({lab:'home',timelineBtn:'timeline',more:'timeline',planBtn:'plan',planOpen:'plan',profile:'accountPage',toAccount:'accountPage',new:'upload',back:'home'}))$(btn).onclick=()=>page(p)
-function tab(csv){
- $('cloudBox').hidden=csv;$('csvBox').hidden=!csv
- $('csvTab').classList.toggle('active',csv);$('cloudTab').classList.toggle('active',!csv);$('status').textContent=''
+function uploadMode(mode){
+ for(const [panel,btn,name] of [['localPanel','localTab','local'],['cloudBox','cloudTab','cloud'],['csvBox','csvTab','csv']]){
+ $(panel).hidden=mode!==name
+ $(btn).classList.toggle('active',name===mode)
+ $(btn).setAttribute?.('aria-pressed',String(mode===name))
+ }
+ $('status').textContent=''
 }
-$('cloudTab').onclick=()=>tab(false);$('csvTab').onclick=()=>tab(true)
+$('csvTab').onclick=()=>uploadMode('csv')
+$('localTab').onclick=()=>uploadMode('local')
+$('cloudTab').onclick=()=>uploadMode('cloud')
+async function localRead(kind){
+ if($('localRead').disabled)return
+ const buttons=['localRead','exampleLab','exampleRx']
+ try{
+ let file
+ if(kind){
+ $('date').value=kind==='lab'?'2026-08-10':'2026-08-11'
+ file=new File([Uint8Array.from(atob(fictionalPDFs[kind]),c=>c.charCodeAt(0))],kind+'.pdf',{type:'application/pdf'})
+ }else file=$('localFile').files[0]
+ const date=visit()
+ if(!file||file.size>3000000||file.type!=='application/pdf')throw Error('Select a PDF under 3 MB.')
+ for(const b of buttons)$(b).disabled=true
+ $('status').textContent='Reading on this device…'
+ const [reader,pdf]=await Promise.all([import('./reader.mjs'),import('./pdf.mjs')])
+ pdf.GlobalWorkerOptions.workerSrc=new URL('./pdf.worker.mjs',location.href).href
+ const result=await reader.readFile(file,pdf)
+ $('status').textContent=''
+ review(result,date,file)
+ }catch(e){$('status').textContent=/^Select |^Choose |^No supported|^Separate |^Split /.test(e.message)?e.message:'Cannot read this PDF locally. Try the hosted app, cloud reader or manual entry.'}
+ finally{for(const b of buttons)$(b).disabled=false}
+}
+$('localRead').onclick=()=>localRead()
+$('exampleLab').onclick=()=>localRead('lab')
+$('exampleRx').onclick=()=>localRead('rx')
 $('walk').onclick=()=>$('viewer').showModal()
 $('dismiss').onclick=()=>$('viewer').close()
 $('viewer').oncancel=e=>{if(recording)e.preventDefault()}
@@ -143,6 +242,10 @@ function position(r){
  return Math.max(3,Math.min(97,25+50*(v-l)/(h-l)))
 }
 function results(onlyOutside){
+ outsideOnly=onlyOutside
+ $('langBox').hidden=!!current.rx
+ const covered=current.rows.filter(r=>gloss(r[0])).length
+ $('coverage').textContent=covered+' of '+current.rows.length+' terms explained. '+(covered<current.rows.length?'Other tests show range comparisons only.':'')
  const rx=current.rx,rows=current.rows
  $('entries').replaceChildren()
  $('filters').hidden=!!rx
@@ -162,10 +265,15 @@ function results(onlyOutside){
  const [n,v,u,l,h]=r.map(escapeHTML)
  const icon=({'haemoglobin':'<span class="ico pink"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2C10 6 5 10 5 14a7 7 0 0 0 14 0c0-4-5-8-7-12zM9 14q0 3 3 3"/></svg></span>',platelets:'<span class="ico purple"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 8a4 4 0 1 0 8 0 4 4 0 0 0-8 0M14 7a3 3 0 1 0 6 0 3 3 0 0 0-6 0M9 17a5 4 0 1 0 10 0 5 4 0 1 0-10 0"/></svg></span>','white blood cells':'<span class="ico blue"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2l8 4v6q0 6-8 10-8-4-8-10V6zM9 12l2 2 4-5"/></svg></span>'})[canonical(r[0])]
  const line=add('entries','details','','result')
- const prev=comparison(r,previous)
- line.innerHTML='<summary><div class="row">'+(typeof icon==='string'?icon:'<span class="ico"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6M9 17h4"/></svg></span>')+'<div><div class="test">'+n+'</div><strong class="number">'+v+' <small>'+u+'</small></strong></div></div><div class="range"><div class="gauge" aria-hidden="true"><i style="left:'+position(r)+'%"></i></div><small>Lab range '+l+' – '+h+'</small></div><span class="pill '+status+'">'+({Below:'↓ Below',Within:'✓ Within',Above:'↑ Above'})[status]+'</span><span class="chev"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="answer"><p>'+escapeHTML(describe(r).en)+'</p><p>'+escapeHTML(prev||(previous?'No matching test and unit at the previous visit.':'No earlier report available.'))+'</p></div>'
- const tip=gloss(r[0])
- if(tip){const el=document.createElement('p');el.className='insight';el.textContent=tip;line.after?.(el)}
+ const historyRows=matchesFor(r)
+ const prev=comparison(r,historyRows[0])
+ const def=dictionary.get(canonical(r[0]))
+ const source=def?'<a target="_blank" rel="noreferrer" href="https://medlineplus.gov/lab-tests/'+(def.group==='cbc'?'complete-blood-count-cbc':'comprehensive-metabolic-panel-cmp')+'/">About this test · MedlinePlus ↗</a>':''
+ const trend=historyRows.length>1?'<table class="trend"><caption>Previous results · '+u+'</caption><tr><th>Date</th><th>Result</th><th>Lab range</th></tr>'+historyRows.map(p=>'<tr><td>'+escapeHTML(dayLabel(p.date))+'</td><td>'+escapeHTML(p.rows[0][1])+'</td><td>'+escapeHTML(p.rows[0][3])+' – '+escapeHTML(p.rows[0][4])+'</td></tr>').join('')+'</table>':'' 
+ line.innerHTML='<summary><div class="row">'+(typeof icon==='string'?icon:'<span class="ico"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6M9 17h4"/></svg></span>')+'<div><div class="test">'+n+'</div><strong class="number">'+v+' <small>'+u+'</small></strong></div></div><div class="range"><div class="gauge" aria-hidden="true"><i style="left:'+position(r)+'%"></i></div><small>Lab range '+l+' – '+h+'</small></div><span class="pill '+status+'">'+({Below:'↓ Below',Within:'✓ Within',Above:'↑ Above'})[status]+'</span><span class="chev"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="answer"><p>'+escapeHTML(describe(r)[language])+'</p><p>'+escapeHTML(prev||(previous?'No matching test and unit at the previous visit.':'No earlier report available.'))+'</p>'+trend+source+'</div>'
+ const tip=gloss(r[0],language)
+ line.lang=language
+ if(tip){const el=document.createElement('p');el.className='insight';el.textContent=tip;el.lang=language;line.after?.(el)}
  }
 }
 $('outside').onclick=()=>results(true);$('all').onclick=()=>results(false)
@@ -176,13 +284,12 @@ function show(report){
  const rx=!!report.rx
  previous=(report.sample?examples:imported).filter(p=>!p.rx&&p.date<report.date).sort((a,b)=>b.date.localeCompare(a.date))[0]
  page('home')
- $('intro').textContent=rx?'These are made-up examples. Uploaded prescriptions stay in review.':'Select a test to see its previous value. The green band shows the range printed by the lab. A result outside that range does not explain the cause.'
+ $('intro').textContent=rx?'These are made-up examples. Uploaded prescriptions stay in review.':'Select a test for its history. Check with a clinician before comparing results from different labs. The green band shows the range printed by the lab. A result outside that range does not explain the cause.'
  $('summary').textContent=(report.sample?'Sample · ':'Checked import · ')+dayLabel(report.date)
  for(const id of ['history','fullHistory','questions'])$(id).replaceChildren()
  results(false)
- const focus=rx?'':(report.rows.find(r=>describe(r).label!=='Within')||report.rows[0])[0]
- for(const q of rx?['Can you confirm the timing and duration for each item?','When should I return for a follow-up?']:['What does '+focus+' measure, and what does my result mean for me?',previous?'Are these two visits comparable?':'Do I need an earlier result for comparison?','Is any follow-up needed, and when?'])add('questions','p',q)
- const all=[...imported,...examples].sort((a,b)=>b.date.localeCompare(a.date))
+ for(const q of questionList(report))add('questions','p',q)
+  const all=[...imported,...examples].sort((a,b)=>b.date.localeCompare(a.date))
  for(const id of ['history','fullHistory']){
  for(const p of (id==='history'?[current,...all.filter(x=>x!==current&&x.sample===current.sample)].slice(0,3):all)){
  const button=add(id,'button','','history'+(p===current?' sel':''))
@@ -255,7 +362,8 @@ function review(result,date,file){
  const source=add('source','a','Open original for comparison')
  source.href=URL.createObjectURL(file);source.target='_blank';source.rel='noopener noreferrer'
  }
- draft={date,rows:result.rows,rx:result.kind==='rx'}
+ $('partial').hidden=!result.partial;draft={date,rows:result.rows,rx:result.kind==='rx'}
+ $('rxNotes').hidden=!draft.rx;$('appendRow').hidden=draft.rx
  $('accept').hidden=draft.rx
  for(const r of draft.rows){
  if(draft.rx){
@@ -266,12 +374,7 @@ function review(result,date,file){
  })
  continue
  }
- const line=add('fields','div','','edit')
- r.forEach((v,i)=>{
- const label=document.createElement('label');label.textContent=['Test','Result','Unit','Low','High'][i]
- const inp=document.createElement('input');inp.value=v;inp.oninput=()=>r[i]=inp.value.trim()
- label.append(inp);line.append(label)
- })
+ editRow(r)
  }
  $('review').showModal()
 }
@@ -279,8 +382,15 @@ $('accept').onclick=()=>{
  if(!draft||draft.rx)return
  try{
  validate(draft.rows)
- if(imported.some(p=>p.date===draft.date))throw Error('One report per visit date. Check your visit date.')
- imported.push(draft);show(draft);$('review').close()
+ const existing=imported.find(p=>p.date===draft.date)
+ if(existing){
+ const duplicate=draft.rows.filter(r=>existing.rows.some(old=>key(r)===key(old)))
+ if(duplicate.length)throw Error('This date already has '+duplicate.map(r=>r[0]).join(', ')+'. Remove repeated rows or check the date.')
+ if(existing.rows.length+draft.rows.length>30)throw Error('The combined visit would exceed 30 results.')
+ if(!confirm('Add these results to the existing visit for '+draft.date+'? Only combine reports from the same fictional person.'))return
+ existing.rows.push(...draft.rows);existing.dirty=true;show(existing);$('review').close();return
+ }
+ draft.dirty=true;imported.push(draft);show(draft);$('review').close()
  }catch(e){$('error').textContent=e.message}
 }
 $('review').onclose=()=>{draft=null;const src=$('source').firstChild;if(src)URL.revokeObjectURL(src.href);$('source').replaceChildren();$('fields').replaceChildren()}
@@ -313,10 +423,16 @@ $('read').onclick=async()=>{
  finally{$('read').textContent='Extract draft';$('read').disabled=false;$('save').disabled=playing||!canExport;if($('review').open){$('doc').value='';$('consent').checked=false}}
 }
 $('play').onclick=()=>start(false);$('save').onclick=()=>start(true)
-$('clear').onclick=()=>{if(!confirm('Discard all unsaved changes and clear this tab?'))return;document.querySelectorAll('input').forEach(i=>{i.value='';i.checked=false});location.reload()}
+let leaving=false
+$('clear').onclick=()=>{if(!confirm('Discard all unsaved changes and clear this tab?'))return;document.querySelectorAll('input').forEach(i=>{i.value='';i.checked=false});leaving=true;location.reload()}
 window.speechSynthesis?.getVoices()
 function calendar(day,uid,stamp){
  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//MediTalk//Followup//EN','BEGIN:VEVENT','UID:'+uid+'@meditalk.local','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+day.replaceAll('-',''),'SUMMARY:Follow-up','CLASS:PRIVATE','END:VEVENT','END:VCALENDAR',''].join('\r\n')
+}
+const fictionalPDFs={"lab": "JVBERi0xLjMKJZOMi54gUmVwb3J0TGFiIEdlbmVyYXRlZCBQREYgZG9jdW1lbnQgKG9wZW5zb3VyY2UpCjEgMCBvYmoKPDwKL0YxIDIgMCBSIC9GMiAzIDAgUgo+PgplbmRvYmoKMiAwIG9iago8PAovQmFzZUZvbnQgL0hlbHZldGljYSAvRW5jb2RpbmcgL1dpbkFuc2lFbmNvZGluZyAvTmFtZSAvRjEgL1N1YnR5cGUgL1R5cGUxIC9UeXBlIC9Gb250Cj4+CmVuZG9iagozIDAgb2JqCjw8Ci9CYXNlRm9udCAvSGVsdmV0aWNhLUJvbGQgL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcgL05hbWUgL0YyIC9TdWJ0eXBlIC9UeXBlMSAvVHlwZSAvRm9udAo+PgplbmRvYmoKNCAwIG9iago8PAovQ29udGVudHMgOCAwIFIgL01lZGlhQm94IFsgMCAwIDYyMCA0MzAgXSAvUGFyZW50IDcgMCBSIC9SZXNvdXJjZXMgPDwKL0ZvbnQgMSAwIFIgL1Byb2NTZXQgWyAvUERGIC9UZXh0IC9JbWFnZUIgL0ltYWdlQyAvSW1hZ2VJIF0KPj4gL1JvdGF0ZSAwIC9UcmFucyA8PAoKPj4gCiAgL1R5cGUgL1BhZ2UKPj4KZW5kb2JqCjUgMCBvYmoKPDwKL1BhZ2VNb2RlIC9Vc2VOb25lIC9QYWdlcyA3IDAgUiAvVHlwZSAvQ2F0YWxvZwo+PgplbmRvYmoKNiAwIG9iago8PAovQXV0aG9yIChhbm9ueW1vdXMpIC9DcmVhdGlvbkRhdGUgKEQ6MjAwMDAxMDEwMDAwMDArMDAnMDAnKSAvQ3JlYXRvciAoYW5vbnltb3VzKSAvS2V5d29yZHMgKCkgL01vZERhdGUgKEQ6MjAwMDAxMDEwMDAwMDArMDAnMDAnKSAvUHJvZHVjZXIgKFJlcG9ydExhYiBQREYgTGlicmFyeSAtIFwob3BlbnNvdXJjZVwpKSAKICAvU3ViamVjdCAodW5zcGVjaWZpZWQpIC9UaXRsZSAodW50aXRsZWQpIC9UcmFwcGVkIC9GYWxzZQo+PgplbmRvYmoKNyAwIG9iago8PAovQ291bnQgMSAvS2lkcyBbIDQgMCBSIF0gL1R5cGUgL1BhZ2VzCj4+CmVuZG9iago4IDAgb2JqCjw8Ci9GaWx0ZXIgWyAvQVNDSUk4NURlY29kZSAvRmxhdGVEZWNvZGUgXSAvTGVuZ3RoIDUxNAo+PgpzdHJlYW0KR2F0JWBfLz8jJSdMaGNsTVMjQkpNVzg9WDl0Ky0jUlJKIWVRPjFSZiZNVEhsZkZnLl5qbVZORjVqOVtuNzJASDRdXiwwSjBuSzNmaUxXIURJPltEOkpIWEM2LGFoJzNhM1NrSFwtLl4mSW5AI3RiJzYlMzBiVj0tTXBYIz1sXWotcF9uUVgoIVs8O1JBLjgiU1dMbHUpTGlzYlBLLTEhV0AsJm9ZcD5nOytVTllIJmRQbXVmXj51JDcsWUgoKGJTIi8rKW50JjxUNEJXIjBKQz48TSZcci0wa1NPPTNXOVZYV202JUMpJ1NqUFNxP11KL2c8SyIwO2I+N0EyNmswPE5BZnJjdDkuUShLUCYhPyxYQDpvLipiIVhnQzdAQiJpcyItPVVHdUpVc2kwYEk+T1AwaFltVjkhL3UuLGgya0ZSOFs7Zl5DZTFucFNhMkRKb3FTOXMqTTRcbmZCZCpQO19WJkZMPS1iYilsLFVbPDtsXkQvRmkvQnRfbTA6ZFBRNTR1MiJQMFE/VHFtVz8taixYVj01L2E/aVBUXE9UJmgoOlZcOnQmT1trV0ZVPUJDIStzKF8yRSc1MVs5RlhpV0MsUmlgU1wqKG50W1pfZFBjcSVMakY/YVZkLFhPL0RNIzdHI15OaCRNVlVQXywsVjdAdSxBMSJENyFMOjI/TF1+PmVuZHN0cmVhbQplbmRvYmoKeHJlZgowIDkKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDYxIDAwMDAwIG4gCjAwMDAwMDAxMDIgMDAwMDAgbiAKMDAwMDAwMDIwOSAwMDAwMCBuIAowMDAwMDAwMzIxIDAwMDAwIG4gCjAwMDAwMDA1MTQgMDAwMDAgbiAKMDAwMDAwMDU4MiAwMDAwMCBuIAowMDAwMDAwODQzIDAwMDAwIG4gCjAwMDAwMDA5MDIgMDAwMDAgbiAKdHJhaWxlcgo8PAovSUQgCls8MWMxNzgxOThmYmRmYTUxYjI1OTk1ZDg5ZDQxMDIwNDM+PDFjMTc4MTk4ZmJkZmE1MWIyNTk5NWQ4OWQ0MTAyMDQzPl0KJSBSZXBvcnRMYWIgZ2VuZXJhdGVkIFBERiBkb2N1bWVudCAtLSBkaWdlc3QgKG9wZW5zb3VyY2UpCgovSW5mbyA2IDAgUgovUm9vdCA1IDAgUgovU2l6ZSA5Cj4+CnN0YXJ0eHJlZgoxNTA2CiUlRU9GCg==", "rx": "JVBERi0xLjMKJZOMi54gUmVwb3J0TGFiIEdlbmVyYXRlZCBQREYgZG9jdW1lbnQgKG9wZW5zb3VyY2UpCjEgMCBvYmoKPDwKL0YxIDIgMCBSIC9GMiAzIDAgUgo+PgplbmRvYmoKMiAwIG9iago8PAovQmFzZUZvbnQgL0hlbHZldGljYSAvRW5jb2RpbmcgL1dpbkFuc2lFbmNvZGluZyAvTmFtZSAvRjEgL1N1YnR5cGUgL1R5cGUxIC9UeXBlIC9Gb250Cj4+CmVuZG9iagozIDAgb2JqCjw8Ci9CYXNlRm9udCAvSGVsdmV0aWNhLUJvbGQgL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcgL05hbWUgL0YyIC9TdWJ0eXBlIC9UeXBlMSAvVHlwZSAvRm9udAo+PgplbmRvYmoKNCAwIG9iago8PAovQ29udGVudHMgOCAwIFIgL01lZGlhQm94IFsgMCAwIDYyMCA0MzAgXSAvUGFyZW50IDcgMCBSIC9SZXNvdXJjZXMgPDwKL0ZvbnQgMSAwIFIgL1Byb2NTZXQgWyAvUERGIC9UZXh0IC9JbWFnZUIgL0ltYWdlQyAvSW1hZ2VJIF0KPj4gL1JvdGF0ZSAwIC9UcmFucyA8PAoKPj4gCiAgL1R5cGUgL1BhZ2UKPj4KZW5kb2JqCjUgMCBvYmoKPDwKL1BhZ2VNb2RlIC9Vc2VOb25lIC9QYWdlcyA3IDAgUiAvVHlwZSAvQ2F0YWxvZwo+PgplbmRvYmoKNiAwIG9iago8PAovQXV0aG9yIChhbm9ueW1vdXMpIC9DcmVhdGlvbkRhdGUgKEQ6MjAwMDAxMDEwMDAwMDArMDAnMDAnKSAvQ3JlYXRvciAoYW5vbnltb3VzKSAvS2V5d29yZHMgKCkgL01vZERhdGUgKEQ6MjAwMDAxMDEwMDAwMDArMDAnMDAnKSAvUHJvZHVjZXIgKFJlcG9ydExhYiBQREYgTGlicmFyeSAtIFwob3BlbnNvdXJjZVwpKSAKICAvU3ViamVjdCAodW5zcGVjaWZpZWQpIC9UaXRsZSAodW50aXRsZWQpIC9UcmFwcGVkIC9GYWxzZQo+PgplbmRvYmoKNyAwIG9iago8PAovQ291bnQgMSAvS2lkcyBbIDQgMCBSIF0gL1R5cGUgL1BhZ2VzCj4+CmVuZG9iago4IDAgb2JqCjw8Ci9GaWx0ZXIgWyAvQVNDSUk4NURlY29kZSAvRmxhdGVEZWNvZGUgXSAvTGVuZ3RoIDM5NQo+PgpzdHJlYW0KR2F0JV5kN1Y7MSdTYylSJ2BZIT4oNl5RYV1iQUhBUSVFQ01UUUtFNj1kK3RbYVBQYylESSZPMSwsKVxAXltuKWRQZiNjSEBIaCgsXmRAIWdgUD1INCIiJmhTSEdRcjEjU2VKbU4vck1IQTJgR1gtbTFOPT1obmYwWlJoRV0nPkxDVSVcPyJzbHBLYnE0ODdiPW5yYz5JXDltaFlYMWQwa2o2U3FZI0xyKUtPLiRKRDZwXlxhOjpabkRFbUU7W0subUtCMitUcFhAWDFRc0xgRyRAaGdxdFdELypTUjpTZitDPTdTTSFEKVlsYjo/SU4vak8vOVlUQj5MWz1Xc3VKYkNkITlyMCQ6RkdZdD5nUHRBKlgqTS5IT0QwOjJjOT5UWlUhV0c+WmhBN0hYXGlQJDdbcT4ydG9nNEVfa3FiT000Y0xgT0JkQFFbMDxNWF8mJDw4QE5VdUA9JzBgSixyXXRiRWZGPUEsKj04I0FlY2QkU1NaKTdoOSFQYWAsVDFcanAnJkFeZEJOfj5lbmRzdHJlYW0KZW5kb2JqCnhyZWYKMCA5CjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDA2MSAwMDAwMCBuIAowMDAwMDAwMTAyIDAwMDAwIG4gCjAwMDAwMDAyMDkgMDAwMDAgbiAKMDAwMDAwMDMyMSAwMDAwMCBuIAowMDAwMDAwNTE0IDAwMDAwIG4gCjAwMDAwMDA1ODIgMDAwMDAgbiAKMDAwMDAwMDg0MyAwMDAwMCBuIAowMDAwMDAwOTAyIDAwMDAwIG4gCnRyYWlsZXIKPDwKL0lEIApbPDFjMTc4MTk4ZmJkZmE1MWIyNTk5NWQ4OWQ0MTAyMDQzPjwxYzE3ODE5OGZiZGZhNTFiMjU5OTVkODlkNDEwMjA0Mz5dCiUgUmVwb3J0TGFiIGdlbmVyYXRlZCBQREYgZG9jdW1lbnQgLS0gZGlnZXN0IChvcGVuc291cmNlKQoKL0luZm8gNiAwIFIKL1Jvb3QgNSAwIFIKL1NpemUgOQo+PgpzdGFydHhyZWYKMTM4NwolJUVPRgo="}
+for(const kind of ['lab','rx'])$(kind+'Pdf').onclick=()=>{
+ $('date').value=kind==='lab'?'2026-08-10':'2026-08-11'
+ download(Uint8Array.from(atob(fictionalPDFs[kind]),c=>c.charCodeAt(0)),'application/pdf','fictional-'+kind+'.pdf')
 }
 function download(text,type,name){
  const a=document.createElement('a')
@@ -342,7 +458,7 @@ function refreshPlan(){
  const line=add(type,'div','','line')
  const label=document.createElement('label'),check=document.createElement('input')
  check.type='checkbox';check.checked=item.done
- check.onchange=()=>{item.done=check.checked;refreshPlan()}
+ check.onchange=()=>{item.done=check.checked;dirty();refreshPlan()}
  label.append(check,' '+(item.day?item.day+' · ':'')+item.text)
  line.append(label)
  const controls=document.createElement('div')
@@ -354,12 +470,18 @@ function refreshPlan(){
  item.uid??=crypto.randomUUID()
  download(calendar(item.day,item.uid,new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z'),'text/calendar','follow-up.ics')
  })
- action('Remove',()=>{current[type]=current[type].filter(x=>x!==item);refreshPlan()})
+ action('Remove',()=>{current[type]=current[type].filter(x=>x!==item);dirty();refreshPlan()})
  line.append(controls)
  }
  }
 }
 function openPlan(){
+ current.meds??=[]
+ $('medForm').reset?.();$('medDate').min=current.date;$('medStatus').textContent='';$('shareStatus').textContent=''
+ for(const id of ['includeResults','includeTasks','includeMeds'])$(id).checked=false
+ $('includeResults').disabled=!!current.rx
+ renderMeds()
+ dirty(false)
  current.notes??=[];current.tasks??=[]
  for(const id of ['note','task','due','feedback']){$(id).value=''}
  $('feedback').textContent='';$('due').min=current.date
@@ -373,20 +495,100 @@ for(const [form,field,type] of [['noteForm','note','notes'],['taskForm','task','
  if(type==='tasks'&&(!day||day<current.date))return
  if(!insertItem(current,type,$(field).value,day)){$('feedback').textContent='Enter a new, non-empty item.';return}
  $(field).value='';if(day)$('due').value=''
- $('feedback').textContent='Added to this visit.';refreshPlan()
+ $('feedback').textContent='Added to this visit.';dirty();refreshPlan()
  }
 }
 $('downloadNotes').onclick=()=>{
- const lines=['MediTalk | Fictional demo | '+current.date,current.sample?'Sample':'Manually checked import','Educational summary only. Refer to the original document.','',...current.rows.map(r=>current.rx?'Fictional example: '+r.join(' / '):describe(r).en+' '+comparison(r,previous)),'','Questions',...Array.from($('questions').children,q=>q.textContent)]
+ const lines=['MediTalk | Fictional demo | '+current.date,current.sample?'Sample':'Manually checked import','Educational summary only. Refer to the original document.','',...current.rows.map(r=>current.rx?'Fictional example: '+r.join(' / '):describe(r)[language]+' '+comparison(r,matchesFor(r)[0])),'','Questions',...Array.from($('questions').children,q=>q.textContent)]
  for(const type of ['notes','tasks']){
  lines.push('',type==='tasks'?'Follow-ups':'Personal notes')
  for(const item of current[type])lines.push((item.done?'[x] ':'[ ] ')+item.day+' '+item.text)
  }
+ if(current.meds.length)lines.push('','Manual reminders',...current.meds.map(medLabel))
  download(lines.join('\n'),'text/plain;charset=utf-8','visit-'+current.date+'.txt')
 }
 $('unclear').onclick=()=>review({kind:'rx',rows:[['Demo A','?','Morning','?'],['?','?','?','?']]},examples[2].date)
+function checkedMeds(items,date){
+ if(!Array.isArray(items)||items.length>24)throw Error('Use up to 24 reminders.')
+ return items.map(({name,day,time,days,id})=>{
+ if(typeof name!=='string'||!name.trim()||name.length>64||typeof day!=='string'||!/^\d{4}-\d\d-\d\d$/.test(day)||day<date||new Date(day).toISOString().slice(0,10)!==day||
+ typeof time!=='string'||!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)||!Number.isInteger(days)||days<1||days>90||typeof id!=='string'||!/^[a-f0-9-]{36}$/.test(id))throw Error('Check the reminder date, time and duration.')
+ return {name:name.trim(),day,time,days,id}
+ })
+}
+function medCalendar(m,now=new Date()){
+ return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//MediTalk//Reminder//EN','BEGIN:VEVENT','UID:'+m.id+'@meditalk.local','DTSTAMP:'+now.toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART:'+m.day.replaceAll('-','')+'T'+m.time.replace(':','')+'00','DURATION:PT5M','RRULE:FREQ=DAILY;COUNT='+m.days,'SUMMARY:Private reminder','CLASS:PRIVATE','BEGIN:VALARM','TRIGGER:PT0S','ACTION:DISPLAY','DESCRIPTION:Private reminder','END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n')
+}
+function medLabel(m){return m.name+' · '+m.day+' · '+m.time+' daily for '+m.days+' day'+(m.days===1?'':'s')}
+function renderMeds(){
+ $('medList').replaceChildren()
+ for(const m of current.meds){
+ const box=add('medList','div',medLabel(m),'line')
+ const controls=document.createElement('div')
+ for(const title of ['Calendar (.ics)','Remove']){
+ const btn=document.createElement('button');btn.className='secondary';btn.textContent=title
+ btn.onclick=()=>{if(title==='Remove'){current.meds=current.meds.filter(x=>x!==m);renderMeds();dirty()}else download(medCalendar(m),'text/calendar','private-reminder.ics')}
+ controls.append(btn)
+ }
+ box.append(controls)
+ }
+}
+$('medForm').onsubmit=e=>{
+ e.preventDefault()
+ try{
+ if(!$('verified').checked)throw Error('Check the timing first.')
+ const m={name:$('medName').value.trim(),day:$('medDate').value,time:$('medTime').value,days:Number($('medDays').value),id:crypto.randomUUID()}
+ if(current.meds.some(x=>medLabel(x)===medLabel(m)))throw Error('That reminder already exists.')
+ current.meds=checkedMeds([...current.meds,m],current.date)
+ $('medForm').reset();renderMeds();dirty();$('medStatus').textContent='Reminder added. Export it to your calendar to get alerts.'
+ }catch(err){$('medStatus').textContent=err.message}
+}
+function handoutText(report,options){
+ const lines=[]
+ if(options.results&&!report.rx)lines.push(...report.rows.map(r=>describe(r)[language]))
+ if(options.tasks)lines.push(...report.tasks.filter(t=>!t.done).map(t=>'Follow-up · '+t.day+' · '+t.text))
+ if(options.meds)lines.push(...report.meds.map(m=>'Manual reminder · '+medLabel(m)))
+ if(!lines.length)return ''
+ return ['MediTalk · fictional visit · '+report.date,'Selected details only. Check original instructions with your clinician.','',...lines].join('\n')
+}
+$('handout').onclick=()=>{
+ const text=handoutText(current,{results:$('includeResults').checked,tasks:$('includeTasks').checked,meds:$('includeMeds').checked})
+ if(text)download(text,'text/plain;charset=utf-8','selected-details.txt')
+ $('shareStatus').textContent=text?'Selected details exported.':'Select at least one category that contains details.'
+}
+function dirty(mark=true){
+ if(mark&&!current.sample)current.dirty=true
+ $('saveState').textContent=current.sample?'Sample · changes last until reload':current.dirty?'Unsaved changes · back up or save this visit':current.revision?'Visit saved':'Local visit'
+ $('saveNow').hidden=current.sample
+}
+$('saveNow').onclick=()=>page('accountPage')
+$('language').onchange=()=>{language=$('language').value;results(outsideOnly)}
+$('rxNotes').onclick=()=>{
+ if(!draft?.rx)return
+ const lines=draft.rows.flatMap((r,i)=>r.flatMap((v,j)=>!v.trim()||v.includes('?')?['Item '+(i+1)+' — confirm '+['name','strength','directions','duration'][j]]:[]))
+ download(['Prescription review · '+draft.date,'Fictional example. Not medication instructions.','Ask a pharmacist or prescriber to verify every line against the original.',...lines].join('\n'),'text/plain','review-questions.txt')
+}
+function editRow(r){
+ const line=add('fields','div','','edit')
+ r.forEach((v,i)=>{
+ const label=document.createElement('label');label.textContent=['Test','Result','Unit','Low','High'][i]
+ const inp=document.createElement('input');inp.value=v;inp.oninput=()=>r[i]=inp.value.trim()
+ label.append(inp);line.append(label)
+ })
+ const remove=document.createElement('button');remove.textContent='Remove';remove.className='flat'
+ remove.onclick=()=>{draft.rows=draft.rows.filter(x=>x!==r);line.remove()}
+ line.append(remove)
+}
+$('appendRow').onclick=()=>{
+ if(!draft||draft.rx||draft.rows.length>=30){$('error').textContent='Maximum 30 rows.';return}
+ const r=['','','','',''];draft.rows.push(r);editRow(r)
+}
+$('manual').onclick=()=>{
+ try{review({kind:'lab',rows:[['','','','','']]},visit())}catch(err){$('status').textContent=err.message}
+}
+
 let account=null,settings=null,busy=false
-function checkedVisit({date,rows,notes=[],tasks=[]}){
+function checkedVisit({date,rows,notes=[],tasks=[],meds=[]}){
  const iso=d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)&&new Date(d).toISOString().slice(0,10)===d
  if(!iso(date)||!Array.isArray(rows)||!rows.every(r=>Array.isArray(r)&&r.every(v=>typeof v==='string')))throw Error('Invalid lab data.')
  validate(rows)
@@ -397,7 +599,7 @@ function checkedVisit({date,rows,notes=[],tasks=[]}){
  return {text,day,done}
  })
  }
- return {date,rows,notes:items(notes,false),tasks:items(tasks,true)}
+ return {date,rows,notes:items(notes,false),tasks:items(tasks,true),meds:checkedMeds(meds,date)}
 }
 function snapshot(){
  if(!imported.includes(current)||current.rx)throw Error('Open an imported lab visit first. Samples cannot be saved.')
@@ -414,7 +616,7 @@ $('restore').onchange=async()=>{
  if(file.size>65536)throw Error()
  const visit=checkedVisit(JSON.parse(await file.text()))
  if(recording||busy||imported.some(v=>v.date===visit.date)){message('Stop recording or wait for sync. Duplicate dates cannot be restored.');return}
- imported.push(visit);show(visit);page('accountPage');message('Restored locally. Check the results before cloud save.')
+ visit.dirty=true;imported.push(visit);show(visit);page('accountPage');message('Restored locally. Check the results before cloud save.')
  }catch{message('Invalid visit backup. Nothing imported.')}
  finally{$('restore').value=''}
 }
@@ -430,7 +632,7 @@ function mergeVisits(saved,local){
  const dates=new Set(local.map(v=>v.date))
  const clean=saved.map(({report,visit_date,revision})=>{
  const v=checkedVisit({...report,date:visit_date})
- if(dates.has(v.date))throw Error('Date conflict. Back up local visits and reload before signing in.')
+ if(dates.has(v.date))throw Error('A local and a saved visit share a date. Download a local backup, then reload and sign in.')
  if(typeof revision!=='string'||!/^([a-f0-9-]{36})$/i.test(revision))throw Error('Missing visit version.')
  dates.add(v.date);return {...v,revision}
  })
@@ -453,7 +655,7 @@ $('login').onsubmit=e=>{
  settings=await conf.json()
  }
  const session=await request(signup?'/auth/v1/signup':'/auth/v1/token?grant_type=password','POST',credentials)
- if(!session.access_token){message('Check your email for confirmation, then sign in.');return}
+ if(!session.access_token){message('Check your email for confirmation. After confirming, return here and sign in.');return}
  const saved=await request('/rest/v1/meditalk_visits?select=visit_date,report,revision&order=visit_date.desc','GET',undefined,session.access_token)
  const visits=mergeVisits(saved,imported)
  if(recording)throw Error('Stop recording and sign in again.')
@@ -464,6 +666,7 @@ $('login').onsubmit=e=>{
 }
 $('saveVisit').onclick=()=>sync(async()=>{
  const v=snapshot(),target=current
+ const savedJSON=JSON.stringify(v)
  const {date,...report}=v
  const base='/rest/v1/meditalk_visits'
  const result=target.revision?
@@ -471,6 +674,8 @@ $('saveVisit').onclick=()=>sync(async()=>{
  await request(base,'POST',{visit_date:date,report},account)
  if(result.length!==1)throw Error('Version conflict. Back up local changes before reloading.')
  target.revision=result[0].revision
+ target.dirty=JSON.stringify(checkedVisit(target))!==savedJSON
+ if(current===target)dirty(false)
  message('Saved snapshot for '+date+'. Save again after edits.')
 })
 $('exit').onclick=async()=>{
@@ -478,7 +683,8 @@ $('exit').onclick=async()=>{
  busy=true
  try{await request('/auth/v1/logout?scope=local','POST',undefined,account)}
  catch{alert('Server sign-out failed. Clearing this tab only.')}
- finally{account=null;location.reload()}
+ finally{account=null;leaving=true;location.reload()}
 }
+window.addEventListener?.('beforeunload',e=>{if(imported.some(v=>v.dirty)&&!leaving){e.preventDefault();e.returnValue=true}})
 show(examples[0])
 </script></html>
