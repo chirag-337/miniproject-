@@ -5,7 +5,7 @@ Open index.html in a recent desktop browser. No build or sign-in required for sa
 Run node test.mjs with Node 22+ for mock tests of import validation, isolation, comparison, drawing calls and the server route. These tests do not run a browser or Gemini.
 
 ## Fictional CSV
-Choose a visit date, import a CSV and check all fields against the original. Repeat for a second date. Select the later visit. Only matching names (case-insensitive) and exact units from the previous imported visit are compared. Use one fictional person per session. Reload between people.
+Choose a visit date, import a CSV and check all fields against the original. Repeat for a second date. Select the later visit. Only matching names (case-insensitive, including Hb, HGB, hemoglobin, WBC and PLT aliases) and exact units from the previous imported visit are compared. Use one fictional person per session. Reload between people.
 
     test,value,unit,low,high
     Haemoglobin,11.2,g/dL,12,16
@@ -20,4 +20,12 @@ Import this repository into Vercel with the Other preset, root directory and no 
 - GEMINI_MODEL — an available Gemini model ID supporting PDFs, images and JSON output, without models/ prefix
 - DEMO_CODE — a separate random ASCII secret of at least 32 characters. Only this demo code goes into the app.
 
-Redeploy after changing variables. Use only synthetic single-document PDFs, PNGs or JPEGs under 3 MB. The entire file goes to Google. Results can contain invented values and omissions. Check all fields. Prescription drafts are discarded when closed and cannot create reminders. The access code is a demo gate, not patient authentication. Limit access and provider quota. No Supabase integration, persistence, clinical validation or production safeguards yet. Never commit credentials or patient documents.
+Redeploy after changing variables. Use only synthetic single-document PDFs, PNGs or JPEGs under 3 MB. The entire file goes to Google. Results can contain invented values and omissions. Check all fields. Prescription drafts are discarded when closed and cannot create reminders. The access code is a demo gate, not patient authentication. Limit access and provider quota. Cloud setup is optional. No clinical validation or production safeguards. Never commit credentials or patient documents.
+
+## Visit storage
+
+Guest mode requires no credentials. Download an imported visit under My visits and restore it in a fresh session. JSON is unencrypted. Use fictional data only. For a quick test import two CSVs on separate dates, replacing Haemoglobin with Hb in one file while preserving the unit.
+
+For a dedicated empty Supabase project, run supabase/visits.sql once. Set SUPABASE_URL (https://PROJECTREF.supabase.co without a trailing slash) and SUPABASE_PUBLISHABLE_KEY on the host. Never use a secret or service role key. Configure email/password authentication and the site URL for confirmation. Redeploy. Register, confirm by email if requested, then sign in. Save each visit explicitly. Cloud saves include lab values, notes and follow-ups. Session tokens are memory-only. Sign in again after expiry or reload. Back up unsaved edits first. One fictional patient per account, one lab visit per date. Clear session reloads the page without deleting remote rows.
+
+Before demonstrating, test with two separate accounts. Save a fictional lab visit in A. Confirm B cannot see or change it, even for the same date. Reopen A, change a note, save, reload and verify it persists. Use two tabs to confirm a stale update reports a conflict. These are live acceptance checks, separate from the mocked tests. Do not use real health data.
