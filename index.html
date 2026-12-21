@@ -29,15 +29,23 @@
 <button class="secondary" id="downloadNotes">Save visit summary (.txt)</button>
 </article>
 </div>
-<aside><article><h2>Try a report</h2><p>Switch between two fictional visits to compare matching tests.</p><div class="bar"><button id="sample">Latest visit</button><button id="past" class="secondary">Earlier visit</button></div><p></p><button class="secondary" id="prescription">Prescription sample</button><button class="secondary" id="unclear">Try unclear handwriting draft</button></article>
+<aside><article id="vault"><h2>My visits</h2>
+<p>One fictional patient per account. Save a checked lab visit with its notes and follow-ups. Original files and prescription drafts stay out of the timeline.</p>
+<form id="login"><label>Email<input type="email" id="email" required autocomplete="username"></label>
+<label>Password<input type="password" id="password" required minlength="8" autocomplete="current-password"></label>
+<div class="bar"><button>Sign in</button><button class="secondary" id="join">Register</button></div></form>
+<div id="signed" hidden><div class="bar"><button id="saveVisit">Save this visit</button><button class="secondary" id="exit">Sign out</button></div></div>
+<p role="status" id="cloudMessage">Guest mode · Save a backup before reloading.</p>
+<details><summary>Offline backup</summary><p>One checked visit per file. Unencrypted JSON for fictional data only.</p><button id="backup">Download visit</button><label>Restore visit<input type="file" id="restore" accept=".json"></label></details></article>
+<article><h2>Try a report</h2><p>Switch between two fictional visits to compare matching tests.</p><div class="bar"><button id="sample">Latest visit</button><button id="past" class="secondary">Earlier visit</button></div><p></p><button class="secondary" id="prescription">Prescription sample</button><button class="secondary" id="unclear">Try unclear handwriting draft</button></article>
 <article><h2>Open a document</h2><label>Visit date<input id="date" type="date"></label>
 <label>Lab CSV · processed here<input type="file" id="csv" accept=".csv"></label>
 <details><summary>CSV example</summary><code>test,value,unit,low,high<br>Haemoglobin,11.2,g/dL,12,16</code><p>Up to 30 rows. Use simple decimals and no quotes or embedded commas.</p></details>
 <details><summary>PDF or photo · cloud reader</summary><p>Only synthetic examples. Sends the complete file to Gemini through our server. Extraction may miss or misread entries.</p><input type="file" id="doc" accept="application/pdf,image/jpeg,image/png"><input type="password" id="code" placeholder="Demo access code" autocomplete="off"><label><input type="checkbox" id="consent"> This is a fictional document.</label><br><button id="read">Extract draft</button></details>
 <div id="status" role="alert"></div></article>
-<article><h2>Session timeline</h2><div id="history"></div><small>Imported data stays in memory until reload. Samples are separate.</small></article></aside></div>
+<article><h2>Session timeline</h2><div id="history"></div><small>Unsaved imports disappear on reload. Samples are separate.</small></article></aside></div>
 <small>Sample definitions from <a style="background:none;color:inherit;padding:0;text-decoration:underline" href="https://medlineplus.gov/lab-tests/complete-blood-count-cbc/" target="_blank" rel="noreferrer">MedlinePlus</a>. Educational prototype. No diagnosis, treatment or automated medication instructions. Check the complete original with a qualified professional.</small></main>
-<dialog id="review"><h2>Check against your original</h2><p class="notice">Compare every row, unit and interval. Missing rows may go undetected. Unclear prescriptions must be reviewed by a pharmacist or prescriber.</p><div id="fields"></div><p id="error" role="alert"></p><div class="bar"><button id="accept">Use checked lab values</button><button id="cancel" class="secondary">Discard</button></div></dialog>
+<dialog id="review"><h2>Check against your original</h2><p class="notice">Compare every row, unit and interval. Missing rows may go undetected. Unclear prescriptions must be reviewed by a pharmacist or prescriber.</p><div id="source"></div><div id="fields"></div><p id="error" role="alert"></p><div class="bar"><button id="accept">Use checked lab values</button><button id="cancel" class="secondary">Discard</button></div></dialog>
 <script>
 'use strict'
 const $=id=>document.getElementById(id),ctx=$('screen').getContext('2d')
@@ -48,7 +56,9 @@ const examples=[
 const imported=[]
 let current,previous,draft,frame,playing=false,recording=false,voice,active=-1
 const canExport=!!$('screen').captureStream&&window.MediaRecorder?.isTypeSupported('video/webm')
-const key=r=>r[0].trim().toLowerCase()+'|'+r[2]
+const aliases=new Map([['hb','haemoglobin'],['hgb','haemoglobin'],['hemoglobin','haemoglobin'],['wbc','white blood cells'],['plt','platelets']])
+function canonical(n){const name=n.trim().toLowerCase();return aliases.get(name)||name}
+const key=r=>canonical(r[0])+'|'+r[2]
 function validate(rows){
  if(!rows.length||rows.length>30)throw Error('Use 1–30 results.')
  const seen=new Set()
@@ -72,7 +82,7 @@ function comparison(r,prior){
 }
 function gloss(name){
  const defs=new Map([['haemoglobin','This protein carries oxygen in red blood cells.'],['platelets','Platelets help form clots to stop bleeding.'],['white blood cells','These cells help your body fight infections.']])
- return defs.get(name.toLowerCase())||''
+ return defs.get(canonical(name))||''
 }
 function describe(r){
  const [n,v,u,l,h]=r
@@ -132,7 +142,7 @@ function stop(){
  $('play').textContent='▶ Play';$('save').disabled=!canExport;$('voice').disabled=!!current?.rx
 }
 function start(exporting){
- if(playing){stop();draw(1800);return}
+ if(busy)return; if(playing){stop();draw(1800);return}
  let rec,stream
  const lang=$('voice').value
  if(!exporting&&lang){
@@ -160,9 +170,13 @@ function start(exporting){
  function tick(now){const t=Math.max(0,Math.min(duration,now-begin));draw(t);if(t<duration)frame=requestAnimationFrame(tick);else if(rec)rec.stop();else{stop();$('msg').textContent='Walkthrough complete.'}}
  frame=requestAnimationFrame(tick)
 }
-function review(result,date){
+function review(result,date,file){
  if(recording)return
  stop();$('fields').replaceChildren();$('error').textContent=''
+ if(file){
+ const source=add('source','a','Open original for comparison')
+ source.href=URL.createObjectURL(file);source.target='_blank';source.rel='noopener noreferrer'
+ }
  draft={date,rows:result.rows,rx:result.kind==='rx'}
  $('accept').hidden=draft.rx
  for(const r of draft.rows){
@@ -191,7 +205,7 @@ $('accept').onclick=()=>{
  imported.push(draft);show(draft);$('review').close()
  }catch(e){$('error').textContent=e.message}
 }
-$('review').onclose=()=>{draft=null;$('fields').replaceChildren()}
+$('review').onclose=()=>{draft=null;const src=$('source').firstChild;if(src)URL.revokeObjectURL(src.href);$('source').replaceChildren();$('fields').replaceChildren()}
 $('cancel').onclick=()=>$('review').close()
 function visit(){if(!$('date').value)throw Error('Choose the visit date first.');return $('date').value}
 $('csv').onchange=async()=>{
@@ -207,20 +221,20 @@ $('read').onclick=async()=>{
  $('status').textContent=''
  try{
  const file=$('doc').files[0],date=visit()
- if(!file||file.size>3000000||!$('consent').checked||!$('code').value)throw Error('Choose a fictional file under 3 MB, confirm and enter the demo code.')
+ if(!file||!['application/pdf','image/jpeg','image/png'].includes(file.type)||file.size>3000000||!$('consent').checked||!$('code').value)throw Error('Choose a fictional file under 3 MB, confirm and enter the demo code.')
  const token=$('code').value;$('code').value='';$('read').disabled=true;$('save').disabled=true
  $('status').textContent='Reading draft…'
  const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.onerror=()=>reject(Error('File unavailable'));reader.readAsDataURL(file)})
  const response=await fetch('/api/read',{method:'POST',headers:{'content-type':'application/json','x-demo-code':token},body:JSON.stringify({mime:file.type,data})})
  if(!response.headers.get('content-type')?.includes('application/json'))throw Error('Cloud reader unavailable on this host.')
  const result=await response.json();if(!response.ok)throw Error(result.error)
- $('status').textContent='';review(result,date)
+ $('status').textContent='';review(result,date,file)
  }catch(e){$('status').textContent=e.message}
  finally{$('read').disabled=false;$('save').disabled=playing||!canExport;$('doc').value='';$('consent').checked=false}
 }
 $('play').onclick=()=>start(false);$('save').onclick=()=>start(true)
 $('sample').onclick=()=>show(examples[0]);$('past').onclick=()=>show(examples[1]);$('prescription').onclick=()=>show(examples[2])
-$('lab').onclick=()=>show(imported.at(-1)||examples[0]);$('rx').onclick=$('prescription').onclick
+$('lab').onclick=()=>show([...imported].sort((a,b)=>b.date.localeCompare(a.date))[0]||examples[0]);$('rx').onclick=$('prescription').onclick
 $('clear').onclick=()=>{document.querySelectorAll('input').forEach(i=>{i.value='';i.checked=false});location.reload()}
 window.speechSynthesis?.getVoices()
 function calendar(day,uid,stamp){
@@ -242,7 +256,7 @@ function insertItem(report,type,value,day=''){
 function refreshPlan(){
  const all=[...current.notes,...current.tasks]
  $('progress').textContent=all.filter(x=>x.done).length+' / '+all.length+' done'
- $('scope').textContent=(current.sample?'Sample':'Imported')+' · '+current.date+' · Saved only for this visit until reload.'
+ $('scope').textContent=(current.sample?'Sample':'Imported')+' · '+current.date+' · Edits stay in this tab until you save or download.'
  for(const type of ['notes','tasks']){
  $(type).replaceChildren()
  for(const item of current[type]){
@@ -292,5 +306,100 @@ $('downloadNotes').onclick=()=>{
  download(lines.join('\n'),'text/plain;charset=utf-8','visit-'+current.date+'.txt')
 }
 $('unclear').onclick=()=>review({kind:'rx',rows:[['Demo A','?','Morning','?'],['?','?','?','?']]},examples[2].date)
+let account=null,settings=null,busy=false
+function checkedVisit({date,rows,notes=[],tasks=[]}){
+ const iso=d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)&&new Date(d).toISOString().slice(0,10)===d
+ if(!iso(date)||!Array.isArray(rows)||!rows.every(r=>Array.isArray(r)&&r.every(v=>typeof v==='string')))throw Error('Invalid lab data.')
+ validate(rows)
+ function items(list,task){
+ if(!Array.isArray(list)||list.length>100)throw Error('Invalid list.')
+ return list.map(({text,day,done})=>{
+ if(typeof text!=='string'||!text.trim()||text.length>(task?100:240)||typeof done!=='boolean'||(task?(!iso(day)||day<date):day!==''))throw Error('Invalid notebook entry.')
+ return {text,day,done}
+ })
+ }
+ return {date,rows,notes:items(notes,false),tasks:items(tasks,true)}
+}
+function snapshot(){
+ if(!imported.includes(current)||current.rx)throw Error('Open an imported lab visit first. Samples cannot be saved.')
+ return checkedVisit(current)
+}
+function message(text){$('cloudMessage').textContent=text}
+$('backup').onclick=()=>{
+ try{const v=snapshot();download(JSON.stringify(v),'application/json','visit-'+v.date+'.json')}
+ catch(e){message(e.message)}
+}
+$('restore').onchange=async()=>{
+ try{
+ const file=$('restore').files[0];if(!file)return
+ if(file.size>65536)throw Error()
+ const visit=checkedVisit(JSON.parse(await file.text()))
+ if(recording||busy||imported.some(v=>v.date===visit.date)){message('Stop recording or wait for sync. Duplicate dates cannot be restored.');return}
+ imported.push(visit);show(visit);message('Restored locally. Check the results before cloud save.')
+ }catch{message('Invalid visit backup. Nothing imported.')}
+ finally{$('restore').value=''}
+}
+async function request(path,method='GET',payload,token){
+ const headers={apikey:settings.key,'Content-Type':'application/json'}
+ if(token)headers.Authorization='Bearer '+token
+ if(method==='PATCH'||path.startsWith('/rest/')&&method==='POST')headers.Prefer='return=representation'
+ const response=await fetch(settings.url+path,{method,headers,body:JSON.stringify(payload),cache:'no-store',signal:AbortSignal.timeout(18000)})
+ if(!response.ok)throw Error(response.status===409?'A visit already exists on that date. Back up and reload.':response.status===401?'Session expired. Back up unsaved visits and sign in again.':'Request failed. Check credentials, verification and project settings.')
+ return response.status===204?null:response.json()
+}
+function mergeVisits(saved,local){
+ const dates=new Set(local.map(v=>v.date))
+ const clean=saved.map(({report,visit_date,revision})=>{
+ const v=checkedVisit({...report,date:visit_date})
+ if(dates.has(v.date))throw Error('Date conflict. Back up local visits and reload before signing in.')
+ if(typeof revision!=='string'||!/^([a-f0-9-]{36})$/i.test(revision))throw Error('Missing visit version.')
+ dates.add(v.date);return {...v,revision}
+ })
+ return clean
+}
+async function sync(fn){
+ if(busy||recording)return
+ busy=true;message('Connecting…')
+ try{await fn()}catch(e){message(e.message)}finally{busy=false}
+}
+$('login').onsubmit=e=>{
+ e.preventDefault()
+ const signup=e.submitter===$('join')
+ const credentials={email:$('email').value.trim(),password:$('password').value}
+ $('password').value=''
+ sync(async()=>{
+ if(!settings){
+ const conf=await fetch('/api/config',{cache:'no-store'}).catch(()=>null)
+ if(!conf?.ok||!conf.headers.get('content-type')?.includes('application/json'))throw Error('Cloud not configured on this host. Offline backup is available.')
+ settings=await conf.json()
+ }
+ const session=await request(signup?'/auth/v1/signup':'/auth/v1/token?grant_type=password','POST',credentials)
+ if(!session.access_token){message('Check your email for confirmation, then sign in.');return}
+ const saved=await request('/rest/v1/meditalk_visits?select=visit_date,report,revision&order=visit_date.desc','GET',undefined,session.access_token)
+ const visits=mergeVisits(saved,imported)
+ if(recording)throw Error('Stop recording and sign in again.')
+ account=session.access_token;imported.push(...visits)
+ $('signed').hidden=false;$('login').hidden=true
+ show(visits[0]||current);message('Signed in · '+visits.length+' saved visits loaded. Save each visit after changes.')
+ })
+}
+$('saveVisit').onclick=()=>sync(async()=>{
+ const v=snapshot(),target=current
+ const {date,...report}=v
+ const base='/rest/v1/meditalk_visits'
+ const result=target.revision?
+ await request(base+'?visit_date=eq.'+date+'&revision=eq.'+target.revision,'PATCH',{report,revision:crypto.randomUUID()},account):
+ await request(base,'POST',{visit_date:date,report},account)
+ if(result.length!==1)throw Error('Version conflict. Back up local changes before reloading.')
+ target.revision=result[0].revision
+ message('Saved snapshot for '+date+'. Save again after edits.')
+})
+$('exit').onclick=async()=>{
+ if(busy||!confirm('Sign out and discard unsaved session changes?'))return
+ busy=true
+ try{await request('/auth/v1/logout?scope=local','POST',undefined,account)}
+ catch{alert('Server sign-out failed. Clearing this tab only.')}
+ finally{account=null;location.reload()}
+}
 show(examples[0])
 </script></html>
