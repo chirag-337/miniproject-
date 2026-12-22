@@ -16,31 +16,37 @@ The supplied lower and upper bounds are inclusive. The lookup covers 21 CBC and 
 ## Local PDF reader
 Run npm install and npm run build with Node 22.13+ or 24. Serve public over HTTP. For example, use python -m http.server 8080 --directory public. Vercel also serves api/config and api/read. Never serve the whole development directory.
 
-PDF.js runs locally in the browser. It groups text at nearby vertical positions, sorts each row by horizontal coordinates and recognises specific header and column patterns. Unsupported lines can be missed. No optical recognition happens in this path. Scans, narrative documents, variable columns, one-sided limits and mixed documents are outside its reliable scope. The browser sends a document to the cloud only after the cloud option and confirmation. The demo PDFs are generated examples, not a medical benchmark.
+PDF.js runs locally in the browser. It groups text at nearby vertical positions, sorts each row by horizontal coordinates and recognises specific header and column patterns. Unsupported lines can be missed. The text-PDF path does not use OCR. Scans, narrative documents, variable columns, one-sided limits and mixed documents are outside its reliable scope. The browser sends a document to the cloud only after the cloud option and confirmation. The demo PDFs are generated examples, not a medical benchmark.
 
 ## Reminders and handout
 Create a local-time daily event manually from a confirmed fictional schedule. Check the calendar import before relying on an alert. Reminders cannot be generated from recognised prescriptions. The caregiver handout is a selective, unencrypted export, with no shared account access or revocation. Personal notes are omitted. Review before sharing. The shared report and visit backups are for fictional data only.
+
+## Local printed-image reader
+
+Choose a report date, select a fictional JPG or PNG under 3 MB, then use Read on device. The browser loads the OCR worker, WebAssembly and English language data from the same deployment. It adjusts size and contrast and recognises printed English text using Tesseract.js. A table with recognised lab headers and two numeric bounds can become a draft. Unrecognised layouts show a transcript for manual checking. No image is sent to the cloud by this workflow. It does not recognise handwriting reliably. Keep the image upright and check the original even when the table appears complete.
 
 ## Optional cloud reader
 Import this repository into Vercel with the Other preset, root directory and the included vercel.json. Set server-only environment variables before deploying.
 
 - GEMINI_API_KEY — a fresh key stored only in Vercel
 - GEMINI_MODEL — an available Gemini model ID supporting PDFs, images and JSON output, without models/ prefix
-- DEMO_CODE — a separate random ASCII secret of at least 32 characters. Only this demo code goes into the app.
+- SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY — used for authentication and storage. Apply both SQL migrations below.
 
-Redeploy after changing variables. Use only synthetic single-document PDFs, PNGs or JPEGs under 3 MB. The entire file goes to Google. Results can contain invented values and omissions. Check all fields. Prescription drafts are discarded when closed and cannot create reminders. The access code is a demo gate, not patient authentication. Limit access and provider quota. Cloud setup is optional. No clinical validation or production safeguards. Never commit credentials or patient documents.
+Redeploy after changing variables. Use only synthetic single-document PDFs, PNGs or JPEGs under 3 MB. The entire file goes to Google. Results can contain invented values and omissions. Check all fields. Prescription drafts are discarded when closed and cannot create reminders. The API verifies the Supabase access token and email confirmation. An atomic database function reserves up to 12 attempts per account each India calendar day, including provider failures. No shared demo code is accepted. This is a per-account allowance, not a global spend limit. Cloud setup is optional. No clinical validation or production safeguards. Never commit credentials or patient documents.
+
+Cloud AI requires a confirmed account. Set the Supabase Auth site URL and allowed redirect URL to the actual HTTPS deployment origin. After confirming, sign in with the original password. Tokens stay in tab memory. If a session expires, sign in again with the same account. Run qa/quota.sql as a single transaction in a dedicated test database to verify the consumption cap.
 
 ## Visit storage
 
 Guest mode requires no credentials. Download an imported visit under My visits and restore it in a fresh session. JSON is unencrypted. Use fictional data only. For a quick test import two CSVs on separate dates, replacing Haemoglobin with Hb in one file while preserving the unit.
 
-For a dedicated empty Supabase project, run supabase/visits.sql once. Set SUPABASE_URL (https://PROJECTREF.supabase.co without a trailing slash) and SUPABASE_PUBLISHABLE_KEY on the host. Never use a secret or service role key. Configure email/password authentication and the site URL for confirmation. Redeploy. Register, confirm by email if requested, then sign in. Save each visit explicitly. Cloud saves include lab values, notes, manual reminders and follow-ups. Session tokens are memory-only. Sign in again after expiry or reload. Back up unsaved edits first. One fictional patient per account, one lab visit per date. Clear session reloads the page without deleting remote rows.
+For a dedicated empty Supabase project, run supabase/visits.sql then supabase/reader_quota.sql once. Set SUPABASE_URL (https://PROJECTREF.supabase.co without a trailing slash) and SUPABASE_PUBLISHABLE_KEY on the host. Never use a secret or service role key. Configure email/password authentication and the site URL for confirmation. Redeploy. Register, confirm by email if requested, then sign in. Save each visit explicitly. Cloud saves include lab values, notes, manual reminders and follow-ups. Session tokens are memory-only. Sign in again after expiry or reload. Back up unsaved edits first. One fictional patient per account, one lab visit per date. Clear session reloads the page without deleting remote rows.
 
 Before demonstrating, test with two separate accounts. Save a fictional lab visit in A. Confirm B cannot see or change it, even for the same date. Reopen A, change a note, save, reload and verify it persists. Use two tabs to confirm a stale update reports a conflict. These are live acceptance checks, separate from the mocked tests. Do not use real health data.
 
 ## Using the interface
 - Reports opens the selected visit. Filter values outside the lab interval and expand a test to compare the previous visit. The dot shows position relative to the printed interval and stops at the edge of the scale for extreme values. Read the exact number next to the test name.
-- Upload report opens a separate workflow. Select the report date first. Choose PDF for a supported local table, Cloud / photo for a synthetic cloud demo, or CSV file to download a template and import locally. Review the draft against the original before accepting it.
+- Upload report opens a separate workflow. Select the report date first. Choose PDF / photo for a supported local table, Cloud AI for a synthetic cloud demo, or CSV file to download a template and import locally. Review the draft against the original before accepting it.
 - History holds lab visits and sample prescriptions. Unverified prescriptions remain review-only. Visit plan keeps notes and follow-ups for the selected report. Guest or Account opens sign-in and offline backup.
 - The walkthrough opens separately from the results. The browser checks below do not test recording or voice output.
 

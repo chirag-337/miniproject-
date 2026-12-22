@@ -76,22 +76,22 @@ main{padding:42px 0}.toolbar{margin-bottom:28px}h1,h2,h3,p{margin:0}h1{font-size
 <section id="upload" hidden><article><div class="bar"><h2>Choose a document</h2><button id="back" class="flat">Cancel</button></div>
 <p>Use fictional data only. You’ll review the extracted details before adding a report.</p>
 <label>Report date<input id="date" required max="9999-12-31" type="date"></label>
-<div class="filters"><button id="localTab" class="active">PDF</button><button id="cloudTab">Cloud / photo</button><button id="csvTab">CSV</button></div>
-<div id="localPanel"><p>Read a text-based PDF here without sending it to Gemini. The local reader recognises simple tables with supported headers, not scans.</p>
-<div class="drop"><label>PDF · up to 3 MB and 8 pages<input id="localFile" type="file" accept=".pdf,application/pdf"></label><button id="localRead">Review PDF</button></div>
+<div class="filters"><button id="localTab" class="active">PDF / photo</button><button id="cloudTab">Cloud AI</button><button id="csvTab">CSV</button></div>
+<div id="localPanel"><p>No sign-in needed. Read a text PDF or a clear photo of a printed English lab table on this device. For handwriting, try Cloud AI and verify the draft.</p>
+<div class="drop"><label>PDF, JPG or PNG · up to 3 MB<input id="localFile" type="file" accept=".pdf,application/pdf,image/jpeg,image/png"></label><button id="localRead">Read on device</button></div>
 <div class="bar"><button class="secondary" id="exampleLab">Try lab PDF</button><button class="secondary" id="exampleRx">Try prescription PDF</button></div>
 <details class="detailsLink"><summary>Supported columns</summary><p>Lab · Test, Result, Unit, Reference range</p><p>Prescription · Medicine, Strength, Directions, Duration</p><small>Review-only drafts. Always compare each row with the original.</small></details></div>
-<div id="cloudBox" hidden><details class="detailsLink"><summary>Download fictional PDFs for the demo</summary><p>Use the date on each document. Upload the file below with your demo code.</p><div class="actions"><button class="secondary" id="labPdf">Lab · 10 Aug 2026</button><button class="secondary" id="rxPdf">Prescription · 11 Aug 2026</button></div></details><p>Gemini reads one report or prescription at a time. Check the draft for missing or incorrect details.</p>
+<div id="cloudBox" hidden><details class="detailsLink"><summary>Download fictional PDFs for the demo</summary><p>Use the date on each document. Sign in to upload it here, or use the PDF / photo tab without signing in.</p><div class="actions"><button class="secondary" id="labPdf">Lab · 10 Aug 2026</button><button class="secondary" id="rxPdf">Prescription · 11 Aug 2026</button></div></details><p>Gemini reads one report or prescription at a time. Check the draft for missing or incorrect details.</p>
 <div class="drop"><label>PDF, JPG or PNG · up to 3 MB<input type="file" id="doc" accept="application/pdf,image/jpeg,image/png"></label></div>
-<label>Demo access code<input type="password" id="code" autocomplete="off" placeholder="Provided by the demo organiser"></label>
-<label><input type="checkbox" id="consent"> This is fictional and can be sent to Gemini.</label><br><button id="read"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5M3 12h18"/></svg> Extract draft</button></div>
+<div id="authHint" class="notice">Cloud AI needs a verified account. Your file stays here until you send it.<br><button class="flat" id="cloudLogin">Sign in or register →</button></div><small>12 cloud attempts per account per day, including failed requests. Resets at midnight in India.</small>
+<label><input type="checkbox" id="consent"> This is fictional and can be sent to Gemini.</label><br><button id="read" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5M3 12h18"/></svg> Extract draft</button></div>
 <div id="csvBox" hidden><p>Read a lab report on your device without an access code.</p><div class="drop"><label>CSV · up to 30 results<input type="file" id="csv" accept=".csv"></label></div><button id="template" class="flat"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3v13m-5-5 5 5 5-5M4 19v2h16v-2"/></svg> Download example CSV</button><p>Column order</p><code>test,value,unit,low,high</code></div>
 <hr><button id="manual" class="secondary">Enter lab values manually</button><p><small>Only use numeric tests with both limits printed on the report. Never guess a missing range.</small></p><div id="status" role="alert"></div></article></section>
 <footer>Student demo · Fictional documents only. Check results with a clinician. CBC explanations from <a target="_blank" rel="noreferrer" href="https://medlineplus.gov/lab-tests/complete-blood-count-cbc/">MedlinePlus</a>.</footer></main>
 <dialog id="viewer"><div class="bar"><h2 id="summary"></h2><button class="close" id="dismiss" aria-label="Close walkthrough">×</button></div><canvas id="screen" width="1280" height="720" aria-label="Animated report walkthrough"></canvas>
 <div class="bar"><button id="play">▶ Play</button><select id="voice" aria-label="Playback narration"><option value="">Silent</option><option value="en">English voice</option><option value="kn">ಕನ್ನಡ voice</option></select><button class="secondary" id="save">Export WebM</button><a id="link" hidden download="meditalk.webm">Download</a></div>
 <p id="msg" role="status"></p><small>Export is silent. Playback uses available on-device voices.</small></dialog>
-<dialog id="review"><h2>Check against your original</h2><p class="notice">Compare every row, unit and interval. Missing rows may go undetected. Unclear prescriptions must be reviewed by a pharmacist or prescriber.</p><p id="partial" class="notice" hidden>Some lines or pages could not be read. This is a partial draft. Compare with the original before continuing.</p><div id="source"></div><div id="fields"></div><button class="flat" id="appendRow">+ Add missing row</button><button class="secondary" id="rxNotes" hidden>Download questions for verification</button><p id="error" role="alert"></p><div class="bar"><button id="accept">Use checked lab values</button><button id="cancel" class="secondary">Discard</button></div></dialog>
+<dialog id="review"><h2>Check against your original</h2><p class="notice">Compare every row, unit and interval. Missing rows may go undetected. Unclear prescriptions must be reviewed by a pharmacist or prescriber.</p><p id="partial" class="notice" hidden>Some lines or pages could not be read. This is a partial draft. Compare with the original before continuing.</p><div id="transcript" hidden><h3>Unverified text from the image</h3><p>Compare with the original. OCR can misread decimal points, labels and units. Never use this transcript as medicine instructions.</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto" id="raw"></pre></div><div id="source"></div><div id="fields"></div><button class="flat" id="appendRow">+ Add missing row</button><button class="secondary" id="rxNotes" hidden>Download questions for verification</button><p id="error" role="alert"></p><div class="bar"><button id="accept">Use checked lab values</button><button id="cancel" class="secondary">Discard</button></div></dialog>
 <script>
 'use strict'
 const $=id=>document.getElementById(id),ctx=$('screen').getContext('2d')
@@ -217,15 +217,22 @@ async function localRead(kind){
  file=new File([Uint8Array.from(atob(fictionalPDFs[kind]),c=>c.charCodeAt(0))],kind+'.pdf',{type:'application/pdf'})
  }else file=$('localFile').files[0]
  const date=visit()
- if(!file||file.size>3000000||file.type!=='application/pdf')throw Error('Select a PDF under 3 MB.')
+ if(!file||file.size>3000000||!['application/pdf','image/png','image/jpeg'].includes(file.type))throw Error('Select a PDF, JPG or PNG under 3 MB.')
  for(const b of buttons)$(b).disabled=true
  $('status').textContent='Reading on this device…'
+ if(file.type!=='application/pdf'){
+  $('status').textContent='Loading the printed-text reader. First use downloads the language files.'
+  const {photo}=await import('./photo.mjs')
+  const result=await photo(file,text=>$('status').textContent=text)
+  if(!result.raw)throw Error('No text found. Try a clear, upright image in good light.')
+  $('status').textContent='';review(result,date,file);return
+ }
  const [reader,pdf]=await Promise.all([import('./reader.mjs'),import('./pdf.mjs')])
  pdf.GlobalWorkerOptions.workerSrc=new URL('./pdf.worker.mjs',location.href).href
  const result=await reader.readFile(file,pdf)
  $('status').textContent=''
  review(result,date,file)
- }catch(e){$('status').textContent=/^Select |^Choose |^No supported|^Separate |^Split /.test(e.message)?e.message:'Cannot read this PDF locally. Try the hosted app, cloud reader or manual entry.'}
+ }catch(e){$('status').textContent=/^Select |^Choose |^Photo processing|^No text|^No supported|^Separate |^Split /.test(e.message)?e.message:'Cannot read this document locally. Try the hosted app, cloud reader or manual entry.'}
  finally{for(const b of buttons)$(b).disabled=false}
 }
 $('localRead').onclick=()=>localRead()
@@ -362,9 +369,13 @@ function review(result,date,file){
  const source=add('source','a','Open original for comparison')
  source.href=URL.createObjectURL(file);source.target='_blank';source.rel='noopener noreferrer'
  }
- $('partial').hidden=!result.partial;draft={date,rows:result.rows,rx:result.kind==='rx'}
- $('rxNotes').hidden=!draft.rx;$('appendRow').hidden=draft.rx
- $('accept').hidden=draft.rx
+ $('raw').textContent=result.raw||''
+ $('transcript').hidden=!result.ocr
+ $('partial').hidden=!result.partial&&result.kind!=='text'
+ $('partial').textContent=result.kind==='text'?'No supported table was found. Review the text here or discard and use manual entry for lab values.':'Some lines or pages could not be read. Check every row against the original.'
+ draft={date,rows:result.rows,rx:result.kind==='rx'}
+ $('rxNotes').hidden=!draft.rx;$('appendRow').hidden=draft.rx||result.kind==='text'
+ $('accept').hidden=draft.rx||result.kind==='text'
  for(const r of draft.rows){
  if(draft.rx){
  add('fields','b','Unverified item '+(draft.rows.indexOf(r)+1))
@@ -393,7 +404,7 @@ $('accept').onclick=()=>{
  draft.dirty=true;imported.push(draft);show(draft);$('review').close()
  }catch(e){$('error').textContent=e.message}
 }
-$('review').onclose=()=>{draft=null;const src=$('source').firstChild;if(src)URL.revokeObjectURL(src.href);$('source').replaceChildren();$('fields').replaceChildren()}
+$('review').onclose=()=>{draft=null;$('raw').textContent='';const src=$('source').firstChild;if(src)URL.revokeObjectURL(src.href);$('source').replaceChildren();$('fields').replaceChildren()}
 $('cancel').onclick=()=>$('review').close()
 function visit(){if(!$('date').value||!$('date').validity.valid)throw Error('Choose the visit date first.');return $('date').value}
 $('csv').onchange=async()=>{
@@ -410,14 +421,16 @@ $('read').onclick=async()=>{
  try{
  const file=$('doc').files[0],date=visit()
  if(!file||!['application/pdf','image/jpeg','image/png'].includes(file.type)||file.size>3000000)throw Error('Choose a PDF, PNG or JPEG under 3 MB.')
- if(!$('code').value)throw Error('Enter your demo access code.')
+ if(!account)throw Error('Sign in to send the file to Cloud AI.')
  if(!$('consent').checked)throw Error('Confirm the document is fictional before sending it.')
- const token=$('code').value.trim();$('code').value='';$('read').disabled=true;$('read').textContent='Reading document…';$('save').disabled=true
+ const token=account;$('read').disabled=true;$('read').textContent='Reading document…';$('save').disabled=true
  $('status').textContent='Reading draft…'
  const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.onerror=()=>reject(Error('File unavailable'));reader.readAsDataURL(file)})
- const response=await fetch('/api/read',{method:'POST',headers:{'content-type':'application/json','x-demo-code':token},body:JSON.stringify({mime:file.type,data})})
+ const response=await fetch('/api/read',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({mime:file.type,data})})
  if(!response.headers.get('content-type')?.includes('application/json'))throw Error('Cloud reader unavailable on this host.')
- const result=await response.json();if(!response.ok)throw Error(result.error||'Could not extract a draft. Please retry.')
+ const result=await response.json()
+ if(response.status===401){expire();throw Error('Session expired. Sign in again to continue.')}
+ if(!response.ok)throw Error(result.error||'Could not extract a draft. Please retry.')
  $('status').textContent='';review(result,date,file)
  }catch(e){$('status').textContent=e.message}
  finally{$('read').textContent='Extract draft';$('read').disabled=false;$('save').disabled=playing||!canExport;if($('review').open){$('doc').value='';$('consent').checked=false}}
@@ -587,7 +600,14 @@ $('manual').onclick=()=>{
  try{review({kind:'lab',rows:[['','','','','']]},visit())}catch(err){$('status').textContent=err.message}
 }
 
-let account=null,settings=null,busy=false
+let account=null,settings=null,busy=false,fromUpload=false,owner=null
+function expire(){
+ account=null;$('identity').textContent='Guest'
+ $('signed').hidden=true;$('login').hidden=false
+ $('authHint').hidden=false;$('read').hidden=true
+ message('Session expired. Sign in again with the same account.')
+}
+$('cloudLogin').onclick=()=>{fromUpload=true;page('accountPage');$('email').focus()}
 function checkedVisit({date,rows,notes=[],tasks=[],meds=[]}){
  const iso=d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)&&new Date(d).toISOString().slice(0,10)===d
  if(!iso(date)||!Array.isArray(rows)||!rows.every(r=>Array.isArray(r)&&r.every(v=>typeof v==='string')))throw Error('Invalid lab data.')
@@ -625,6 +645,7 @@ async function request(path,method='GET',payload,token){
  if(token)headers.Authorization='Bearer '+token
  if(method==='PATCH'||path.startsWith('/rest/')&&method==='POST')headers.Prefer='return=representation'
  const response=await fetch(settings.url+path,{method,headers,body:JSON.stringify(payload),cache:'no-store',signal:AbortSignal.timeout(18000)})
+ if(response.status===401&&token)expire()
  if(!response.ok)throw Error(response.status===400&&path.includes('token?')?'Check your email, password and email confirmation.':response.status===409?'A visit already exists on that date. Back up and reload.':response.status===401?'Session expired. Back up unsaved visits and sign in again.':'Request failed. Check credentials, verification and project settings.')
  return response.status===204?null:response.json()
 }
@@ -654,14 +675,16 @@ $('login').onsubmit=e=>{
  if(!conf?.ok||!conf.headers.get('content-type')?.includes('application/json'))throw Error('Cloud not configured on this host. Offline backup is available.')
  settings=await conf.json()
  }
- const session=await request(signup?'/auth/v1/signup':'/auth/v1/token?grant_type=password','POST',credentials)
+ const session=await request(signup?'/auth/v1/signup?redirect_to='+encodeURIComponent(location.origin):'/auth/v1/token?grant_type=password','POST',credentials)
  if(!session.access_token){message('Check your email for confirmation. After confirming, return here and sign in.');return}
+ if(owner&&owner!==session.user?.id)throw Error('Clear this session before switching accounts.')
  const saved=await request('/rest/v1/meditalk_visits?select=visit_date,report,revision&order=visit_date.desc','GET',undefined,session.access_token)
- const visits=mergeVisits(saved,imported)
+ const visits=mergeVisits(owner?saved.filter(v=>!imported.some(x=>x.date===v.visit_date)):saved,imported)
  if(recording)throw Error('Stop recording and sign in again.')
- account=session.access_token;imported.push(...visits)
+ account=session.access_token;owner=session.user?.id;imported.push(...visits)
+ $('read').hidden=false;$('authHint').hidden=true
  $('signed').hidden=false;$('login').hidden=true
- show(current.sample?(visits[0]||current):current);page('accountPage');message('Signed in · '+visits.length+' saved visits loaded. Save each visit after changes.')
+ show(current.sample?(visits[0]||current):current);page(fromUpload?'upload':'accountPage');if(fromUpload){uploadMode('cloud');fromUpload=false;$('status').textContent='Signed in. Check the report date and selected file before sending.'}message('Signed in · '+visits.length+' saved visits loaded. Save each visit after changes.')
  })
 }
 $('saveVisit').onclick=()=>sync(async()=>{
@@ -687,4 +710,8 @@ $('exit').onclick=async()=>{
 }
 window.addEventListener?.('beforeunload',e=>{if(imported.some(v=>v.dirty)&&!leaving){e.preventDefault();e.returnValue=true}})
 show(examples[0])
+if(window.location?.hash?.includes('access_token=')){
+ history.replaceState(null,'',location.pathname)
+ page('accountPage');message('Email link received. Sign in with your password.')
+}
 </script></html>

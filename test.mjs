@@ -63,19 +63,36 @@ assert.equal(checkedVisit({...snap,sample:true,rx:true}).rx,undefined)
 `,env)
 const res={setHeader(){},status(n){this.n=n;return this},json(x){return [this.n,x]}}
 const req={method:'POST',headers:{}}
-delete process.env.GEMINI_API_KEY
-assert.equal((await handler(req,res))[0],503)
-Object.assign(process.env,{GEMINI_API_KEY:'test',DEMO_CODE:'abcdefghijklmnop',GEMINI_MODEL:'test-model'})
-assert.equal((await handler(req,res))[0],403)
-req.headers['x-demo-code']=process.env.DEMO_CODE
+assert.equal((await handler(req,res))[0],401)
+Object.assign(process.env,{GEMINI_API_KEY:'test',GEMINI_MODEL:'test-model',SUPABASE_URL:'https://test.supabase.co',SUPABASE_PUBLISHABLE_KEY:'sb_publishable_fake'})
+req.headers['x-demo-code']='deprecated-demo-code'
+assert.equal((await handler(req,res))[0],401)
+req.headers.authorization='Bearer fictional.session.token'
 req.body={mime:'application/pdf',data:'garbage'}
 assert.equal((await handler(req,res))[0],400)
 req.body.data='JVBERi0xLjQ='
 let draft={kind:'lab',rows:[['A','2','U','1','4']]}
-global.fetch=async()=>({ok:true,json:async()=>({candidates:[{content:{parts:[{text:JSON.stringify(draft)}]}}]})})
+let status=401,confirmed=false,allowed=false,calls=0
+global.fetch=async(url,opts)=>{
+ if(url.endsWith('/user'))return {status,ok:status===200,json:async()=>({id:'test',email_confirmed_at:confirmed?'date':null})}
+ if(url.includes('/rpc/'))return {ok:true,json:async()=>allowed}
+ calls++
+ assert.ok(!opts.headers.authorization)
+ return {ok:true,json:async()=>({candidates:[{content:{parts:[{text:JSON.stringify(draft)}]}}]})}
+}
+assert.equal((await handler(req,res))[0],401)
+status=200
+assert.equal((await handler(req,res))[0],403)
+confirmed=true
+assert.equal((await handler(req,res))[0],429)
+assert.equal(calls,0)
+allowed=true
 assert.deepEqual(await handler(req,res),[200,draft])
 draft={kind:'rx',rows:[['A']]}
 assert.equal((await handler(req,res))[0],422)
+const {printedDraft}=await import('./photo.mjs')
+assert.equal(printedDraft('illegible').kind,'text')
+assert.equal(printedDraft('Test Result Unit Reference range\nHb 11 g/dL 12 - 16').rows[0][1],'11')
 console.log('Passed report logic, canvas calls (mock), draft isolation and mock API tests')
 const {default:config}=await import('./api/config.mjs')
 process.env.SUPABASE_URL='https://test.supabase.co'

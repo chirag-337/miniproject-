@@ -3,11 +3,13 @@
 Use only the fictional data below. No real patient records, credentials or personal details.
 
 1. Open Reports. Filter outside-range entries. Expand haemoglobin to compare 11.2 with 12.1. State the numerical change and avoid assigning a cause. Switch between English, Kannada and Hindi.
-2. Choose Upload report → PDF → Try lab PDF. Open the original and compare four rows. Point out that the local parser needed no AI request. Use checked values. In a second CSV on a different date use Hb in g/dL to demonstrate matching. A unit mismatch blocks the comparison.
+2. Choose Upload report → PDF / photo → Try lab PDF. Open the original and compare four rows. Point out that the local parser needed no AI request. Use checked values. In a second CSV on a different date use Hb in g/dL to demonstrate matching. A unit mismatch blocks the comparison.
 3. Open Visit plan. Add one question and a follow-up. Create a fictional daily reminder and inspect the calendar file. Try the caregiver handout with only reminders selected. Verify personal notes do not appear.
-4. Upload report → PDF → Try prescription PDF. The missing strength and timing must remain unclear. Download verification questions. No button can turn the draft into a prescription or automatic schedule.
-5. For the optional cloud path, download the fictional PDFs under Cloud / photo, upload one, enter the private demo code and confirm synthetic data. Check every field. If the provider is down, disclose that and demonstrate the independent PDF path. Never present a local parse as cloud recognition.
+4. Upload report → PDF / photo → Try prescription PDF. The missing strength and timing must remain unclear. Download verification questions. No button can turn the draft into a prescription or automatic schedule.
+5. For the optional cloud path, download the fictional PDFs under Cloud AI, upload one, sign in with a verified account and confirm synthetic data. Check every field. If the provider is down, disclose that and demonstrate the independent PDF path. Never present a local parse as cloud recognition.
 6. Use Guest → Offline backup to download a checked visit. Reload and restore it. For an account test, sign in before importing, save a visit, reload, sign in again, and check that it returns. The demo does not establish clinical safety.
+
+For a guest image test, upload an upright fictional lab screenshot in PDF / photo and compare each OCR value with the source. The English OCR runs locally. The Cloud AI tab requires verified sign-in instead. Do not claim handwritten accuracy from a printed sample.
 
 ## What each teammate should explain
 
