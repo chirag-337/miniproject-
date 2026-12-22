@@ -1,0 +1,211 @@
+'use strict'
+// Draft review, prescription flags, corrections and accepted imports.
+const rxLabels=['Medicine','Strength','Directions','Duration']
+function unclearField(value){
+ return !value.trim()||/[?�]/.test(value)||/^(?:-|—|n\/?a|none|unknown|unclear|unreadable|illegible|missing|not (?:specified|visible|stated|provided))$/i.test(value.trim())
+}
+function rxQuestions(d){
+ return d.rows.map((row,i)=>{
+  const fields=rxLabels.filter((field,j)=>unclearField(row[j])||d.flags.has(i+'-'+j))
+  const intro='Prescription '+d.date+' · Item '+(i+1)+' · '
+  return intro+(fields.length?'Please clarify the '+fields.join(', ').toLowerCase()+' and check the full instructions.':'Please verify the name, strength, directions and duration, and explain what this medicine is for.')
+ })
+}
+function rxSummary(){
+ const checks=rxQuestions(draft)
+ const count=checks.filter(q=>q.includes('Please clarify')).length
+ $('rxCount').textContent=count+' of '+checks.length+' items have unclear or flagged details. Verify every item with the prescriber or pharmacist.'
+ $('rxList').replaceChildren()
+ for(const q of checks)add('rxList','li',q)
+ $('rxFeedback').textContent=''
+}
+function attachQuestions(){
+ if(!draft?.rx)return
+ const report=imported.find(v=>v.date===$('rxTarget').value&&!v.rx)
+ if(!report){$('rxFeedback').textContent='Select a checked lab visit first.';return}
+ const notes=[...(report.notes||[])]
+ let added=0
+ for(const text of rxQuestions(draft)){
+  if(notes.some(n=>n.text.toLowerCase()===text.toLowerCase()))continue
+  if(notes.length>=100){$('rxFeedback').textContent='Notebook full. Download the questions instead.';return}
+  notes.push({text,day:'',done:false});added++
+ }
+ report.notes=notes;report.dirty=true
+ $('review').close();show(report);page('plan')
+ $('feedback').textContent=added?added+' verification questions added. Save or back up this visit.':'These questions are already in this visit.'
+}
+$('rxAttach').onclick=attachQuestions
+function reviewImage(url){
+ const wrap=add('source','details','')
+ const label=document.createElement('summary')
+ label.textContent='Inspect photo · zoom and adjust contrast'
+ wrap.append(label)
+ const area=document.createElement('div')
+ area.className='photoArea'
+ const img=document.createElement('img')
+ img.alt='Original upload for visual comparison';img.src=url
+ area.append(img)
+ for(const [text,min,max,initial,apply] of [
+  ['Zoom',100,400,100,x=>img.style.width=x+'%'],
+  ['Contrast',75,220,100,x=>img.style.filter='contrast('+x+'%)']
+ ]){
+  const control=document.createElement('label'),slider=document.createElement('input')
+  slider.type='range';slider.min=min;slider.max=max;slider.value=initial
+  slider.oninput=()=>apply(slider.value)
+  control.append(text,slider);wrap.append(control)
+ }
+ wrap.append(area)
+}
+// Only the accepted original rows are replaced. Answers and plans are
+// independent records. The undo buffer stays in this tab and is never synced.
+const rowUndo=new WeakMap()
+function correctVisit(){
+ if(!imported.includes(current)||current.rx||recording||busy)return
+ review({kind:'lab',rows:current.rows.map(row=>row.slice()),editing:current},current.date)
+}
+function applyEdits(target,rows){
+ if(!imported.includes(target)||target!==current||target.rx)throw Error('Reopen this visit before editing.')
+ validate(rows)
+ if(JSON.stringify(rows)===JSON.stringify(target.rows))return
+ rowUndo.set(target,{rows:target.rows,corrected:!!target.corrected})
+ target.rows=rows.map(r=>r.slice())
+ target.corrected=true;target.dirty=true
+}
+$('correct').onclick=correctVisit
+$('undo').onclick=()=>{
+ if(recording||busy||!rowUndo.has(current))return
+ const earlier=rowUndo.get(current)
+ current.rows=earlier.rows;current.corrected=earlier.corrected
+ current.dirty=true;rowUndo.delete(current)
+ show(current)
+}
+function review(result,date,file){
+ if(recording||$('review').open)return
+ stop();$('fields').replaceChildren();$('error').textContent=''
+ if(file){
+ const source=add('source','a','Open original for comparison')
+ source.href=URL.createObjectURL(file);source.target='_blank';source.rel='noopener noreferrer'
+ if(['image/jpeg','image/png'].includes(file.type))reviewImage(source.href)
+ }
+ $('raw').textContent=result.raw||''
+ const guide=result.kind==='text'
+ $('transcript').hidden=!result.ocr&&!result.pasted&&!guide
+ $('wordGuide').hidden=!guide
+ if(guide){
+  $('guideLang').value=language
+  explainTerms(result.raw||'')
+ }
+ $('transcriptTitle').textContent=result.pasted?'Original pasted text':result.ocr?'Unverified text from scanned images':'Text extracted from the PDF'
+ $('scanWarning').hidden=!result.ocr
+ $('partial').hidden=!result.conflict&&!result.partial&&result.kind!=='text'
+ $('partial').textContent=result.conflict?'Readings disagreed or a field needs verification. Fill the blank fields from the original document. The transcript below shows only the first reading.':result.kind==='text'?'No complete lab table found. This guide cannot interpret a diagnosis or medicine instructions. No visit has been added.':'Some lines or pages may be missing. Compare every row with the original.'
+ draft={date,partial:!!(result.partial||result.ocr),rows:result.rows,rx:result.kind==='rx'}
+ if(result.editing)draft.editing=result.editing
+ $('reviewTitle').textContent=guide?'Report word guide':result.editing?'Correct checked results':'Check against your original'
+ $('accept').textContent=result.editing?'Apply corrections':'Use checked lab values'
+ $('reviewCount').hidden=draft.rx||guide;reviewCounts()
+ $('limitGuide').hidden=draft.rx||guide
+ $('rxTools').hidden=!draft.rx
+ if(draft.rx){
+  draft.flags=new Set()
+  $('rxTarget').replaceChildren()
+  add('rxTarget','option','Choose report date').value=''
+  const visits=imported.filter(v=>!v.rx)
+  for(const v of visits)add('rxTarget','option',dayLabel(v.date)).value=v.date
+  $('rxConnect').hidden=!visits.length
+  rxSummary()
+ }
+ $('rxNotes').hidden=!draft.rx;$('appendRow').hidden=draft.rx
+ $('accept').hidden=draft.rx||result.kind==='text'
+ for(const r of draft.rows){
+ if(draft.rx){
+ add('fields','b','Unverified item '+(draft.rows.indexOf(r)+1))
+ r.forEach((v,i)=>{
+ const uncertain=unclearField(v)
+ add('fields','div',rxLabels[i]+' · '+(uncertain?'Unclear — ask the prescriber':v),uncertain?'notice':'line')
+ if(!uncertain){
+  const label=add('fields','label','','rxFlag')
+  const check=document.createElement('input')
+  check.type='checkbox'
+  const id=draft.rows.indexOf(r)+'-'+i
+  check.onchange=()=>{if(check.checked)draft.flags.add(id);else draft.flags.delete(id);rxSummary()}
+  label.append(check,' Flag '+rxLabels[i].toLowerCase()+' for clarification')
+ }
+ })
+ continue
+ }
+ editRow(r)
+ }
+ $('review').showModal()
+}
+$('accept').onclick=()=>{
+ if(!draft||draft.rx)return
+ try{
+ const blank=Array.from($('fields').querySelectorAll?.('input')||[]).find(i=>!i.value.trim())
+ if(blank){blank.focus();throw Error('Check all highlighted fields against the original or remove the incomplete row.')}
+ validate(draft.rows)
+ if(draft.editing){
+  applyEdits(draft.editing,draft.rows)
+  show(draft.editing);$('review').close();return
+ }
+ const existing=imported.find(p=>p.date===draft.date)
+ if(existing){
+ const duplicate=draft.rows.filter(r=>existing.rows.some(old=>key(r)===key(old)))
+ if(duplicate.length)throw Error('This date already has '+duplicate.map(r=>r[0]).join(', ')+'. Remove repeated rows or check the date.')
+ if(existing.rows.length+draft.rows.length>30)throw Error('The combined visit would exceed 30 results.')
+ if(!confirm('Add these results to the existing visit for '+draft.date+'? Only combine reports from the same fictional person.'))return
+ rowUndo.delete(existing);existing.partial||=draft.partial;existing.rows.push(...draft.rows);existing.dirty=true;show(existing);$('review').close();return
+ }
+ draft.dirty=true;imported.push(draft);show(draft);$('review').close()
+ }catch(e){$('error').textContent=e.message}
+}
+$('review').onclose=()=>{draft=null;$('definitions').replaceChildren();$('wordSources').replaceChildren();$('rxTarget').replaceChildren();$('rxList').replaceChildren();$('raw').textContent='';const src=$('source').firstChild;if(src)URL.revokeObjectURL(src.href);$('source').replaceChildren();$('fields').replaceChildren()}
+$('cancel').onclick=()=>$('review').close()
+function visit(){if(!$('date').value||!$('date').validity.valid)throw Error('Choose the visit date first.');return $('date').value}
+$('csv').onchange=async()=>{
+ $('status').textContent=''
+ try{
+ const file=$('csv').files[0];if(!file)return
+ if(file.size>32768)throw Error('CSV exceeds 32 KB.')
+ const date=visit();review({kind:'lab',rows:parseCSV(await file.text())},date)
+ }catch(e){$('status').textContent=e.message}
+ finally{$('csv').value=''}
+}
+$('localRetry').onclick=()=>{
+ const file=$('doc').files[0]
+ if(!file)return
+ $('consent').checked=false
+ uploadMode('local')
+ $('localFile').files=$('doc').files;fileCaption()
+ localRead(undefined,file)
+}
+$('doc').onchange=()=>{$('consent').checked=false;$('localRetry').hidden=true;$('status').textContent=''}
+$('read').onclick=async()=>{
+ $('localRetry').hidden=true
+ let sent=false
+ $('status').textContent=''
+ try{
+ const file=$('doc').files[0],date=visit()
+ if(!file||!['application/pdf','image/jpeg','image/png'].includes(file.type)||file.size>3000000)throw Error('Choose a PDF, PNG or JPEG under 3 MB.')
+ if(!account)throw Error('Sign in to send the file to Cloud AI.')
+ if(!$('consent').checked)throw Error('Confirm the document is fictional before sending it.')
+ const token=account;$('doc').disabled=true;$('read').disabled=true;$('read').textContent='Reading document…';$('save').disabled=true
+ $('status').textContent='Reading draft…'
+ const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.onerror=()=>reject(Error('File unavailable'));reader.readAsDataURL(file)})
+ sent=true
+ const response=await fetch('/api/read',{signal:AbortSignal.timeout(75000),method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({mime:file.type,data})})
+ if(!response.headers.get('content-type')?.includes('application/json'))throw Error('Cloud reader unavailable on this host.')
+ const result=await response.json()
+ if(response.status===401){expire();throw Error('Session expired. Sign in again to continue.')}
+ if(!response.ok)throw Error(result.error||'Could not extract a draft. Please retry.')
+ $('status').textContent='';review({...result,partial:true},date,file)
+ }catch(e){
+ $('status').textContent=e.name==='TimeoutError'?'The cloud reader timed out. Please check the original.':e.message
+ $('localRetry').hidden=!sent||$('cloudBox').hidden
+ }
+ finally{$('doc').disabled=false;$('read').textContent='Extract draft';$('read').disabled=false;$('save').disabled=playing||!canExport;if($('review').open){$('doc').value='';$('consent').checked=false}}
+}
+$('play').onclick=()=>start(false);$('save').onclick=()=>start(true)
+let leaving=false
+$('clear').onclick=()=>{if(!confirm('Discard all unsaved changes and clear this tab?'))return;document.querySelectorAll('input').forEach(i=>{i.value='';i.checked=false});leaving=true;location.reload()}
+window.speechSynthesis?.getVoices()

@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs'
 import {createRequire} from 'node:module'
 import {readFile,parsePages} from '../reader.mjs'
 const pdf=await import(createRequire(import.meta.url).resolve('pdfjs-dist/legacy/build/pdf.mjs'))
-const data=JSON.parse(readFileSync('index.html','utf8').match(/const fictionalPDFs=(.+)/)[1])
+const data=JSON.parse(readFileSync('app/fixtures.js','utf8').match(/const fictionalPDFs=(.+)/)[1])
 const parse=kind=>readFile(new Blob([Buffer.from(data[kind],'base64')]),pdf)
 const lab=await parse('lab')
 assert.deepEqual(lab.rows,[['Haemoglobin','11.2','g/dL','12','16'],['Platelets','245','10^9/L','150','450'],['White blood cells','12','10^9/L','4','11'],['Sodium','139','mmol/L','135','145']])

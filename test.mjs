@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
-import {readFileSync} from 'node:fs'
+import {assemble} from './lib/assemble.mjs'
 import vm from 'node:vm'
 import handler from './api/read.mjs'
-const src=readFileSync('index.html','utf8').split('<script>')[1].split('</script>')[0]
+const src=assemble().split('<script>')[1].split('</script>')[0]
 const elements={}
 const context=new Proxy({},{get:()=>()=>{}})
 function element(){return {dataset:{},hidden:true,classList:{toggle(){}},getContext:()=>context,append(){},replaceChildren(){},close(){},showModal(){},value:''}}
@@ -80,6 +80,11 @@ assert.notEqual(key(['PLT','3','U']),key(['Platelets','3','u']))
 assert.throws(()=>checkedVisit({date:'2026-02-31',rows:[row]}))
 assert.throws(()=>checkedVisit({date:'2026-01-01',rows:[row],tasks:[{text:'x',day:'2025-01-01',done:false}]}))
 assert.equal(dictionary.size,32)
+assert.equal(glossaryFor('Negative pressure sample','en').length,0)
+assert.equal(glossaryFor('Test A: Negative','en')[0][0],'Negative')
+assert.equal(glossaryFor('Findings: No change. Impression: No comparison.','en').length,3)
+assert.equal(glossaryFor('Serum creatinine and creatinine','kn').length,1)
+assert.ok(glossaryFor('Microscopic description','hi').some(r=>r[1].includes('विशेषज्ञ')))
 for(const def of dictionary.values())for(const lang of ['en','kn','hi'])assert.ok(def[lang])
 assert.match(gloss('Hb A1c'),/average blood sugar/)
 assert.match(rangeSentence(['X','0.7','U','1','2'] ),/0.3 U below/)
@@ -226,4 +231,12 @@ console.log('One-sided and reversed lab tables passed')
 for(const unit of ['miU/L','mlU/L','mg/di']){
  const uncertain={kind:'lab',rows:[['Example','0.8',unit,'04','40']]}
  assert.deepEqual(compareReads(uncertain,uncertain).rows,[['Example','0.8','','','']])
+}
+const {lesson}=await import('./learn.mjs')
+for(const lang of ['en','hi','kn']){
+ const activity=lesson(['Example','4','U','<','4'],lang,'< 4',false,'Example')
+ assert.equal(activity.questions.length,2)
+ assert.equal(activity.questions[0].answer,1)
+ const closed=lesson(['Example','4','U','4','5'],lang,'4 – 5',true,'Example')
+ assert.deepEqual(closed.questions[0].options,['4 U','5 U'])
 }

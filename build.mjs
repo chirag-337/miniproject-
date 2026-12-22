@@ -2,7 +2,9 @@ import {mkdirSync,copyFileSync} from 'node:fs'
 import {createRequire} from 'node:module'
 const require=createRequire(import.meta.url)
 mkdirSync('public',{recursive:true})
-for(const name of ['index.html','reader.mjs'])copyFileSync(name,'public/'+name)
+import {assemble} from './lib/assemble.mjs'
+writeFileSync('public/index.html',assemble())
+for(const name of ['reader.mjs','learn.mjs'])copyFileSync(name,'public/'+name)
 for(const name of ['pdf.mjs','pdf.worker.mjs'])copyFileSync(require.resolve('pdfjs-dist/legacy/build/'+name),'public/'+name)
 copyFileSync(require.resolve('pdfjs-dist/LICENSE'),'public/pdfjs-license.txt')
 import {existsSync,readdirSync} from 'node:fs'
@@ -26,7 +28,7 @@ copyFileSync('photo.mjs','public/photo.mjs')
 // Assemble a versioned, fixed list for the optional offline reader.
 import {readFileSync,writeFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
-const assets=['/','/reader.mjs','/photo.mjs','/pdf.mjs','/pdf.worker.mjs',
+const assets=['/','/learn.mjs','/reader.mjs','/photo.mjs','/pdf.mjs','/pdf.worker.mjs',
  ...readdirSync(ocrDir).filter(file=>/\.(?:js|gz)$/.test(file)).sort().map(file=>'/ocr/'+file)]
 const hash=createHash('sha256')
 for(const path of assets)hash.update(path).update(readFileSync(path==='/'?'public/index.html':'public'+path))

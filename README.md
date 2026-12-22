@@ -72,3 +72,17 @@ Open Guest → Use MediTalk without internet → Enable offline mode while conne
 Run `node qa/offline.mjs` after building with the browser test tools in qa/RESULTS.md. The test uses a local HTTP server, installs the worker, switches Chromium to offline, reloads the page, checks PDF and photo handling, and removes the files.
 
 Use Correct values on an imported visit to change lab rows. Cancel never applies edits. Undo last correction only works in the current tab until another edit or a merge. Earlier questions and answers are kept verbatim. Use History to search by name or date. Only rows sharing a canonical name and exact unit are compared. A chart requires at least three visits with matching printed limits. Differing limits are shown in a table.
+
+## Project layout
+
+The page in `index.html` loads plain browser scripts in a defined order. `lib/assemble.mjs` combines those scripts and the CSS for deployment. `build.mjs` also copies local dependencies and writes the static offline manifest. There is no separate frontend build framework.
+
+- `app/reports.js` validates rows, preserves printed numbers and handles strict and inclusive limits.
+- `reader.mjs` groups PDF text by its position on the page and reads table layouts. `photo.mjs` runs the local OCR worker and compares two readings.
+- `app/upload.js` handles file selection, pasted paragraphs and the word guide. `app/review.js` keeps uncertain fields and prescription drafts separate from checked results.
+- `app/language.js`, `app/overview.js` and `app/dashboard.js` create the explanations and the history view. `learn.mjs` provides optional comprehension practice using only values already in the row.
+- `app/visits.js` holds visit notes, answers, calendar events and caregiver export. `app/storage.js` validates backups and coordinates Supabase requests.
+- `api/read.mjs` verifies an account and reserves a quota slot before `lib/extract.mjs` submits the fictional document to Gemini.
+- `qa/limits.mjs` checks 1,593 generated rows against independently calculated comparisons, plus malformed rows and shuffled PDF coordinates.
+
+The word guide explains selected English terms in English, Hindi and Kannada without classifying the paragraph. It uses [RadiologyInfo](https://www.radiologyinfo.org/en/info/article-read-radiology-report), [MedlinePlus](https://medlineplus.gov/lab-tests/how-to-understand-your-lab-results/) and [NCI](https://www.cancer.gov/about-cancer/diagnosis-staging/diagnosis/pathology-reports-fact-sheet). No scan images are interpreted. The comprehension check is optional and its responses are not saved.

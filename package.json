@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "build": "node build.mjs",
-    "test": "node test.mjs && node qa/local-pdf.mjs"
+    "test": "node test.mjs && node qa/limits.mjs && node qa/local-pdf.mjs"
   },
   "dependencies": {
     "pdfjs-dist": "6.5.438",

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import {extract} from '../lib/extract.mjs'
-const inputs=JSON.parse(readFileSync('index.html','utf8').match(/const fictionalPDFs=(.+)/)[1])
+const inputs=JSON.parse(readFileSync('app/fixtures.js','utf8').match(/const fictionalPDFs=(.+)/)[1])
 const res={setHeader(){},status(n){this.n=n;return this},json(value){return value}}
 for(const kind of ['lab','rx']){
  const payload=await extract('application/pdf',inputs[kind],res)

@@ -149,7 +149,14 @@ export async function readFile(file,lib,update=()=>{}){
     }
    }finally{page.cleanup()}
   }
-  if(!scans.length)return parsePages(pages)
+  if(!scans.length){
+   try{return parsePages(pages)}
+   catch(err){
+    if(!err.message.startsWith('No supported table'))throw err
+    const raw=pages.map((lines,i)=>'Page '+(i+1)+'\n'+lines.map(c=>c.join(' ')).join('\n')).join('\n\n')
+    return {kind:'text',rows:[],raw:raw.length>16000?raw.slice(0,16000)+'\n[Excerpt only. Check the original.]':raw}
+   }
+  }
   const meta={ocr:true,partial:true,raw:scans.join('\n\n').slice(0,16000)}
   try{
    const first=parsePages(pages)
