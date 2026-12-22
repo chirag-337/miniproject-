@@ -2,7 +2,7 @@
 // Account state, validated recovery, offline mode and explicit saves.
 let account=null,settings=null,busy=false,fromUpload=false,owner=null
 function expire(){
- account=null;$('identity').textContent='Guest'
+ $('sharedList').replaceChildren();$('myCode').value='';account=null;$('identity').textContent='Guest'
  $('signed').hidden=true;$('login').hidden=false
  $('authHint').hidden=false;$('read').hidden=true
  message('Session expired. Sign in again with the same account.')
@@ -170,7 +170,7 @@ $('login').onsubmit=e=>{
  if(recording)throw Error('Stop recording and sign in again.')
  account=session.access_token;owner=session.user?.id;imported.push(...visits)
  $('read').hidden=false;$('authHint').hidden=true
- $('signed').hidden=false;$('login').hidden=true
+ $('myCode').value=owner||''; $('signed').hidden=false;$('login').hidden=true
  show(current.sample?(visits[0]||current):current);page(fromUpload?'upload':'accountPage');if(fromUpload){uploadMode('cloud');fromUpload=false;$('status').textContent='Signed in. Check the report date and selected file before sending.'}message('Signed in · '+visits.length+' saved visits loaded. Save each visit after changes.')
  })
 }

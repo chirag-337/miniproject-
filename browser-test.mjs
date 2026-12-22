@@ -12,13 +12,20 @@ try {
  const click=id=>p.click('#'+id)
  const count=async n=>assert.equal(await p.locator('.result').count(),n)
  const fit=async()=>assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Horizontal overflow')
+ const sender='aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'
+ let shares=[]
  await p.context().route('https://demo.invalid/**',route=>{
  const path=new URL(route.request().url()).pathname
  if(path==='/')return route.fulfill({path:resolve('public/index.html'),contentType:'text/html'})
  if(path.startsWith('/ocr/')||path==='/photo.mjs')return route.fulfill({path:resolve('public'+path)})
  if(['/pdf.mjs','/learn.mjs','/reader.mjs','/pdf.worker.mjs'].includes(path))return route.fulfill({path:resolve('public'+path),contentType:'text/javascript'})
  if(path==='/api/config')return route.fulfill({json:{url:'https://demo.invalid',key:'fake'}})
- if(path==='/auth/v1/token')return route.fulfill({json:{access_token:'test'}})
+ if(path==='/auth/v1/token')return route.fulfill({json:{access_token:'test',user:{id:sender}}})
+ if(path==='/rest/v1/meditalk_shares'){
+  if(route.request().method()==='POST')shares=[{...route.request().postDataJSON(),sender,id:'mock',expires:'2030-01-01'}]
+  if(route.request().method()==='DELETE'){shares=[];return route.fulfill({status:204})}
+  return route.fulfill({json:shares})
+ }
  if(path==='/rest/v1/meditalk_visits')return route.fulfill({json:route.request().method()==='GET'?[]:[{revision:'12345678-abcd-1234-abcd-123456789abc'}]})
  if(path==='/api/read'&&route.request().headers().authorization==='Bearer test')return route.fulfill({json:{kind:'rx',rows:[['Test item','?','?','?']]}})
  return route.abort()
@@ -194,6 +201,10 @@ try {
  await p.locator('#medList input').first().check()
  assert.match(await p.innerText('#medList'),/1 \/ 4 days checked · Ends 2026-02-06/)
  await p.check('#includeMeds')
+ await click('previewShare')
+ assert.match(await p.innerText('#briefBody'),/Fictional reminder/)
+ assert.doesNotMatch(await p.innerText('#briefBody'),/Bring previous/)
+ await click('closeBrief')
  const [exported]=await Promise.all([p.waitForEvent('download'),click('handout')])
  assert.equal(exported.suggestedFilename(),'selected-details.txt')
  await click('new');await click('localTab');await click('exampleRx')
@@ -309,6 +320,19 @@ try {
  await click('login button:first-child')
  await click('saveVisit')
  await p.getByText(/Saved snapshot/).waitFor()
+ await click('planBtn');await click('afterVisit');await p.check('#includeResults');await click('previewShare')
+ await p.fill('#recipientCode','bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb')
+ p.once('dialog',d=>d.accept())
+ await p.getByRole('button',{name:'Share for 7 days'}).click()
+ await p.getByText(/Shared. Use Account/).first().waitFor({state:'attached'})
+ await click('closeBrief');await click('profile');await click('refreshShares')
+ await click('sharedList summary')
+ assert.doesNotMatch(shares[0].body,/Fictional reminder|Bring previous/)
+ p.once('dialog',d=>d.accept())
+ await click('sharedList button')
+ await p.getByText('Shared copy removed.').waitFor()
+ assert.equal(shares.length,0)
+ console.log('Mock caregiver share and revoke passed')
  await click('new');await click('cloudTab');await p.fill('#date','2026-01-02')
  await p.setInputFiles('#doc',{name:'test.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4')})
  await p.check('#consent');await click('read')

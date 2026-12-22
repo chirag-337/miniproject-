@@ -97,3 +97,6 @@ main{padding:42px 0}.toolbar{margin-bottom:28px}h1,h2,h3,p{margin:0}h1{font-size
 .reminderLog{margin:10px 0;max-height:255px;overflow:auto}
 .reminderLog summary{color:#08695e;cursor:pointer;font-weight:600}
 .reminderLog label{display:block;padding:8px 4px}
+.handoutBody{white-space:pre-wrap;overflow-wrap:anywhere;background:#edf8f5;padding:16px;border-radius:12px}
+.shareItem{overflow-wrap:anywhere;margin:12px 0}
+.shareItem summary{cursor:pointer;color:#08695e}

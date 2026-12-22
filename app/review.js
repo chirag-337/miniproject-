@@ -2,7 +2,7 @@
 // Draft review, prescription flags, corrections and accepted imports.
 const rxLabels=['Medicine','Strength','Directions','Duration']
 function unclearField(value){
- return !value.trim()||/[?�]/.test(value)||/^(?:-|—|n\/?a|none|unknown|unclear|unreadable|illegible|missing|not (?:specified|visible|stated|provided))$/i.test(value.trim())
+ return /\b(?:uncertain|unreadable|illegible|unclear|unknown|ambiguous|obscured|partially visible|cannot read|not legible)\b/i.test(value)||!value.trim()||/[?�]/.test(value)||/^(?:-|—|n\/?a|none|unknown|unclear|unreadable|illegible|missing|not (?:specified|visible|stated|provided))$/i.test(value.trim())
 }
 function rxQuestions(d){
  return d.rows.map((row,i)=>{
