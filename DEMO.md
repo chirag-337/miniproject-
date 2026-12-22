@@ -10,20 +10,20 @@ A patient may see a result, a unit and a reference limit on the same line and st
 
 | Time | Demonstrate | What to explain |
 | --- | --- | --- |
-| 0:00–0:40 | Choose **Upload report → Try lab PDF**. Open the original and check the four rows. Click **Use checked lab values**. | PDF.js collects text and its coordinates. The parser uses header order to separate values, units and limits. No cloud request is needed. |
+| 0:00–0:40 | Choose **Upload document → Try lab PDF**. Open the original and check the four rows. Click **Use checked lab values**. | PDF.js collects text and its coordinates. The parser uses header order to separate values, units and limits. No cloud request is needed. |
 | 0:40–1:15 | Expand a result, switch to Kannada or Hindi and choose **Check my understanding**. | The words change while the recorded values remain unchanged. The short exercise uses numbers from the selected row. The score measures answers to these questions only. |
-| 1:15–2:00 | Choose **Upload report → Paste text → Try sample text → Read pasted text**. Check the date and values. Accept. Select **Outside range**. | In this fictional table, 200 does not meet a printed rule of less than 200. At an inclusive limit of 200 it would qualify. No cutoffs are inferred. |
+| 1:15–2:00 | Choose **Upload document → Paste text → Try sample text → Read pasted text**. Check the date and values. Accept. Select **Outside range**. | In this fictional table, 200 does not meet a printed rule of less than 200. At an inclusive limit of 200 it would qualify. No cutoffs are inferred. |
 | 2:00–2:35 | Open **History**. Locate sodium. Go back to **Reports**. Choose **Correct values**, then cancel. | The name and exact unit must match. Different printed limits trigger a warning. At least three matching visits with the same printed limits enable a plot. |
-| 2:35–3:15 | Choose **Add to visit**, then **Open visit plan**. Record a fictional answer and select **Keep answer**. Open **After the visit** to enter a follow-up and a confirmed reminder. | The notebook keeps answers separate from source readings. Calendar alerts depend on the device importing the file. |
-| 3:15–4:00 | Choose **Upload report → PDF / photo → Try prescription PDF**. Flag another field. Attach questions to the September visit. | The prescription draft cannot turn into an automatic schedule. Only the date, item numbers, field names and questions go into the notebook. Show that the reminder count did not increase. |
-| 4:00–4:35 | Choose **Upload report → PDF / photo → Try lab photo**. Inspect the image and compare every cell. Discard it. | This image is generated locally. OCR runs twice at different sizes. Missing or disputed cells must be checked. Both passes can still agree on a wrong reading. |
+| 2:35–3:15 | Expand **Ask your doctor** and choose **Add to visit**, then **Open visit plan**. Record a fictional answer and select **Keep answer**. Open **After the visit** to enter a follow-up and a confirmed reminder. | The notebook keeps answers separate from source readings. Calendar alerts depend on the device importing the file. |
+| 3:15–4:00 | Choose **Upload document → PDF / photo → Try prescription PDF**. Flag another field. Attach questions to the September visit. | The prescription draft cannot turn into an automatic schedule. Only the date, item numbers, field names and questions go into the notebook. Show that the reminder count did not increase. |
+| 4:00–4:35 | Choose **Upload document → PDF / photo → Try lab photo**. Inspect the image and compare every cell. Discard it. | This image is generated locally. OCR runs twice at different sizes. Missing or disputed cells must be checked. Both passes can still agree on a wrong reading. |
 | 4:35–5:00 | Choose **Guest → Offline backup → Download full history**. Restore in a clean tab. | The exported JSON contains the checked visits, notes and plans. It is unencrypted. Restore validates all visits first and rejects repeated dates. |
 
 ## Prepare before the presentation
 
 - In the browser you will use, open **Guest → Use MediTalk without internet → Enable offline mode**. Wait for confirmation and try a reload with Wi-Fi disabled. This stores app assets only. Back up visits separately.
 - Confirm the installed local voices support your intended language. If no local voice is available, use the text explanation.
-- To demonstrate paragraphs, choose **Upload report → Paste text → Try a paragraph**. Read the complete source sentence alongside its term definitions. The guide does not interpret scans or classify a diagnosis.
+- To demonstrate paragraphs, choose **Upload document → Paste text → Try a paragraph**. Read the complete source sentence alongside its term definitions. The guide does not interpret scans or classify a diagnosis.
 - For a live image upload, **Sample files and supported columns** contains a downloadable fictional photo. Check 141 mmol/L, 9.4 mg/dL and 31 ng/mL against that image. Never substitute expected values without showing the source and marking the correction.
 - A separate optional Cloud AI demo requires a confirmed account and provider quota. Only submit synthetic documents. If it fails, say so and use the local fallback. Do not describe the local reader as Gemini.
 - Keep the team’s separate video work clearly labeled. The included canvas walkthrough and silent recording are separate from any externally generated animation.
@@ -41,7 +41,7 @@ A patient may see a result, a unit and a reference limit on the same line and st
 
 - The fixed comparison suite checks 1,593 generated rows. It tests arithmetic and parser behavior, not the quality of the medical content.
 - The second OCR benchmark matched 52 of 72 rows exactly and left 20 for review. The same small fixture set was used to refine the checks. Do not report this as general medical accuracy.
-- The glossary covers 32 entries with aliases. Clinical validation, translation review, handwriting performance and patient comprehension require separate studies.
+- The glossary covers 32 entries with aliases. Clinical validation, translation review and patient comprehension require separate studies.
 - The automated browser test uses mock authentication and a simulated provider outage. A real email, save, reload and signed-in cloud extraction test is still required.
 - Run the commands in [README](README.md) and [QA results](qa/RESULTS.md) before claiming a test passed on a new version.
 
@@ -65,4 +65,15 @@ Potassium 4 mmol/L 3-5
 
 3. Open Explain my report. Follow the electrolyte link. Open Video script and locate the related scene. Export the JSON and match the two IDs to their checked values.
 4. Add a follow-up on one imported visit and a confirmed fictional reminder on another for the same date. Open History → Daily plan. Show both entries and return to each source visit. Mark one day checked, then use Next open date.
-5. For a failure demonstration, select an unreadable fictional photo and choose Handwritten prescription · Prepare questions. Explain that this route cannot determine a medicine name or dose. Show the questions-only download.
+5. For a failure demonstration, select an unreadable fictional photo and choose Questions about a prescription → Prepare prescription questions. Explain that this route cannot determine a medicine name or dose. Show the questions-only download.
+
+## Printed hospital prescription demo
+
+Choose **Upload document → Paste text**, enter a date and paste this synthetic table.
+
+```text
+Medicine | Strength | Dose | Frequency | Timing | Duration
+Example Alpha | sample strength | sample dose | sample frequency | sample timing | sample duration
+```
+
+Check the six fields. Flag the strength and show that the calendar option disappears. Unflag it to show the empty manual calendar form. The form requires explicit confirmation and does not infer a schedule. Show a poorly scanned printed document separately and explain the limits of OCR. Handwritten prescriptions are outside the project scope.

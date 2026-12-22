@@ -140,6 +140,9 @@ for(const lang of ['en','hi','kn']){
  assert.ok(sheet[0].includes(paperText[lang][4]))
  assert.ok(!sheet[1].includes(paperText[lang][4]))
 }
+const cleanDraft={rx:true,rows:[['Example','strength','instructions','duration']],flags:new Set()}
+assert.ok(calendarAllowed(cleanDraft))
+for(const attrs of [{paper:[]},{partial:true},{flags:new Set(['0-1'])},{rows:[['Demo','?','Example','Example']]}])assert.ok(!calendarAllowed({...cleanDraft,...attrs}))
 const checkRx=rxQuestions({date:'2026-01-01',rows:[['Example medicine','?','unreadable','12 days']],flags:new Set(['0-0'])})
 assert.match(checkRx[0],/medicine, strength, directions/)
 assert.ok(!checkRx[0].includes('Example medicine'))
@@ -304,3 +307,17 @@ const splitEvidence=parsePages([[['Cover']],[
 assert.deepEqual(splitEvidence.rows,[['Creatinine','0.9','mg/dL','0.6','1.2'],['Sodium (Na)','148','mmol/L','136','145']])
 assert.deepEqual(splitEvidence.evidence[1],{page:2,line:4,excerpt:'Sodium (Na) ICD-10: E87.1 148 mmol/L 136 - 145 HIGH'})
 console.log('Multiline evidence, planner integrity and reminder validation passed')
+for(const middle of ['Directions','Dose|Frequency','Dose|Frequency|Timing']){
+ const fields=middle.split('|').map(x=>'sample '+x)
+ const title='Medicine|Strength|'+middle+'|Duration'
+ const raw='Example|fictional|'+fields.join('|')+'|sample duration'
+ const result=printedDraft(title+'\n'+raw)
+ assert.equal(result.kind,'rx')
+ assert.equal(result.rows[0].length,4)
+ for(const value of fields)assert.ok(result.rows[0][2].includes(value))
+ assert.equal(printedDraft(title+'\n'+raw+'|extra').kind,'text')
+ const second=printedDraft(title+'\n'+raw.replace('fictional','unverified'))
+ assert.equal(compareReads(result,second).rows[0][1],'?')
+ assert.ok(compareReads(result,undefined).rows[0].every(v=>v==='?'))
+}
+console.log('Printed four, five and six column prescription formats and OCR conflicts passed')

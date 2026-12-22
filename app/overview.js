@@ -79,8 +79,10 @@ function overview(){
  }
  if(groups[2].length===current.rows.length)add('overview','p',w[10])
  const first= current.rows.find(r=>describe(r).label!=='Within')||current.rows.find(r=>!gloss(r[0]))||current.rows[0]
- add('overview','h3',w[5])
- addChoice(box,askAbout(first))
+ const suggestion=add('overview','details','','askFold')
+ const title=document.createElement('summary');title.textContent=w[5]
+ suggestion.append(title)
+ addChoice(suggestion,askAbout(first))
 }
 function questionList(report){
  if(report.rx)return ['Can you confirm each medicine and strength?','What timing and duration did you prescribe?','When should I return?']
@@ -102,15 +104,18 @@ const dayLabel=d=>new Date(d+'T00:00:00').toLocaleDateString('en-GB',{day:'numer
 function page(id){
  stopReading()
  if(recording)return
+ $('welcome').hidden=id!=='welcome'
+ $('topTools').hidden=id==='welcome'
  const pages=['home','timeline','plan','accountPage','upload']
  for(const p of pages)$(p).hidden=p!==id
  $('pendingFiles').hidden=!batchQueue.length||id==='upload'
  if(id==='timeline')renderAgenda()
+ if(id==='upload')uploadLanguage()
  if(id==='accountPage')$('storageHint').textContent=current.sample?'Sample visits cannot be saved. Upload a lab report first.':'Selected lab report · '+dayLabel(current.date)
  for(const [j,btn] of ['lab','timelineBtn','planBtn','profile'].entries())$(btn).classList.toggle('active',id===pages[j])
  const title=current.rx?'Prescription':current.sample?'Blood test results':'Lab results'
- $('heading').textContent=({home:title,timeline:'Your history',plan:'Visit plan',accountPage:'Account & backups',upload:'Upload report'})[id]
- $('stamp').textContent=id==='timeline'?'All visits':id==='upload'?'Lab report or prescription':id==='accountPage'?'Visit storage':dayLabel(current.date)
+ $('heading').textContent=({welcome:'MediTalk',home:title,timeline:'Your history',plan:'Visit plan',accountPage:'Account & backups',upload:'Upload document'})[id]
+ $('stamp').textContent=id==='welcome'?'':id==='timeline'?'All visits':id==='upload'?'Lab report or printed prescription':id==='accountPage'?'Visit storage':dayLabel(current.date)
  $('badge').textContent=['home','plan'].includes(id)?(current.sample?'Sample report':'Imported report'):'Fictional data only'
  $('new').hidden=id==='upload'
  window.scrollTo?.(0,0)

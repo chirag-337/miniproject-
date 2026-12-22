@@ -43,7 +43,7 @@ try{
  await ctx.setOffline(true)
  await p.reload({waitUntil:'domcontentloaded'})
  assert.ok(await p.isVisible('#offlineNotice'))
- await p.click('#new')
+ await p.click('#beginUpload')
  await p.click('#exampleLab')
  await p.waitForSelector('#review[open]',{timeout:15000})
  assert.equal(await p.locator('.edit').count(),4)

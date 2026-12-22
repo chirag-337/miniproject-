@@ -14,6 +14,11 @@ function rxQuestions(d){
 }
 function rxSummary(){
  const checks=rxQuestions(draft)
+ $('rxCalendar').hidden=!calendarAllowed(draft)
+ $('rxCalendar').open=false
+ $('rxCalendarForm').reset?.()
+ $('rxFirst').min=draft.date
+ $('rxCalendarStatus').textContent=''
  const count=checks.filter(q=>q.includes('Please clarify')).length
  $('rxCount').textContent=count+' of '+checks.length+' items have unclear or flagged details. Verify every item with the prescriber or pharmacist.'
  $('rxList').replaceChildren()
@@ -104,10 +109,10 @@ function review(result,date,file){
  $('transcriptTitle').textContent=result.pasted?'Original pasted text':result.ocr?'Unverified text from scanned images':'Text extracted from the PDF'
  $('scanWarning').hidden=!result.ocr
  $('partial').hidden=!result.conflict&&!result.partial&&result.kind!=='text'
- $('partial').textContent=result.conflict?'Readings disagreed or a field needs verification. Fill the blank fields from the original document. The transcript below shows only the first reading.':result.kind==='text'?'No complete lab table found. This guide cannot interpret a diagnosis or medicine instructions. No visit has been added.':'Some lines or pages may be missing. Compare every row with the original.'
+ $('partial').textContent=result.kind==='rx'?'Some printed fields may be missing or unclear. Confirm every line with the prescriber or pharmacist.':result.conflict?'Readings disagreed or a field needs verification. Fill the blank fields from the original document. The transcript below shows only the first reading.':result.kind==='text'?'No complete lab table found. This guide cannot interpret a diagnosis or medicine instructions. No visit has been added.':'Some lines or pages may be missing. Compare every row with the original.'
  draft={date,partial:!!(result.partial||result.ocr),rows:result.rows,rx:result.kind==='rx'}
  if(result.editing)draft.editing=result.editing
- $('reviewTitle').textContent=guide?'Report word guide':result.editing?'Correct checked results':'Check against your original'
+ $('reviewTitle').textContent=draft.rx?'Check printed prescription':guide?'Report word guide':result.editing?'Correct checked results':'Check against your original'
  $('accept').textContent=result.editing?'Apply corrections':'Use checked lab values'
  $('reviewCount').hidden=draft.rx||guide;reviewCounts()
  $('limitGuide').hidden=draft.rx||guide
@@ -123,12 +128,17 @@ function review(result,date,file){
  $('accept').hidden=draft.rx||result.kind==='text'
  for(const r of draft.rows){
  if(draft.rx){
- add('fields','b','Unverified item '+(draft.rows.indexOf(r)+1))
+ const card=add('fields','div','','rxBlock')
+ const heading=document.createElement('b')
+ heading.textContent='Item '+(draft.rows.indexOf(r)+1)+' · Needs verification'
+ card.append(heading)
  r.forEach((v,i)=>{
  const uncertain=unclearField(v)
- add('fields','div',rxLabels[i]+' · '+(uncertain?'Unclear — ask the prescriber':v),uncertain?'notice':'line')
+ const detail=document.createElement('div')
+ detail.textContent=rxLabels[i]+' · '+(uncertain?'Unclear — ask the prescriber':v)
+ detail.className=uncertain?'notice':'line';card.append(detail)
  if(!uncertain){
-  const label=add('fields','label','','rxFlag')
+  const label=document.createElement('label');label.className='rxFlag';card.append(label)
   const check=document.createElement('input')
   check.type='checkbox'
   const id=draft.rows.indexOf(r)+'-'+i
@@ -164,7 +174,7 @@ $('accept').onclick=()=>{
  draft.dirty=true;imported.push(draft);acceptedBatch(draft);show(draft);$('review').close()
  }catch(e){$('error').textContent=e.message}
 }
-$('review').onclose=()=>{draft=null;$('definitions').replaceChildren();$('wordSources').replaceChildren();$('rxTarget').replaceChildren();$('rxList').replaceChildren();$('raw').textContent='';const src=$('source').firstChild;if(src)URL.revokeObjectURL(src.href);$('source').replaceChildren();$('fields').replaceChildren()}
+$('review').onclose=()=>{draft=null;$('rxCalendarForm').reset?.();$('definitions').replaceChildren();$('wordSources').replaceChildren();$('rxTarget').replaceChildren();$('rxList').replaceChildren();$('raw').textContent='';const src=$('source').firstChild;if(src)URL.revokeObjectURL(src.href);$('source').replaceChildren();$('fields').replaceChildren()}
 $('cancel').onclick=()=>$('review').close()
 function visit(){if(!$('date').value||!$('date').validity.valid)throw Error('Choose the visit date first.');return $('date').value}
 $('csv').onchange=async()=>{

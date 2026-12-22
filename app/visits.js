@@ -45,7 +45,7 @@ $('afterVisit').onclick=()=>visitStage(true)
 $('beforeVisit').onclick=()=>visitStage(false)
 $('afterOpen').onclick=()=>{visitStage(true);page('plan')}
 $('planOpen').onclick=()=>{visitStage(false);page('plan')}
-$('openRx').onclick=()=>{page('upload');uploadMode('local');$('status').textContent='Choose a printed prescription PDF or try the sample. For handwriting, choose Prepare questions and ask the prescriber to verify the original.'}
+$('openRx').onclick=()=>{page('upload');uploadMode('local');$('status').textContent='Choose a printed prescription PDF or try the sample. Check each printed field against the original.'}
 for(const [id,target] of [['jumpFollow','task'],['jumpMed','medName'],['jumpShare','includeTasks']]){
  $(id).onclick=()=>{$(target).scrollIntoView({block:'center'});$(target).focus({preventScroll:true})}
 }

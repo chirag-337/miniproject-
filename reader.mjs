@@ -63,7 +63,7 @@ export function parsePages(pages){
  let kind='',rows=[],partial=false
  const evidence=[]
  for(const [pageIndex,page] of pages.entries()){
-  let schema='',found=0,order='forward'
+  let schema='',found=0,order='forward',rxWidth=0
   const lines=page.map(cells=>cells.join(' ').trim().replace(/\s+/g,' '))
   for(let i=0;i<lines.length;i++){
    const cells=page[i],line=lines[i]
@@ -74,7 +74,9 @@ export function parsePages(pages){
    let type=''
    const heading=labHeader(line)
    if(heading){type='lab';order=heading}
-   if(/^(medicine|drug)( name)? strength (directions|instructions) duration$/i.test(line))type='rx'
+   const header=line.replace(/[|]/g,' ').replace(/\s+/g,' ').trim()
+   const rxHeader=header.match(/^(?:medicine|medication|drug)(?: name)? strength (directions|instructions|dose frequency(?: timing)?) duration$/i)
+   if(rxHeader){type='rx';rxWidth=3+rxHeader[1].split(' ').length}
    if(type){
     if(kind&&type!==kind)throw Error('Separate lab reports and prescriptions before importing.')
     schema=kind=type;continue
@@ -88,8 +90,16 @@ export function parsePages(pages){
     continue
    }
    if(!schema||/^Fictional document for software testing/.test(line))continue
-   if(schema==='rx'&&cells.length===4&&cells.every(c=>c.length<=100)){
-    record(cells)
+   if(schema==='rx'){
+    const raw=cells.join(' ')
+    const parts=raw.includes('|')?raw.split('|'):raw.includes('\t')?raw.split('\t'):cells
+    const fields=parts.map(part=>part.trim()||'?')
+    if(fields.length!==rxWidth||fields.some(x=>x.length>100)||fields[0]==='?'){partial=true;continue}
+    if(rxWidth===4)record(fields)
+    else{
+     const directions=fields.slice(2,-1).map((value,j)=>['Dose','Frequency','Timing'][j]+' · '+value).join(' / ')
+     record([fields[0],fields[1],directions,fields.at(-1)])
+    }
    }else if(schema==='lab'){
     const row=readLabLine(line,order)
     if(row){record(row)}else partial=true
@@ -111,6 +121,11 @@ const printedUnits=new Set((
 ).trim().split(/\s+/))
 // Agreement is a check for inconsistent OCR, never proof of accuracy.
 export function compareReads(first,second){
+ if(first.kind==='rx'){
+  const same=second?.kind==='rx'&&second.rows.length===first.rows.length
+  const rows=first.rows.map((r,i)=>same&&r[0]===second.rows[i][0]?r.map((x,j)=>second.rows[i][j]===x?x:'?'):['?','?','?','?'])
+  return {...first,rows,partial:true,conflict:rows.some(r=>r.includes('?'))}
+ }
  if(first.kind!=='lab')return first
  const rows=first.rows.map(row=>{
   const matches=second?.kind==='lab'?second.rows.filter(other=>other[0]===row[0]):[]

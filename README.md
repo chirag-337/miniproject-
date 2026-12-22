@@ -1,6 +1,6 @@
 # MediTalk · student prototype
 
-Open https://miniproject-red-two.vercel.app in a recent browser. No build or sign-in required for samples or CSV. Select a visit and play. On-device speech depends on installed English or Kannada voices. Spoken text may run past a scene. The WebM recording is silent and requires MediaRecorder support. Keep the tab visible during export.
+Open https://miniproject-red-two.vercel.app in a recent browser. No build or sign-in required for samples or CSV. Select a visit and play. On-device speech depends on installed English, Hindi or Kannada voices. Spoken text may run past a scene. The WebM recording is silent and requires MediaRecorder support. Keep the tab visible during export.
 
 Run node test.mjs with Node 22+ for mock tests of import validation, isolation, comparison, drawing calls and the server route. These tests do not run a browser or Gemini.
 
@@ -29,7 +29,7 @@ Create a local-time daily event manually from a confirmed fictional schedule. Ch
 
 ## Local printed-image reader
 
-Choose a report date, select a fictional JPG or PNG under 3 MB, then use Read on device. The browser loads the OCR worker, WebAssembly and English language data from the same deployment. It adjusts size and contrast and recognises printed English text using Tesseract.js. For supported lab drafts, a second OCR pass uses a different scale. When an exact test name cannot be matched uniquely or field readings differ, affected fields are left blank. Both reads can still make the same mistake. A table with recognised lab headers and two numeric bounds can become a draft. Unrecognised layouts show a transcript for manual checking. No image is sent to the cloud by this workflow. It does not recognise handwriting reliably. Keep the image upright and check the original even when the table appears complete.
+Choose a report date, select a fictional JPG or PNG under 3 MB, then use Read on device. The browser loads the OCR worker, WebAssembly and English language data from the same deployment. It adjusts size and contrast and recognises printed English text using Tesseract.js. For supported lab drafts, a second OCR pass uses a different scale. When an exact test name cannot be matched uniquely or field readings differ, affected fields are left blank. Both reads can still make the same mistake. A table with recognised lab headers and two numeric bounds can become a draft. Unrecognised layouts show a transcript for manual checking. No image is sent to the cloud by this workflow. Handwritten prescriptions are outside the project scope. Keep the image upright and check the original even when the table appears complete.
 
 ## Optional cloud reader
 Import this repository into Vercel with the Other preset, root directory and the included vercel.json. Set server-only environment variables before deploying.
@@ -52,7 +52,7 @@ Before demonstrating, test with two separate accounts. Save a fictional lab visi
 
 ## Using the interface
 - Reports opens the selected visit. Filter values outside the lab interval and expand a test to compare the previous visit. The dot shows position relative to the printed interval and stops at the edge of the scale for extreme values. Read the exact number next to the test name.
-- Upload report opens a separate workflow. Select the report date first. Choose PDF / photo for a supported local table, Cloud AI for a synthetic cloud demo, or CSV file to download a template and import locally. Review the draft against the original before accepting it.
+- Upload document opens a separate workflow. Select the report date first. Choose PDF / photo for a supported local table, Cloud AI for a synthetic cloud demo, or CSV file to download a template and import locally. Review the draft against the original before accepting it.
 - History holds lab visits and sample prescriptions. Unverified prescriptions remain review-only. Visit plan keeps notes and follow-ups for the selected report. Guest or Account opens sign-in and offline backup.
 - The walkthrough opens separately from the results. The browser checks below do not test recording or voice output.
 
@@ -61,7 +61,7 @@ After building public, for a headless Linux UI test, install playwright-core@1.5
 
 ## More import options
 
-Use Upload report → Paste text to enter a table with headings. Try sample text demonstrates a different column order and a strict upper limit. The local reader supports result then unit then range, and result then range then unit. The optional cloud lab reader remains limited to two-sided intervals. Review all values against the original.
+Use Upload document → Paste text to enter a table with headings. Try sample text demonstrates a different column order and a strict upper limit. The local reader supports result then unit then range, and result then range then unit. The optional cloud lab reader remains limited to two-sided intervals. Review all values against the original.
 
 Open Visit plan → Before the visit for questions. After the visit includes answers, follow-ups, manual reminders and a selective handout. Save or export before closing. See [the evaluation](qa/RESULTS.md) for the synthetic OCR experiment.
 
@@ -105,15 +105,20 @@ Both accounts can open Account → Refresh handouts. Each copy is independent of
 
 For testing, browser-test.mjs simulates two account IDs and verifies the selection, share and revoke actions. The database checks in qa/shares.sql use a rollback transaction and need a disposable test database with the same schema and privileged test access.
 
-## Unreadable prescriptions
+## Printed hospital prescriptions
 
-Choose Upload report → PDF / photo, set the document date, then choose Handwritten prescription · Prepare questions. A fictional file is optional. The direct path skips OCR and Cloud AI. For a selected photo, adjust zoom and contrast. For a PDF, open the original for comparison. The word guide also offers a path to prepare questions if the reader cannot find a table.
+Only printed hospital prescriptions are in scope. The local reader supports English headings with four, five or six columns. The first two columns are Medicine and Strength, followed by Directions or Dose and Frequency with optional Timing. Duration must come last. PDF text can use separate cells. Pasted tables can use tabs or vertical bars. For images, OCR must preserve the column separators and headings. Scans with missing column boundaries may only return text. Two OCR reads are compared and conflicting prescription fields are marked unclear. Printing alone does not establish that extraction succeeded.
 
-Use one numbered item per prescription line. A question about the medicine name and purpose is always included. Select any additional points you need clarified, then choose English, Hindi or Kannada. Download a question sheet without an account or attach the questions to an existing imported visit. The sheet contains the date, numbers, questions and a review warning. No medication schedule is inferred. This tool does not decipher handwriting.
+For a complete, unflagged table from a local text PDF or pasted text, open Set a daily calendar reminder. Enter the date, time and duration yourself after confirming the fictional instructions. The exported calendar event has a generic label. This does not create a visit or retain the prescription. Partial, OCR, cloud and flagged drafts do not enable this shortcut.
+
+
+Choose Upload document → PDF / photo, set the document date, then choose Questions about a prescription → Prepare prescription questions. A fictional file is optional. The direct path skips OCR and Cloud AI. For a selected photo, adjust zoom and contrast. For a PDF, open the original for comparison. The word guide also offers a path to prepare questions if the reader cannot find a table.
+
+Use one numbered item per prescription line. A question about the medicine name and purpose is always included. Select any additional points you need clarified, then choose English, Hindi or Kannada. Download a question sheet without an account or attach the questions to an existing imported visit. The sheet contains the date, numbers, questions and a review warning. No medication schedule is inferred. Use only printed hospital prescriptions.
 
 ## Several documents and a daily view
 
-Open Upload report → PDF / photo → Upload several documents. Queue up to six fictional PDFs or photos of up to 3 MB each for the same person. The queue uses matching name, size and last-modified time to skip likely duplicates. This heuristic does not compare file contents. Each file requires a date and a separate review. The document date in the queue controls the selected file. Accepted lab files leave the queue. Dismissed or failed reads remain available until removed or reloaded. Prescription drafts and paragraph guides remain review-only. Pending files are never put in visit backups.
+Open Upload document → PDF / photo → Upload several documents. Queue up to six fictional PDFs or photos of up to 3 MB each for the same person. The queue uses matching name, size and last-modified time to skip likely duplicates. This heuristic does not compare file contents. Each file requires a date and a separate review. The document date in the queue controls the selected file. Accepted lab files leave the queue. Dismissed or failed reads remain available until removed or reloaded. Prescription drafts and paragraph guides remain review-only. Pending files are never put in visit backups.
 
 History → Daily plan combines manually entered reminders and follow-ups from imported visits for a selected local calendar day. Next open date searches strictly after the displayed day, skipping already checked items. Open the source visit to change an item and save that visit. This view has no background notification service. Calendar alerts still require a calendar import.
 

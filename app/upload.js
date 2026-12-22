@@ -96,7 +96,7 @@ $('parseText').onclick=async()=>{
  try{
   const date=visit()
   const text=$('pasted').value.trim()
-  if(!text||text.length>16000)throw Error('Paste 1–16,000 characters from a fictional lab report.')
+  if(!text||text.length>16000)throw Error('Paste 1–16,000 characters from a fictional printed document.')
   const {parsePages}=await import('./reader.mjs')
   const rows=text.split(/\r?\n/).map(s=>s.trim()).filter(Boolean).map(line=>[line])
   let data
@@ -104,14 +104,14 @@ $('parseText').onclick=async()=>{
    if(!e.message.startsWith('No supported table'))throw e
    data={kind:'text',rows:[]}
   }
-  if(data.kind==='rx')throw Error('For prescriptions use the PDF reader and verify with the prescriber.')
+
   $('status').textContent=''
   review({...data,raw:text,pasted:true},date)
  }catch(err){$('status').textContent=err.message}
 }
 function fileCaption(){
  const file=$('localFile').files[0]
- $('fileName').textContent=file?file.name+' · '+Math.ceil(file.size/1024)+' KB':'Choose a file or drop it here'
+ $('fileName').textContent=file?file.name+' · '+Math.ceil(file.size/1024)+' KB':uploadWords[language][4]
  $('status').textContent=''
 }
 $('localFile').onchange=fileCaption

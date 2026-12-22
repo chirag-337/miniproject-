@@ -17,7 +17,7 @@ export function printedDraft(text){
  const raw=lines.join('\n').slice(0,16000)
  try{
   const table=parsePages([lines.map(l=>[l])])
-  if(table.kind==='lab')return {...table,raw,ocr:true}
+  if(['rx','lab'].includes(table.kind))return {...table,raw,ocr:true}
  }catch{}
  return {kind:'text',raw,rows:[],ocr:true}
 }
@@ -34,7 +34,7 @@ export async function photo(file,update,signal){
  const reader=ocrSession(signal)
  try{
   const first=printedDraft(await reader.read(canvas,t=>update('1/2 · '+t)))
-  if(first.kind!=='lab')return first
+  if(first.kind==='text')return first
   const copy=document.createElement('canvas')
   copy.width=Math.ceil(canvas.width*.85);copy.height=Math.ceil(canvas.height*.85)
   copy.getContext('2d').drawImage(canvas,0,0,copy.width,copy.height)
