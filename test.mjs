@@ -115,3 +115,18 @@ env.fetch=async(url,opts)=>{
 await vm.runInNewContext("$('saveVisit').onclick()",env)
 assert.match(elements.cloudMessage.textContent,/Version conflict/)
 console.log('Passed visit backup, alias, configuration and mock save conflict tests')
+
+const wrappedLab = [
+ 'Creatinine','ICD-10: R94.4    0.9  mg/dL   0.6','- 1.2 NORMAL',
+ 'Method: colorimetric','Sodium (Na)','ICD-10: E87.1   148',
+ 'mmol/L 136 - 145 HIGH','Method: ISE','Page 1/3'
+].join('\n')
+const expectedLab=[['Creatinine','0.9','mg/dL','0.6','1.2'],['Sodium (Na)','148','mmol/L','136','145']]
+assert.deepEqual(printedDraft(wrappedLab).rows,expectedLab)
+assert.deepEqual(printedDraft(wrappedLab.replace('\n-',' -').replace('\nmmol',' mmol')).rows,expectedLab)
+assert.deepEqual(printedDraft(wrappedLab.replace('0.9','')).rows,expectedLab.slice(1))
+assert.deepEqual(printedDraft(wrappedLab.replace('148','<148')).rows,expectedLab.slice(0,1))
+assert.equal(printedDraft('Creatinine\nICD-10: R94.4\nMethod: ISE\n148 mmol/L 136 - 145 HIGH').kind,'text')
+assert.equal(printedDraft('Medicine Strength Directions Duration\n'+wrappedLab).kind,'text')
+assert.deepEqual(printedDraft('Test Result Unit Reference range\nCalcium 9.4 mg/dL 8.6-10.2 NORMAL').rows,[['Calcium','9.4','mg/dL','8.6','10.2']])
+console.log('Split lab rows, status flags and incomplete data checks passed')

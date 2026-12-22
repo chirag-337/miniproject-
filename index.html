@@ -102,7 +102,7 @@ const examples=[
 const imported=[]
 let current,previous,draft,frame,playing=false,recording=false,voice,active=-1
 const canExport=!!$('screen').captureStream&&window.MediaRecorder?.isTypeSupported('video/webm')
-const aliases=new Map([['hb','haemoglobin'],['hgb','haemoglobin'],['hemoglobin','haemoglobin'],['wbc','white blood cells'],['plt','platelets']])
+const aliases=new Map([['hb','haemoglobin'],['hgb','haemoglobin'],['hemoglobin','haemoglobin'],['wbc','white blood cells'],['plt','platelets'],['sodium (na)','sodium']])
 function canonical(n){const name=n.trim().toLowerCase();return aliases.get(name)||name}
 const key=r=>canonical(r[0])+'|'+r[2]
 function validate(rows){
@@ -372,9 +372,9 @@ function review(result,date,file){
  $('raw').textContent=result.raw||''
  $('transcript').hidden=!result.ocr
  $('partial').hidden=!result.partial&&result.kind!=='text'
- $('partial').textContent=result.kind==='text'?'No supported table was found. Review the text here or discard and use manual entry for lab values.':'Some lines or pages could not be read. Check every row against the original.'
+ $('partial').textContent=result.kind==='text'?'No complete rows found. For lab reports, add missing rows below using the original. For prescriptions, discard this draft.':'Some lines or pages could not be read. Check every row against the original.'
  draft={date,rows:result.rows,rx:result.kind==='rx'}
- $('rxNotes').hidden=!draft.rx;$('appendRow').hidden=draft.rx||result.kind==='text'
+ $('rxNotes').hidden=!draft.rx;$('appendRow').hidden=draft.rx
  $('accept').hidden=draft.rx||result.kind==='text'
  for(const r of draft.rows){
  if(draft.rx){
@@ -594,7 +594,7 @@ function editRow(r){
 }
 $('appendRow').onclick=()=>{
  if(!draft||draft.rx||draft.rows.length>=30){$('error').textContent='Maximum 30 rows.';return}
- const r=['','','','',''];draft.rows.push(r);editRow(r)
+ const r=['','','','',''];draft.rows.push(r);editRow(r);$('accept').hidden=false;$('fields').lastElementChild?.querySelector('input')?.focus()
 }
 $('manual').onclick=()=>{
  try{review({kind:'lab',rows:[['','','','','']]},visit())}catch(err){$('status').textContent=err.message}
