@@ -41,6 +41,15 @@ assert.throws(()=>validate([['X','2','U','=>','5']]))
 assert.throws(()=>validate([['X','2','U','','5']]))
 assert.equal(parseCSV('test,value,unit,low,high\\nA,3,U,<=,3')[0][3],'<=')
 show(examples[0])
+const serial=seriesFor([
+ {date:'2026-09-01',rows:[['Haemoglobin','12','g/dL','12','16']]},
+ {date:'2026-07-01',rows:[['Hb','11','g/dL','12','16']]},
+ {date:'2026-08-01',rows:[['Hb','11','g/L','12','16']]}
+])
+assert.equal(serial.length,1)
+assert.equal(serial[0].length,2)
+assert.equal(serial[0][0].date,'2026-07-01')
+assert.doesNotMatch(chartMarkup(serial[0]),/NaN|undefined/)
 const row=parseCSV('test,value,unit,low,high\\nA,2,U,2,5')[0]
 assert.equal(describe(row).label,'Within')
 assert.throws(()=>validate([row,row]))
@@ -98,6 +107,17 @@ assert.equal(snapshot().meds.length,1)
 current.partial=true
 current.notes[0].answer='Private answer'
 const snap=snapshot()
+const originalRows=current.rows
+const changed=current.rows.map(r=>[...r]);changed[0][1]='9'
+applyEdits(current,changed)
+assert.equal(current.rows[0][1],'9')
+assert.equal(snapshot().corrected,true)
+assert.equal(current.notes[0].answer,'Private answer')
+assert.throws(()=>applyEdits(current,[]))
+$('undo').onclick()
+assert.equal(current.rows,originalRows)
+assert.equal(current.meds.length,1)
+assert.equal(current.notes[0].answer,'Private answer')
 assert.equal(checkedVisit(snap).partial,true)
 assert.equal(checkedVisit(snap).notes[0].answer,'Private answer')
 assert.throws(()=>checkedVisit({...snap,notes:[{...snap.notes[0],answer:42}]}))

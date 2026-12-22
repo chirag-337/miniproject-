@@ -64,3 +64,11 @@ After building public, for a headless Linux UI test, install playwright-core@1.5
 Use Upload report → Paste text to enter a table with headings. Try sample text demonstrates a different column order and a strict upper limit. The local reader supports result then unit then range, and result then range then unit. The optional cloud lab reader remains limited to two-sided intervals. Review all values against the original.
 
 Open Visit plan → Before the visit for questions. After the visit includes answers, follow-ups, manual reminders and a selective handout. Save or export before closing. See [the evaluation](qa/RESULTS.md) for the synthetic OCR experiment.
+
+## Optional offline demo
+
+Open Guest → Use MediTalk without internet → Enable offline mode while connected. Wait for confirmation. Use the same browser at the root URL. The optional service worker saves a versioned list of static app files, including the English OCR engine and PDF tools. It excludes cloud requests, report uploads, account data, visitor notes and query-string requests. Browser storage may be cleared. Offline installation is separate from a visit backup. Verify with Wi-Fi off before presenting. The account panel has a removal button.
+
+Run `node qa/offline.mjs` after building with the browser test tools in qa/RESULTS.md. The test uses a local HTTP server, installs the worker, switches Chromium to offline, reloads the page, checks PDF and photo handling, and removes the files.
+
+Use Correct values on an imported visit to change lab rows. Cancel never applies edits. Undo last correction only works in the current tab until another edit or a merge. Earlier questions and answers are kept verbatim. Use History to search by name or date. Only rows sharing a canonical name and exact unit are compared. A chart requires at least three visits with matching printed limits. Differing limits are shown in a table.
