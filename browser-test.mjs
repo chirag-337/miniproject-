@@ -73,6 +73,15 @@ try {
  assert.match(await p.innerText('#fields'),/Fictional Beta/)
  await click('cancel')
  console.log('Local browser PDF and review checks passed')
+ await click('examplePhoto')
+ await p.waitForSelector('#review[open]',{timeout:55000})
+ console.log('Generated photo OCR',await p.innerText('#raw'))
+ const sampleRows=await p.locator('.edit input').evaluateAll(xs=>xs.map(el=>el.value))
+ console.log('Sample fields',JSON.stringify(sampleRows))
+ assert.equal(sampleRows.length,15)
+ const truth=['Sodium','141','mmol/L','135','145','Calcium','9.4','mg/dL','8.6','10.2','Ferritin','31','ng/mL','12','150']
+ sampleRows.forEach((v,i)=>assert.ok(!v||v===truth[i]))
+ await click('cancel')
  const png=await p.evaluate(()=>{
  const c=document.createElement('canvas');c.width=1300;c.height=430
  const g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,c.width,c.height);g.fillStyle='black';g.font='40px sans-serif'
@@ -82,6 +91,13 @@ try {
  return c.toDataURL().split(',')[1]
  })
  await p.setInputFiles('#localFile',{name:'lab.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')})
+ await click('localRead')
+ await p.waitForSelector('#readDialog[open]')
+ await click('stopRead')
+ await p.waitForSelector('#readDialog[open]',{state:'hidden'})
+ assert.equal(await p.isVisible('#review'),false)
+ assert.match(await p.innerText('#status'),/stopped/)
+ console.log('Cancelled image processing cleanly. Retrying same file.')
  await click('localRead')
  await p.waitForSelector('#review[open]',{timeout:50000})
  console.log('Printed image OCR',await p.innerText('#raw'))

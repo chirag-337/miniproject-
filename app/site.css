@@ -79,3 +79,6 @@ main{padding:42px 0}.toolbar{margin-bottom:28px}h1,h2,h3,p{margin:0}h1{font-size
 .practiceBody .correctOption:disabled{opacity:1;color:#005b4d;background:#d8f2e9;box-shadow:inset 0 0 0 2px #15836d}
 .practiceBody .selectedOption:disabled{opacity:1;background:#fff0d9;color:#764500}
 .practiceBody .secondary{margin-right:10px}#practiceModal .bar{flex-wrap:nowrap}
+
+#readDialog{width:min(92%,460px)}#readProgress{font-weight:650;color:#11685d}
+#readDialog progress{width:100%;accent-color:#00796e}

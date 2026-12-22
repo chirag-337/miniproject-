@@ -1,28 +1,46 @@
-# MediTalk panel demonstration
+# MediTalk | Panel walkthrough
 
-Use only the fictional data below. No real patient records, credentials or personal details.
+Open [MediTalk](https://miniproject-red-two.vercel.app/) in a fresh tab. Use fictional records only.
 
-1. Open Reports. Filter outside-range entries. Expand haemoglobin to compare 11.2 with 12.1. State the numerical change and avoid assigning a cause. Switch between English, Kannada and Hindi.
-2. Choose Upload report → PDF / photo → Try lab PDF. Open the original and compare four rows. Point out that the local parser needed no AI request. Use checked values. In a second CSV on a different date use Hb in g/dL to demonstrate matching. A unit mismatch blocks the comparison.
-2a. On the accepted lab report, switch languages and check the grouped counts. Click Add to visit on a suggested question. In Visit plan, choose Record answer, type a fictional reply and click Keep answer. Verify that the personal summary includes the reply and the caregiver export omits it.
-2b. Upload report → Paste text → Try sample text. The fictional value of 200 equals the printed cutoff of < 200. Explain why the exact boundary is excluded. Accept the new date and check the earlier sodium result.
-3. Open Visit plan. Add one question. Switch to After the visit to enter a follow-up. Create a fictional daily reminder and inspect the calendar file. Try the caregiver handout with only reminders selected. Verify personal notes do not appear.
-4. Upload report → PDF / photo → Try prescription PDF. The missing strength and timing must remain unclear. Download verification questions. Flag an additional field. Choose the checked lab visit and attach the questions. Verify that the notebook lists item numbers and questions while the reminder list stays unchanged.
-5. For the optional cloud path, download the fictional PDFs under Cloud AI, upload one, sign in with a verified account and confirm synthetic data. Check every field. If the provider is down, disclose that and demonstrate the independent PDF path. Never present a local parse as cloud recognition.
-6. Use Guest → Offline backup to download the full history. Restore it in a fresh tab. Verify both visits, questions and answers, then repeat the import to show the duplicate-date guard. For an account test, sign in before importing, save a visit, reload, sign in again, and check that it returns. The demo does not establish clinical safety.
+**Opening statement**
 
-For a guest image test, upload an upright fictional lab screenshot in PDF / photo and compare each OCR value with the source. The English OCR runs locally. The Cloud AI tab requires verified sign-in instead. Do not claim handwritten accuracy from a printed sample.
+A patient may see a result, a unit and a reference limit on the same line and still be unsure which number is theirs. MediTalk helps them check that line, understand what the test measures, prepare a question and record the answer after a visit. The student demo does not diagnose illness or recommend treatment.
 
-## What each teammate should explain
+## Five-minute demonstration
 
-- Document processing. Compare local coordinate grouping with model-assisted extraction. Show the strict numeric parser, missing-value handling and duplicate controls.
-- Language and comparison. Explain canonical names, exact units, inclusive lab limits, prior matching dates, glossary coverage and unvalidated translations.
-- Data and permissions. Explain temporary browser state, explicit cloud saves, owner-specific database policies and revision-based conflict detection. Distinguish authentication from authorisation.
-- Reliability. Explain synthetic fixtures, browser mocks, the independent database test, service outages, limits of handwritten OCR and the difference between manual reminders and medical advice.
+| Time | Demonstrate | What to explain |
+| --- | --- | --- |
+| 0:00–0:40 | Choose **Upload report → Try lab PDF**. Open the original and check the four rows. Click **Use checked lab values**. | PDF.js collects text and its coordinates. The parser uses header order to separate values, units and limits. No cloud request is needed. |
+| 0:40–1:15 | Expand a result, switch to Kannada or Hindi and choose **Check my understanding**. | The words change while the recorded values remain unchanged. The short exercise uses numbers from the selected row. The score measures answers to these questions only. |
+| 1:15–2:00 | Choose **Upload report → Paste text → Try sample text → Read pasted text**. Check the date and values. Accept. Select **Outside range**. | In this fictional table, 200 does not meet a printed rule of less than 200. At an inclusive limit of 200 it would qualify. No cutoffs are inferred. |
+| 2:00–2:35 | Open **History**. Locate sodium. Go back to **Reports**. Choose **Correct values**, then cancel. | The name and exact unit must match. Different printed limits trigger a warning. At least three matching visits with the same printed limits enable a plot. |
+| 2:35–3:15 | Choose **Add to visit**, then **Open visit plan**. Record a fictional answer and select **Keep answer**. Open **After the visit** to enter a follow-up and a confirmed reminder. | The notebook keeps answers separate from source readings. Calendar alerts depend on the device importing the file. |
+| 3:15–4:00 | Choose **Upload report → PDF / photo → Try prescription PDF**. Flag another field. Attach questions to the September visit. | The prescription draft cannot turn into an automatic schedule. Only the date, item numbers, field names and questions go into the notebook. Show that the reminder count did not increase. |
+| 4:00–4:35 | Choose **Upload report → PDF / photo → Try lab photo**. Inspect the image and compare every cell. Discard it. | This image is generated locally. OCR runs twice at different sizes. Missing or disputed cells must be checked. Both passes can still agree on a wrong reading. |
+| 4:35–5:00 | Choose **Guest → Offline backup → Download full history**. Restore in a clean tab. | The exported JSON contains the checked visits, notes and plans. It is unencrypted. Restore validates all visits first and rejects repeated dates. |
 
-## Reproducible checks
+## Prepare before the presentation
 
-- npm test exercises logic and reads both synthetic PDF fixtures. npm run build copies only the UI and PDF reader assets into public.
-- browser-test.mjs uses Chromium at five widths with simulated remote APIs. It checks navigation, local PDF handling, CSV review, the prescription gate, notebook state, translations, reminders and selective download.
-- qa/rls.sql uses temporary synthetic IDs with authenticated database roles in one rolled-back transaction. Run as one unit only in a dedicated test database. It does not test email login.
-- qa/live.mjs is an optional real provider test with two synthetic PDFs. It needs server-only credentials and consumes quota. The exact-match check reports failure when the model changes a field or the provider is unavailable. It is deliberately outside the normal build.
+- In the browser you will use, open **Guest → Use MediTalk without internet → Enable offline mode**. Wait for confirmation and try a reload with Wi-Fi disabled. This stores app assets only. Back up visits separately.
+- Confirm the installed local voices support your intended language. If no local voice is available, use the text explanation.
+- To demonstrate paragraphs, choose **Upload report → Paste text → Try a paragraph**. Read the complete source sentence alongside its term definitions. The guide does not interpret scans or classify a diagnosis.
+- For a live image upload, **Sample files and supported columns** contains a downloadable fictional photo. Check 141 mmol/L, 9.4 mg/dL and 31 ng/mL against that image. Never substitute expected values without showing the source and marking the correction.
+- A separate optional Cloud AI demo requires a confirmed account and provider quota. Only submit synthetic documents. If it fails, say so and use the local fallback. Do not describe the local reader as Gemini.
+- Keep the team’s separate video work clearly labeled. The included canvas walkthrough and silent recording are separate from any externally generated animation.
+
+## Four technical explanations
+
+| Presenter | Code to open | Question to answer |
+| --- | --- | --- |
+| Document processing | [reader.mjs](reader.mjs) and [photo.mjs](photo.mjs) | How do we recover multiline rows, detect reversed columns and isolate OCR uncertainties? |
+| Report explanation | [app/reports.js](app/reports.js), [app/language.js](app/language.js) and [learn.mjs](learn.mjs) | What is the difference between a test definition, a reference comparison and a clinical interpretation? |
+| Patient workflow | [app/review.js](app/review.js), [app/visits.js](app/visits.js) and [app/dashboard.js](app/dashboard.js) | Why are a draft, an accepted result, a recorded answer and a calendar event separate records? |
+| Storage and evaluation | [app/storage.js](app/storage.js), [api/read.mjs](api/read.mjs) and [QA results](qa/RESULTS.md) | How do we validate restores, protect cloud reads and measure extraction mistakes? |
+
+## Defensible claims
+
+- The fixed comparison suite checks 1,593 generated rows. It tests arithmetic and parser behavior, not the quality of the medical content.
+- The second OCR benchmark matched 52 of 72 rows exactly and left 20 for review. The same small fixture set was used to refine the checks. Do not report this as general medical accuracy.
+- The glossary covers 32 entries with aliases. Clinical validation, translation review, handwriting performance and patient comprehension require separate studies.
+- The automated browser test uses mock authentication and a simulated provider outage. A real email, save, reload and signed-in cloud extraction test is still required.
+- Run the commands in [README](README.md) and [QA results](qa/RESULTS.md) before claiming a test passed on a new version.

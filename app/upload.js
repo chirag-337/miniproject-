@@ -130,9 +130,35 @@ function reviewCounts(){
  const blanks=draft.rows.flat().filter(x=>!x.trim()||x.includes('?')).length
  $('reviewCount').textContent=dayLabel(draft.date)+' · '+draft.rows.length+' lab rows'+(blanks?' · '+blanks+' fields to check':' · Check values before using')
 }
+// Keep one read in flight. The modal prevents navigating to a different
+// report while the reader is still working on this file.
+let activeRead=null
+function startRead(cloud){
+ if(activeRead)throw Error('A document is already being read.')
+ const controller=new AbortController()
+ $('readTitle').textContent=cloud?'Waiting for Cloud AI':'Reading on this device'
+ $('readDetail').textContent=cloud?'Stopping closes this request. A file already sent cannot be recalled.':'The first scan may need to download language files. Nothing is saved until you check the result.'
+ $('readProgress').textContent='Opening file…'
+ $('readDialog').showModal()
+ activeRead=controller
+ return controller.signal
+}
+function finishRead(){
+ if($('readDialog').open)$('readDialog').close()
+ activeRead=null
+}
+function cancelRead(){
+ activeRead?.abort()
+ $('readProgress').textContent='Stopping…'
+}
+$('stopRead').onclick=cancelRead
+$('readDialog').oncancel=e=>{e.preventDefault();cancelRead()}
+function reading(text){
+ if(activeRead&&!activeRead.signal.aborted)$('readProgress').textContent=text
+}
 async function localRead(kind,retryFile){
- if($('localRead').disabled)return
- const buttons=['localRead','exampleLab','exampleRx','localFile','date','cloudTab','csvTab','pasteTab','manual']
+ if($('localRead').disabled||activeRead)return
+ const buttons=['localRead','exampleLab','examplePhoto','exampleRx','localFile','date','cloudTab','csvTab','pasteTab','manual']
  try{
  let file
  if(kind){
@@ -142,21 +168,26 @@ async function localRead(kind,retryFile){
  const date=visit()
  if(!file||file.size>3000000||!['application/pdf','image/png','image/jpeg'].includes(file.type))throw Error('Select a PDF, JPG or PNG under 3 MB.')
  for(const b of buttons)$(b).disabled=true
- $('status').textContent='Reading on this device…'
+ $('status').textContent=''
+ const signal=startRead(false)
  if(file.type!=='application/pdf'){
-  $('status').textContent='Loading the printed-text reader. First use downloads the language files.'
+  reading('Loading printed-text reader…')
   const {photo}=await import('./photo.mjs')
-  const result=await photo(file,text=>$('status').textContent=text)
+  signal.throwIfAborted()
+  const result=await photo(file,reading,signal)
+  signal.throwIfAborted();finishRead()
   if(!result.raw)throw Error('No text found. Try a clear, upright image in good light.')
   $('status').textContent='';review(result,date,file);return
  }
  const [reader,pdf]=await Promise.all([import('./reader.mjs'),import('./pdf.mjs')])
  pdf.GlobalWorkerOptions.workerSrc=new URL('./pdf.worker.mjs',location.href).href
- const result=await reader.readFile(file,pdf,text=>$('status').textContent=text)
+ signal.throwIfAborted()
+ const result=await reader.readFile(file,pdf,reading,signal)
+ signal.throwIfAborted();finishRead()
  $('status').textContent=''
  review(result,date,file)
- }catch(e){$('status').textContent=/^Select |^Choose |^Photo processing|^No text|^No supported|^Separate |^Split /.test(e.message)?e.message:'Cannot read this document locally. Try the hosted app, cloud reader or manual entry.'}
- finally{for(const b of buttons)$(b).disabled=false}
+ }catch(e){$('status').textContent=activeRead?.signal.aborted?'Reading stopped. Nothing added.':/^Select |^Choose |^Photo processing|^No text|^No supported|^Separate |^Split /.test(e.message)?e.message:'Cannot read this document locally. Try the hosted app, cloud reader or manual entry.'}
+ finally{finishRead();for(const b of buttons)$(b).disabled=false}
 }
 $('localRead').onclick=()=>localRead()
 $('exampleLab').onclick=()=>localRead('lab')
@@ -166,3 +197,44 @@ $('dismiss').onclick=()=>$('viewer').close()
 $('viewer').oncancel=e=>{if(recording)e.preventDefault()}
 $('viewer').onclose=()=>stop()
 $('template').onclick=()=>download('test,value,unit,low,high\n'+examples[0].rows.map(r=>r.join(',')).join('\n'),'text/csv','sample.csv')
+// Generate pixels only. Read through the same OCR path as an uploaded PNG.
+// The reference values are never passed to the draft or comparison code.
+async function fictionalPhoto(){
+ const sheet=document.createElement('canvas')
+ sheet.width=1600;sheet.height=770
+ const g=sheet.getContext('2d')
+ g.fillStyle='#fff';g.fillRect(0,0,1600,770)
+ g.fillStyle='#105d56';g.font='bold 43px sans-serif'
+ g.fillText('FICTIONAL LAB REPORT',70,90)
+ g.fillStyle='#253640';g.font='34px sans-serif'
+ g.fillText('05 Oct 2026',1240,90)
+ g.fillStyle='#e9f5f2';g.fillRect(60,154,1480,94)
+ const data=[
+  ['Test','Result','Unit','Reference range'],
+  ['Sodium','141','mmol/L','135 - 145'],
+  ['Calcium','9.4','mg/dL','8.6 - 10.2'],
+  ['Ferritin','31','ng/mL','12 - 150']
+ ]
+ g.fillStyle='#0c222b'
+ g.font='42px sans-serif'
+ data.forEach((row,i)=>row.forEach((text,j)=>g.fillText(text,[86,540,820,1130][j],216+i*116)))
+ g.fillStyle='#435366';g.font='30px sans-serif'
+ g.fillText('For software testing only',85,706)
+ const blob=await new Promise(resolve=>sheet.toBlob(resolve,'image/png'))
+ if(!blob)throw Error('Cannot generate a sample image in this browser.')
+ return new File([blob],'fictional-lab-05-oct-2026.png',{type:'image/png'})
+}
+$('examplePhoto').onclick=async()=>{
+ if(activeRead)return
+ try{
+  const photo=await fictionalPhoto()
+  $('date').value='2026-10-05'
+  await localRead(undefined,photo)
+ }catch(err){$('status').textContent=err.message}
+}
+$('samplePhotoDownload').onclick=async()=>{
+ try{
+  const photo=await fictionalPhoto()
+  download(photo,'image/png',photo.name)
+ }catch(err){$('status').textContent=err.message}
+}

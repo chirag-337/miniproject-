@@ -21,7 +21,7 @@ export function printedDraft(text){
  }catch{}
  return {kind:'text',raw,rows:[],ocr:true}
 }
-export async function photo(file,update){
+export async function photo(file,update,signal){
  if(!file||file.size>3000000||!['image/png','image/jpeg'].includes(file.type))throw Error('Select a JPG or PNG under 3 MB.')
  const bitmap=await createImageBitmap(file)
  const scale=Math.min(2,2200/Math.max(bitmap.width,bitmap.height))
@@ -31,7 +31,7 @@ export async function photo(file,update){
  g.fillStyle='white';g.fillRect(0,0,canvas.width,canvas.height)
  g.filter='grayscale(100%) contrast(115%)'
  g.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close()
- const reader=ocrSession()
+ const reader=ocrSession(signal)
  try{
   const first=printedDraft(await reader.read(canvas,t=>update('1/2 · '+t)))
   if(first.kind!=='lab')return first
@@ -43,10 +43,11 @@ export async function photo(file,update){
  }
  finally{reader.close()}
 }
-export function ocrSession(){
+export function ocrSession(signal){
  let worker,closed=false,notify
  return {
   async read(canvas,update){
+   signal?.throwIfAborted()
    notify=update
    let timer
    async function run(){
@@ -61,8 +62,13 @@ export function ocrSession(){
     }
     return (await worker.recognize(canvas)).data.text
    }
-   try{return await Promise.race([run(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Photo processing timed out. Try a smaller scan.')),65000)})])}
-   finally{clearTimeout(timer)}
+   let abort
+   const cancelled=new Promise((_,reject)=>{
+    abort=()=>reject(signal.reason)
+    signal?.addEventListener('abort',abort,{once:true})
+   })
+   try{return await Promise.race([run(),cancelled,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Photo processing timed out. Try a smaller scan.')),65000)})])}
+   finally{clearTimeout(timer);signal?.removeEventListener('abort',abort)}
   },
   close(){closed=true;worker?.terminate()}
  }

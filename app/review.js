@@ -181,6 +181,7 @@ $('localRetry').onclick=()=>{
 }
 $('doc').onchange=()=>{$('consent').checked=false;$('localRetry').hidden=true;$('status').textContent=''}
 $('read').onclick=async()=>{
+ if(activeRead)return
  $('localRetry').hidden=true
  let sent=false
  $('status').textContent=''
@@ -190,20 +191,23 @@ $('read').onclick=async()=>{
  if(!account)throw Error('Sign in to send the file to Cloud AI.')
  if(!$('consent').checked)throw Error('Confirm the document is fictional before sending it.')
  const token=account;$('doc').disabled=true;$('read').disabled=true;$('read').textContent='Reading document…';$('save').disabled=true
- $('status').textContent='Reading draft…'
+ const signal=startRead(true)
+ reading('Preparing the fictional document…')
  const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.onerror=()=>reject(Error('File unavailable'));reader.readAsDataURL(file)})
- sent=true
- const response=await fetch('/api/read',{signal:AbortSignal.timeout(75000),method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({mime:file.type,data})})
+ signal.throwIfAborted()
+ sent=true;reading('Waiting for an unverified draft…')
+ const response=await fetch('/api/read',{signal:AbortSignal.any([signal,AbortSignal.timeout(75000)]),method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({mime:file.type,data})})
  if(!response.headers.get('content-type')?.includes('application/json'))throw Error('Cloud reader unavailable on this host.')
  const result=await response.json()
  if(response.status===401){expire();throw Error('Session expired. Sign in again to continue.')}
  if(!response.ok)throw Error(result.error||'Could not extract a draft. Please retry.')
+ signal.throwIfAborted();finishRead()
  $('status').textContent='';review({...result,partial:true},date,file)
  }catch(e){
- $('status').textContent=e.name==='TimeoutError'?'The cloud reader timed out. Please check the original.':e.message
+ $('status').textContent=activeRead?.signal.aborted?'Request stopped. Nothing added.':e.name==='TimeoutError'?'The cloud reader timed out. Please check the original.':e.message
  $('localRetry').hidden=!sent||$('cloudBox').hidden
  }
- finally{$('doc').disabled=false;$('read').textContent='Extract draft';$('read').disabled=false;$('save').disabled=playing||!canExport;if($('review').open){$('doc').value='';$('consent').checked=false}}
+ finally{finishRead();$('doc').disabled=false;$('read').textContent='Extract draft';$('read').disabled=false;$('save').disabled=playing||!canExport;if($('review').open){$('doc').value='';$('consent').checked=false}}
 }
 $('play').onclick=()=>start(false);$('save').onclick=()=>start(true)
 let leaving=false

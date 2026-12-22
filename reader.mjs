@@ -120,7 +120,7 @@ export function compareReads(first,second){
  })
  return {...first,rows,conflict:rows.some(r=>r.includes(''))}
 }
-export async function readFile(file,lib,update=()=>{}){
+export async function readFile(file,lib,update=()=>{},signal){
  let ocr
  const task=lib.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false,stopAtErrors:true})
  try{
@@ -128,13 +128,15 @@ export async function readFile(file,lib,update=()=>{}){
   if(pdf.numPages>8)throw Error('Choose a PDF with up to eight pages.')
   const pages=[],checks=[],scans=[]
   for(let i=1;i<=pdf.numPages;i++){
+   signal?.throwIfAborted()
+   update('Reading PDF page '+i+' of '+pdf.numPages)
    const page=await pdf.getPage(i)
    try{
     const lines=linesOf((await page.getTextContent()).items)
     if(lines.length){pages.push(lines);checks.push(lines);continue}
     const progress=text=>update('Page '+i+' of '+pdf.numPages+' · '+text)
     progress('Reading scanned page on this device…')
-    ocr??=(await import('./photo.mjs')).ocrSession()
+    ocr??=(await import('./photo.mjs')).ocrSession(signal)
     const base=page.getViewport({scale:1})
     for(const size of [2200,2600]){
      const viewport=page.getViewport({scale:size/Math.max(base.width,base.height)})
