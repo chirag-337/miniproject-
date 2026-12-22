@@ -122,6 +122,13 @@ assert.match(rangeSentence(['X','2','U','1','2']),/inside/)
 assert.equal(unclearField('not specified'),true)
 assert.ok(unclearField('strength partially visible'))
 assert.ok(unclearField('Dose unclear on photo'))
+for(const lang of ['en','hi','kn']){
+ const sheet=rxQuestions({paper:[new Set([3,4,5,6,7]),new Set()],lang,date:'2026-01-01',rows:[['private text']]})
+ assert.equal(sheet.length,2)
+ assert.ok(sheet.every(q=>q.length<=240&&!q.includes('private text')&&!q.includes('undefined')))
+ assert.ok(sheet[0].includes(paperText[lang][4]))
+ assert.ok(!sheet[1].includes(paperText[lang][4]))
+}
 const checkRx=rxQuestions({date:'2026-01-01',rows:[['Example medicine','?','unreadable','12 days']],flags:new Set(['0-0'])})
 assert.match(checkRx[0],/medicine, strength, directions/)
 assert.ok(!checkRx[0].includes('Example medicine'))

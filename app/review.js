@@ -5,6 +5,7 @@ function unclearField(value){
  return /\b(?:uncertain|unreadable|illegible|unclear|unknown|ambiguous|obscured|partially visible|cannot read|not legible)\b/i.test(value)||!value.trim()||/[?�]/.test(value)||/^(?:-|—|n\/?a|none|unknown|unclear|unreadable|illegible|missing|not (?:specified|visible|stated|provided))$/i.test(value.trim())
 }
 function rxQuestions(d){
+ if(d.paper)return paperQuestions(d)
  return d.rows.map((row,i)=>{
   const fields=rxLabels.filter((field,j)=>unclearField(row[j])||d.flags.has(i+'-'+j))
   const intro='Prescription '+d.date+' · Item '+(i+1)+' · '
@@ -17,6 +18,7 @@ function rxSummary(){
  $('rxCount').textContent=count+' of '+checks.length+' items have unclear or flagged details. Verify every item with the prescriber or pharmacist.'
  $('rxList').replaceChildren()
  for(const q of checks)add('rxList','li',q)
+ if(draft.paper)$('rxCount').textContent=paperText[draft.lang][0]
  $('rxFeedback').textContent=''
 }
 function attachQuestions(){
@@ -109,14 +111,12 @@ function review(result,date,file){
  $('accept').textContent=result.editing?'Apply corrections':'Use checked lab values'
  $('reviewCount').hidden=draft.rx||guide;reviewCounts()
  $('limitGuide').hidden=draft.rx||guide
+ $('paperTools').hidden=true;$('guideRx').hidden=!guide
  $('rxTools').hidden=!draft.rx
  if(draft.rx){
   draft.flags=new Set()
-  $('rxTarget').replaceChildren()
-  add('rxTarget','option','Choose report date').value=''
-  const visits=imported.filter(v=>!v.rx)
-  for(const v of visits)add('rxTarget','option',dayLabel(v.date)).value=v.date
-  $('rxConnect').hidden=!visits.length
+  visitOptions()
+  $('rxList').lang='en'
   rxSummary()
  }
  $('rxNotes').hidden=!draft.rx;$('appendRow').hidden=draft.rx
@@ -140,6 +140,7 @@ function review(result,date,file){
  }
  editRow(r)
  }
+ if(result.paper)startPaper()
  $('review').showModal()
 }
 $('accept').onclick=()=>{

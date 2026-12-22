@@ -104,3 +104,9 @@ Apply supabase/shares.sql once for a fresh project. The recipient signs in and c
 Both accounts can open Account → Refresh handouts. Each copy is independent of the original visit and contains only the displayed text. The recipient loses database read access seven days after creation. Expired copies remain available to the sender until deletion. The sender can use Revoke and delete. This cannot withdraw copies already displayed, copied or saved. Account IDs are identifiers, never passwords. Do not share login credentials. This prototype uses fictional records only.
 
 For testing, browser-test.mjs simulates two account IDs and verifies the selection, share and revoke actions. The database checks in qa/shares.sql use a rollback transaction and need a disposable test database with the same schema and privileged test access.
+
+## Unreadable prescriptions
+
+Choose Upload report → PDF / photo, set the document date, then choose Handwritten prescription · Prepare questions. A fictional file is optional. The direct path skips OCR and Cloud AI. For a selected photo, adjust zoom and contrast. For a PDF, open the original for comparison. The word guide also offers a path to prepare questions if the reader cannot find a table.
+
+Use one numbered item per prescription line. A question about the medicine name and purpose is always included. Select any additional points you need clarified, then choose English, Hindi or Kannada. Download a question sheet without an account or attach the questions to an existing imported visit. The sheet contains the date, numbers, questions and a review warning. No medication schedule is inferred. This tool does not decipher handwriting.
