@@ -110,3 +110,20 @@ For testing, browser-test.mjs simulates two account IDs and verifies the selecti
 Choose Upload report → PDF / photo, set the document date, then choose Handwritten prescription · Prepare questions. A fictional file is optional. The direct path skips OCR and Cloud AI. For a selected photo, adjust zoom and contrast. For a PDF, open the original for comparison. The word guide also offers a path to prepare questions if the reader cannot find a table.
 
 Use one numbered item per prescription line. A question about the medicine name and purpose is always included. Select any additional points you need clarified, then choose English, Hindi or Kannada. Download a question sheet without an account or attach the questions to an existing imported visit. The sheet contains the date, numbers, questions and a review warning. No medication schedule is inferred. This tool does not decipher handwriting.
+
+## Several documents and a daily view
+
+Open Upload report → PDF / photo → Upload several documents. Queue up to six fictional PDFs or photos of up to 3 MB each for the same person. The queue uses matching name, size and last-modified time to skip likely duplicates. This heuristic does not compare file contents. Each file requires a date and a separate review. The document date in the queue controls the selected file. Accepted lab files leave the queue. Dismissed or failed reads remain available until removed or reloaded. Prescription drafts and paragraph guides remain review-only. Pending files are never put in visit backups.
+
+History → Daily plan combines manually entered reminders and follow-ups from imported visits for a selected local calendar day. Next open date searches strictly after the displayed day, skipping already checked items. Open the source visit to change an item and save that visit. This view has no background notification service. Calendar alerts still require a calendar import.
+
+## Related measurements
+
+The report guide, questions, text export and storyboard use the same four rules in app/explain.js. A rule needs at least two distinct canonical names in one visit. Aliases for one measurement cannot trigger the rule alone. The glucose rule requires HbA1c plus a glucose measurement. The rules add educational context without calculating ratios, inferring causes or changing individual flags. Each related scene refers to the checked fact IDs. Unit matching for historical comparisons remains exact.
+
+Reference pages on MedlinePlus
+
+- [Complete blood count](https://medlineplus.gov/lab-tests/complete-blood-count-cbc/)
+- [Electrolyte panel](https://medlineplus.gov/lab-tests/electrolyte-panel/)
+- [Cholesterol levels](https://medlineplus.gov/lab-tests/cholesterol-levels/)
+- [HbA1c](https://medlineplus.gov/lab-tests/hemoglobin-a1c-hba1c-test/)

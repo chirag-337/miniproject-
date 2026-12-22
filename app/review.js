@@ -159,9 +159,9 @@ $('accept').onclick=()=>{
  if(duplicate.length)throw Error('This date already has '+duplicate.map(r=>r[0]).join(', ')+'. Remove repeated rows or check the date.')
  if(existing.rows.length+draft.rows.length>30)throw Error('The combined visit would exceed 30 results.')
  if(!confirm('Add these results to the existing visit for '+draft.date+'? Only combine reports from the same fictional person.'))return
- rowUndo.delete(existing);existing.partial||=draft.partial;existing.rows.push(...draft.rows);existing.dirty=true;show(existing);$('review').close();return
+ rowUndo.delete(existing);existing.partial||=draft.partial;existing.rows.push(...draft.rows);existing.dirty=true;acceptedBatch(draft);show(existing);$('review').close();return
  }
- draft.dirty=true;imported.push(draft);show(draft);$('review').close()
+ draft.dirty=true;imported.push(draft);acceptedBatch(draft);show(draft);$('review').close()
  }catch(e){$('error').textContent=e.message}
 }
 $('review').onclose=()=>{draft=null;$('definitions').replaceChildren();$('wordSources').replaceChildren();$('rxTarget').replaceChildren();$('rxList').replaceChildren();$('raw').textContent='';const src=$('source').firstChild;if(src)URL.revokeObjectURL(src.href);$('source').replaceChildren();$('fields').replaceChildren()}

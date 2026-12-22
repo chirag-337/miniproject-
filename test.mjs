@@ -50,6 +50,17 @@ assert.equal(serial.length,1)
 assert.equal(serial[0].length,2)
 assert.equal(serial[0][0].date,'2026-07-01')
 assert.doesNotMatch(chartMarkup(serial[0]),/NaN|undefined/)
+for(const lang of ['en','kn','hi']){
+ const topics=names=>sharedTopics(names.map((n,i)=>({row:[n],id:i})),lang)
+ assert.equal(topics(['Hb','Hgb']).length,0)
+ assert.equal(topics(['Glucose','Fasting glucose']).length,0)
+ assert.equal(topics(['Hb','MCV','K','Sodium']).length,1)
+ for(const pair of [['A1c','glucose'],['LDL','HDL'],['Sodium (Na)','Potassium'],['RBC','HCT']]){
+  const groups=topics(pair)
+  assert.equal(groups.length,1)
+  assert.ok(groups[0].text&&groups[0].reference.startsWith('https://medlineplus.gov/'))
+ }
+}
 const original=current
 for(const lang of ['en','kn','hi']){
  language=lang
@@ -142,6 +153,11 @@ assert.throws(()=>checkedMeds([{...reminder,time:'26:89'}],current.date))
 assert.throws(()=>checkedMeds([{...reminder,days:0}],current.date))
 assert.equal(reminderDay('2028-02-28',1),'2028-02-29')
 for(const completed of [[1,1],[7],[-1],[0.5],'all'])assert.throws(()=>checkedMeds([{...reminder,completed}],current.date))
+const schedule=[{meds:[{...reminder,completed:[0,1]}]},{tasks:[{day:'2026-02-01',text:'Check',done:false}]},{sample:true,meds:[reminder]}]
+assert.equal(agendaFor(schedule,'2026-02-01').rows.length,2)
+assert.equal(agendaFor(schedule,'2026-01-31').next,'2026-02-01')
+assert.equal(agendaFor(schedule,'2026-02-01').next,'2026-02-03')
+assert.equal(agendaFor(schedule,'2026-02-08').rows.length,0)
 assert.match(medCalendar(reminder),/COUNT=7/)
 assert.ok(!medCalendar(reminder).includes('Fictional'))
 current.meds=[reminder]

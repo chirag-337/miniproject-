@@ -103,3 +103,11 @@ main{padding:42px 0}.toolbar{margin-bottom:28px}h1,h2,h3,p{margin:0}h1{font-size
 #paperItems fieldset{min-width:0;margin:14px 0;border:1px solid #bddad6;border-radius:14px;background:#f5fbfa}
 #paperItems label{display:block;font-weight:400;padding:7px;cursor:pointer}
 #paperItems legend{font-weight:700;color:#08695e}
+#batchPanel{margin:16px 0;padding:16px;border:1px solid #c7dbd8;border-radius:14px}
+#batchPanel summary{font-weight:650;color:#08695e;cursor:pointer}
+.batchRow{overflow-wrap:anywhere;margin-top:14px;padding:14px;border-radius:12px;background:#edf8f5}
+.batchRow label{display:block;margin:8px 0}
+#pendingFiles[hidden]{display:none}
+#agendaDay{width:auto;min-width:0;flex:1}
+#agenda .bar{gap:6px}
+#agendaRows{overflow-wrap:anywhere}

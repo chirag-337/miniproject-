@@ -51,3 +51,18 @@ A patient may see a result, a unit and a reference limit on the same line and st
 2. Switch to Kannada and open **Explain my report**. Point out the value, printed limits and previous reading when present. Show a test outside the glossary to demonstrate what is withheld.
 3. Open **Video script**. Match one scene ID to its facts in the JSON. Open the subtitle file to show estimated timing. The app plans the narration locally using the checked data and fixed language templates. Rendering is separate.
 4. Mark one fictional reminder date, download full history and restore in a fresh tab. Compare the retained checkmark with the absent source excerpt. Explain the privacy tradeoff.
+
+## Cross-document demo
+
+1. Download the lab PDF under Cloud AI → Download fictional PDFs for the demo and the photo under PDF / photo → Sample files and supported columns. Queue both under Upload several documents. Enter each document date, review one and resume the pending file. Check each value against the original before acceptance.
+2. For a deterministic demonstration of related results, paste this fictional table on a separate date.
+
+```text
+Test Result Unit Reference range
+Sodium 141 mmol/L 135-145
+Potassium 4 mmol/L 3-5
+```
+
+3. Open Explain my report. Follow the electrolyte link. Open Video script and locate the related scene. Export the JSON and match the two IDs to their checked values.
+4. Add a follow-up on one imported visit and a confirmed fictional reminder on another for the same date. Open History → Daily plan. Show both entries and return to each source visit. Mark one day checked, then use Next open date.
+5. For a failure demonstration, select an unreadable fictional photo and choose Handwritten prescription · Prepare questions. Explain that this route cannot determine a medicine name or dose. Show the questions-only download.

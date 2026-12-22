@@ -84,7 +84,7 @@ function overview(){
 }
 function questionList(report){
  if(report.rx)return ['Can you confirm each medicine and strength?','What timing and duration did you prescribe?','When should I return?']
- const questions=[]
+ const questions=sharedTopics(report.rows.map((row,i)=>({row,id:i})),language).map(t=>t.question)
  for(const r of report.rows){
  const state=describe(r).label
  if(state!=='Within'||!gloss(r[0]))questions.push(askAbout(r))
@@ -104,6 +104,8 @@ function page(id){
  if(recording)return
  const pages=['home','timeline','plan','accountPage','upload']
  for(const p of pages)$(p).hidden=p!==id
+ $('pendingFiles').hidden=!batchQueue.length||id==='upload'
+ if(id==='timeline')renderAgenda()
  if(id==='accountPage')$('storageHint').textContent=current.sample?'Sample visits cannot be saved. Upload a lab report first.':'Selected lab report · '+dayLabel(current.date)
  for(const [j,btn] of ['lab','timelineBtn','planBtn','profile'].entries())$(btn).classList.toggle('active',id===pages[j])
  const title=current.rx?'Prescription':current.sample?'Blood test results':'Lab results'

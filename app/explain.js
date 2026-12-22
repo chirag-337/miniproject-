@@ -95,10 +95,12 @@ function reportPlan(){
   scene(singleLimit(r)?'limit':'range',describe(r)[language]+(f.reference?'':' '+w.missing),[f.id])
   if(f.history)scene(f.baseline?'comparison':'unit-warning',f.history,[f.id])
  }
+ const topics=sharedTopics(facts,language)
+ for(const topic of topics)scene('related',topic.names+'. '+topic.text,topic.ids)
  const focus=ordered[0]
  scene('question',focus.question,[focus.id])
  scene('recap',headline+'. '+w.close,facts.map(f=>f.id))
- return {version:1,fictional:true,date:current.date,language,partial:!!current.partial,seconds,facts,scenes}
+ return {version:1,fictional:true,date:current.date,language,partial:!!current.partial,seconds,facts,topics,scenes}
 }
 function checkPlan(plan){
  if(JSON.stringify(plan)!==JSON.stringify(reportPlan()))throw Error('Report changed. Reopen the guide to refresh it.')
@@ -122,7 +124,7 @@ function subtitles(plan){
 function briefText(plan){
  return ['MediTalk · Fictional demo · '+plan.date,plan.scenes[0].narration,...plan.facts.map(f=>[
   f.id+' · '+plan.scenes.find(s=>s.ids.length===1&&s.ids[0]===f.id&&['limit','range'].includes(s.visual)).narration,
-  f.history,f.question,f.reference].filter(Boolean).join('\n')),briefWords[plan.language].close].join('\n\n')
+  f.history,f.question,f.reference].filter(Boolean).join('\n')), ...plan.topics.map(t=>[t.names,t.text,t.question,t.reference].join('\n')),briefWords[plan.language].close].join('\n\n')
 }
 function openReport(script){
  const plan=reportPlan(),w=briefWords[language]
@@ -148,6 +150,12 @@ function openReport(script){
   save(w.save,'txt','text/plain;charset=utf-8',briefText)
   briefButton(w.script,()=>openReport(true))
   briefNode('p',plan.scenes[0].narration,'notice')
+  for(const t of plan.topics){
+   briefNode('h3',t.names,'sceneTitle')
+   briefNode('p',t.text)
+   briefNode('p',t.question)
+   referenceLink(t.reference)
+  }
   for(const s of plan.scenes.filter(s=>s.visual==='range'||s.visual==='limit')){
    const f=plan.facts.find(f=>f.id===s.ids[0])
    briefNode('h3',f.row[0]+' · '+f.row[1]+' '+f.row[2],'sceneTitle')
@@ -161,3 +169,34 @@ function openReport(script){
 }
 $('explainReport').onclick=()=>openReport(false)
 $('planScenes').onclick=()=>openReport(true)
+
+// Only group measurements present in the selected visit. Never infer missing results.
+const topicRules=[
+ {names:['haemoglobin','red blood cells','haematocrit','mean corpuscular volume'],slug:'complete-blood-count-cbc',
+ en:'These tests look at different features of red blood cells, which carry oxygen. Each test has its own scale.',
+ hi:'ये जाँचें ऑक्सीजन ले जाने वाली लाल रक्त कोशिकाओं की अलग-अलग विशेषताएँ बताती हैं। हर जाँच का पैमाना अलग है।',
+ kn:'ಈ ಪರೀಕ್ಷೆಗಳು ಆಮ್ಲಜನಕ ಸಾಗಿಸುವ ಕೆಂಪು ರಕ್ತಕಣಗಳ ಬೇರೆ ಬೇರೆ ಲಕ್ಷಣಗಳನ್ನು ತೋರಿಸುತ್ತವೆ. ಪ್ರತಿ ಪರೀಕ್ಷೆಯ ಅಳತೆ ಬೇರೆ.'},
+ {names:['sodium','potassium','chloride','bicarbonate'],slug:'electrolyte-panel',
+ en:'These are electrolytes. They help balance fluids in the body. Compare each value with its own printed limits.',
+ hi:'ये इलेक्ट्रोलाइट हैं। ये शरीर में तरल का संतुलन बनाए रखने में मदद करते हैं। हर नतीजे को उसकी अपनी सीमा से मिलाएँ।',
+ kn:'ಇವು ಎಲೆಕ್ಟ್ರೋಲೈಟ್‌ಗಳು. ಇವು ದೇಹದ ದ್ರವದ ಸಮತೋಲನ ಕಾಪಾಡಲು ನೆರವಾಗುತ್ತವೆ. ಪ್ರತಿ ಫಲಿತಾಂಶವನ್ನು ಅದರದೇ ಮಿತಿಯೊಂದಿಗೆ ಹೋಲಿಸಿ.'},
+ {names:['ldl cholesterol','hdl cholesterol','total cholesterol'],slug:'cholesterol-levels',
+ en:'Total cholesterol includes cholesterol carried by both LDL and HDL. These measurements describe different parts of the same picture.',
+ hi:'कुल कोलेस्ट्रॉल में LDL और HDL दोनों का कोलेस्ट्रॉल शामिल होता है। ये जाँचें इसके अलग-अलग पहलू दिखाती हैं।',
+ kn:'ಒಟ್ಟು ಕೊಲೆಸ್ಟ್ರಾಲ್‌ನಲ್ಲಿ LDL ಮತ್ತು HDL ಎರಡೂ ಸಾಗಿಸುವ ಕೊಲೆಸ್ಟ್ರಾಲ್ ಸೇರಿದೆ. ಈ ಪರೀಕ್ಷೆಗಳು ಅದರ ಬೇರೆ ಬೇರೆ ಅಂಶಗಳನ್ನು ತೋರಿಸುತ್ತವೆ.'},
+ {names:['glucose','fasting blood glucose','hba1c'],required:'hba1c',slug:'hemoglobin-a1c-hba1c-test',
+ en:'Glucose shows blood sugar at the time of the test. HbA1c estimates the average over roughly two to three months. The numbers cover different periods.',
+ hi:'ग्लूकोज़ जाँच उस समय की ब्लड शुगर दिखाती है। HbA1c लगभग दो से तीन महीनों का औसत बताता है। दोनों की अवधि अलग है।',
+ kn:'ಗ್ಲೂಕೋಸ್ ಪರೀಕ್ಷೆ ಆ ಕ್ಷಣದ ರಕ್ತದ ಸಕ್ಕರೆಯನ್ನು ತೋರಿಸುತ್ತದೆ. HbA1c ಸುಮಾರು ಎರಡು ಮೂರು ತಿಂಗಳ ಸರಾಸರಿಯನ್ನು ಅಂದಾಜಿಸುತ್ತದೆ. ಇವು ಬೇರೆ ಬೇರೆ ಅವಧಿಗಳ ಅಳತೆಗಳು.'}
+]
+function sharedTopics(facts,lang){
+ const groups=[]
+ for(const rule of topicRules){
+  const matches=rule.names.map(name=>facts.find(f=>canonical(f.row[0])===name)).filter(Boolean)
+  if(matches.length<2||rule.required&&!matches.some(f=>canonical(f.row[0])===rule.required))continue
+  const names=matches.map(f=>f.row[0]).join(' · ')
+  const ask={en:'How should I understand these results together?',hi:'इन नतीजों को एक साथ कैसे समझूँ?',kn:'ಈ ಫಲಿತಾಂಶಗಳನ್ನು ಒಟ್ಟಿಗೆ ಹೇಗೆ ಅರ್ಥಮಾಡಿಕೊಳ್ಳಲಿ?'}[lang]
+  groups.push({ids:matches.map(f=>f.id),names,text:rule[lang],question:names+' · '+ask,reference:'https://medlineplus.gov/lab-tests/'+rule.slug+'/'})
+ }
+ return groups
+}
