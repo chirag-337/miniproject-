@@ -234,7 +234,7 @@ function dirty(mark=true){
  $('saveNow').hidden=current.sample
 }
 $('saveNow').onclick=()=>page('accountPage')
-$('language').onchange=()=>{language=$('language').value;results(outsideOnly)}
+$('language').onchange=()=>{language=$('language').value;$('startLang').value=language;page('home');results(outsideOnly)}
 $('rxNotes').onclick=()=>{
  if(!draft?.rx)return
  const lines=rxQuestions(draft)

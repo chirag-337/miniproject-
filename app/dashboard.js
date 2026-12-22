@@ -17,6 +17,7 @@ $('practice').onclick=async()=>{
  }catch{$('practiceStatus').textContent='Practice is unavailable. Please reload after backing up this visit.'}
 }
 function results(onlyOutside){
+ refreshFilm()
  const t=uiText[language]
  $('practiceHeading').textContent=t.practice
  $('practiceHelp').textContent=t.practiceHelp

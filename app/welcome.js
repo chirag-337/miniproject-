@@ -6,12 +6,13 @@ const startWords={
 }
 function welcomeLanguage(){
  const lang=$('startLang').value,labels=startWords[lang]
+ localNavigation(lang)
  $('welcome').lang=lang
  for(const [i,id] of ['welcomeTitle','welcomeText','startLabel','sampleStart','welcomeHint'].entries())$(id).textContent=labels[i]
  Array.from($('steps').children).forEach((li,i)=>li.textContent=labels[5+i])
 }
 $('startHome').onclick=()=>{$('startLang').value=language;welcomeLanguage();page('welcome')}
-$('startLang').onchange=welcomeLanguage
+$('startLang').onchange=()=>{applyStartLanguage();welcomeLanguage()}
 function applyStartLanguage(){
  language=$('language').value=$('startLang').value
  results(false)
@@ -43,4 +44,20 @@ $('rxCalendarForm').onsubmit=e=>{
   $('rxCalendarStatus').textContent='Import the file into your calendar. Check the time and end date there. No visit was saved.'
   $('rxConfirmed').checked=false
  }catch{$('rxCalendarStatus').textContent='Check the first day, time and number of days.'}
+}
+
+// Preserve icons and step numbers while switching the visible navigation.
+const navigationWords={
+ en:['Reports','History','Visit plan','Before the visit','After the visit','Prescription','Blood test results','Lab results','Your history','Account & backups','Sample report','Imported report','Fictional data only','All visits','Visit storage','Explain in','Read on device'],
+ kn:['ವರದಿಗಳು','ಇತಿಹಾಸ','ಭೇಟಿ ಯೋಜನೆ','ಭೇಟಿಯ ಮೊದಲು','ಭೇಟಿಯ ನಂತರ','ಔಷಧ ಚೀಟಿ','ರಕ್ತ ಪರೀಕ್ಷೆಯ ಫಲಿತಾಂಶ','ಪರೀಕ್ಷಾ ಫಲಿತಾಂಶ','ನಿಮ್ಮ ಇತಿಹಾಸ','ಖಾತೆ ಮತ್ತು ಬ್ಯಾಕಪ್','ಮಾದರಿ ವರದಿ','ಸೇರಿಸಿದ ವರದಿ','ಕಾಲ್ಪನಿಕ ಮಾಹಿತಿ ಮಾತ್ರ','ಎಲ್ಲಾ ಭೇಟಿಗಳು','ಭೇಟಿಯ ದಾಖಲೆ','ವಿವರಣೆಯ ಭಾಷೆ','ಸಾಧನದಲ್ಲೇ ಓದಿ'],
+ hi:['रिपोर्ट','इतिहास','मुलाकात','मुलाकात से पहले','मुलाकात के बाद','दवा की पर्ची','खून की जाँच के नतीजे','जाँच के नतीजे','आपका इतिहास','खाता और बैकअप','नमूना रिपोर्ट','जोड़ी गई रिपोर्ट','केवल काल्पनिक डेटा','सभी मुलाकातें','मुलाकात का रिकॉर्ड','भाषा','डिवाइस पर पढ़ें']
+}
+function localNavigation(lang){
+ const t=navigationWords[lang]
+ for(const [i,id] of ['lab','timelineBtn','planBtn','beforeVisit','afterVisit','new'].entries()){
+  const btn=$(id)
+  if(btn.lastChild?.nodeType===3)btn.lastChild.textContent=' '+(i===5?startWords[lang][2]:t[i])
+  btn.lang=lang
+ }
+ $('languageLabel').textContent=t[15]
 }

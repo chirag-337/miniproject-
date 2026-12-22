@@ -109,14 +109,18 @@ function page(id){
  const pages=['home','timeline','plan','accountPage','upload']
  for(const p of pages)$(p).hidden=p!==id
  $('pendingFiles').hidden=!batchQueue.length||id==='upload'
+ if(id!=='home')detachPlayer()
+ else refreshFilm()
  if(id==='timeline')renderAgenda()
  if(id==='upload')uploadLanguage()
  if(id==='accountPage')$('storageHint').textContent=current.sample?'Sample visits cannot be saved. Start a visit first.':'Selected visit · '+dayLabel(current.date)
  for(const [j,btn] of ['lab','timelineBtn','planBtn','profile'].entries())$(btn).classList.toggle('active',id===pages[j])
- const title=current.rx?'Prescription':current.sample?'Blood test results':'Lab results'
- $('heading').textContent=({welcome:'MediTalk',home:title,timeline:'Your history',plan:'Visit plan',accountPage:'Account & backups',upload:'Upload document'})[id]
- $('stamp').textContent=id==='welcome'?'':id==='timeline'?'All visits':id==='upload'?'Lab report or printed prescription':id==='accountPage'?'Visit storage':dayLabel(current.date)
- $('badge').textContent=['home','plan'].includes(id)?(current.sample?'Sample report':'Imported report'):'Fictional data only'
+ const labels=navigationWords[language]
+ localNavigation(language)
+ const title=labels[current.rx?5:current.sample?6:7]
+ $('heading').textContent=({welcome:'MediTalk',home:title,timeline:labels[8],plan:labels[2],accountPage:labels[9],upload:startWords[language][2]})[id]
+ $('stamp').textContent=id==='welcome'?'':id==='timeline'?labels[13]:id==='upload'?'Lab report or printed prescription':id==='accountPage'?labels[14]:dayLabel(current.date)
+ $('badge').textContent=['home','plan'].includes(id)?labels[current.sample?10:11]:labels[12]
  $('new').hidden=id==='upload'
  window.scrollTo?.(0,0)
 }

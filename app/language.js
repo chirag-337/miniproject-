@@ -93,3 +93,22 @@ function describe(r){
  kn:n+' · '+gloss(n,'kn')+' ನಿಮ್ಮ ಫಲಿತಾಂಶ '+v+' '+u+'. ವರದಿಯ ಮಿತಿ '+l+' – '+h+' '+u+'. ನಿಮ್ಮ ಫಲಿತಾಂಶ '+['ಮಿತಿಗಿಂತ ಕಡಿಮೆ','ಮಿತಿಯ ಒಳಗೆ','ಮಿತಿಗಿಂತ ಹೆಚ್ಚು'][i]+'.',
  hi:n+' · '+gloss(n,'hi')+' आपका परिणाम '+v+' '+u+' है। रिपोर्ट की सीमा '+l+' – '+h+' '+u+' है। आपका परिणाम '+['सीमा से कम','सीमा के भीतर','सीमा से अधिक'][i]+' है।'}
 }
+// Keep subtype counts and proportions distinct in the history matcher.
+const redIndexSource='red-blood-cell-rbc-indices'
+term('mch|mean corpuscular hemoglobin|mean corpuscular haemoglobin','This is how much haemoglobin one red blood cell contains on average.','ಒಂದು ಕೆಂಪು ರಕ್ತಕಣದಲ್ಲಿ ಸರಾಸರಿ ಎಷ್ಟು ಹಿಮೋಗ್ಲೋಬಿನ್ ಇದೆ ಎಂಬುದನ್ನು ಇದು ತೋರಿಸುತ್ತದೆ.','यह एक लाल रक्त कोशिका में हीमोग्लोबिन की औसत मात्रा बताता है।',redIndexSource)
+term('mchc|mean corpuscular hemoglobin concentration|mean corpuscular haemoglobin concentration','This tells you how concentrated the haemoglobin is inside red blood cells.','ಕೆಂಪು ರಕ್ತಕಣಗಳಲ್ಲಿ ಹಿಮೋಗ್ಲೋಬಿನ್ ಎಷ್ಟು ಸಾಂದ್ರವಾಗಿದೆ ಎಂಬುದನ್ನು ಇದು ತೋರಿಸುತ್ತದೆ.','यह लाल रक्त कोशिकाओं में हीमोग्लोबिन की सांद्रता बताता है।',redIndexSource)
+term('rdw|red cell distribution width','This describes how much your red blood cells vary in size.','ಕೆಂಪು ರಕ್ತಕಣಗಳ ಗಾತ್ರ ಎಷ್ಟು ಬದಲಾಗುತ್ತದೆ ಎಂಬುದನ್ನು ಇದು ತೋರಿಸುತ್ತದೆ.','यह बताता है कि लाल रक्त कोशिकाओं के आकार में कितना अंतर है।','rdw-red-cell-distribution-width')
+term('mpv|mean platelet volume','This is the average size of the platelets in your blood.','ಇದು ರಕ್ತದಲ್ಲಿನ ಪ್ಲೇಟ್‌ಲೆಟ್‌ಗಳ ಸರಾಸರಿ ಗಾತ್ರ.','यह खून में प्लेटलेट्स का औसत आकार बताता है।','mpv-blood-test')
+term('esr|erythrocyte sedimentation rate','This measures how fast red blood cells settle in a tube. It cannot identify a cause on its own.','ಪರೀಕ್ಷಾ ನಳಿಕೆಯಲ್ಲಿ ಕೆಂಪು ರಕ್ತಕಣಗಳು ಎಷ್ಟು ಬೇಗ ಕೆಳಗಿಳಿಯುತ್ತವೆ ಎಂದು ಇದು ಅಳೆಯುತ್ತದೆ. ಇದೊಂದರಿಂದ ಕಾರಣ ತಿಳಿಯುವುದಿಲ್ಲ.','यह जाँच मापती है कि नली में लाल रक्त कोशिकाएँ कितनी तेज़ी से नीचे बैठती हैं। इससे अकेले कारण पता नहीं चलता।','erythrocyte-sedimentation-rate-esr')
+for(const [name,en,kn,hi] of [
+ ['neutrophils','These white blood cells help fight infections.','ಈ ಬಿಳಿ ರಕ್ತಕಣಗಳು ಸೋಂಕಿನ ವಿರುದ್ಧ ಹೋರಾಡುತ್ತವೆ.','ये सफेद रक्त कोशिकाएँ संक्रमण से लड़ती हैं।'],
+ ['lymphocytes','These white blood cells help recognise and fight germs.','ಈ ಬಿಳಿ ರಕ್ತಕಣಗಳು ರೋಗಾಣುಗಳನ್ನು ಗುರುತಿಸಿ ಹೋರಾಡಲು ನೆರವಾಗುತ್ತವೆ.','ये सफेद रक्त कोशिकाएँ कीटाणुओं को पहचानने और उनसे लड़ने में मदद करती हैं।'],
+ ['monocytes','These white blood cells help remove germs and dead cells.','ಈ ಬಿಳಿ ರಕ್ತಕಣಗಳು ರೋಗಾಣು ಮತ್ತು ಸತ್ತ ಜೀವಕೋಶಗಳನ್ನು ತೆಗೆದುಹಾಕಲು ನೆರವಾಗುತ್ತವೆ.','ये सफेद रक्त कोशिकाएँ कीटाणुओं और मृत कोशिकाओं को हटाने में मदद करती हैं।'],
+ ['eosinophils','These white blood cells help fight parasites and take part in allergic reactions.','ಈ ಬಿಳಿ ರಕ್ತಕಣಗಳು ಪರಾವಲಂಬಿಗಳ ವಿರುದ್ಧ ಹೋರಾಡುತ್ತವೆ ಮತ್ತು ಅಲರ್ಜಿಯ ಪ್ರತಿಕ್ರಿಯೆಯಲ್ಲಿ ಭಾಗವಹಿಸುತ್ತವೆ.','ये सफेद रक्त कोशिकाएँ परजीवियों से लड़ती हैं और एलर्जी की प्रतिक्रियाओं में शामिल होती हैं।'],
+ ['basophils','These white blood cells release substances during allergic reactions.','ಅಲರ್ಜಿಯ ಪ್ರತಿಕ್ರಿಯೆಯಲ್ಲಿ ಈ ಬಿಳಿ ರಕ್ತಕಣಗಳು ಕೆಲವು ವಸ್ತುಗಳನ್ನು ಬಿಡುಗಡೆ ಮಾಡುತ್ತವೆ.','एलर्जी की प्रतिक्रिया के दौरान ये सफेद रक्त कोशिकाएँ कुछ पदार्थ छोड़ती हैं।']
+]){
+ term(name,en,kn,hi,'blood-differential')
+ const singular=name.slice(0,-1)
+ term('absolute '+singular+' count|absolute '+name,en+' This is a count per volume of blood.',kn+' ಇದು ನಿರ್ದಿಷ್ಟ ಪ್ರಮಾಣದ ರಕ್ತದಲ್ಲಿರುವ ಈ ಕಣಗಳ ಸಂಖ್ಯೆ.',hi+' यह निश्चित मात्रा के खून में इन कोशिकाओं की संख्या है।','blood-differential')
+ term(name+' %|'+name+'%|'+singular+' percentage',en+' This is their share of all white blood cells.',kn+' ಇದು ಎಲ್ಲಾ ಬಿಳಿ ರಕ್ತಕಣಗಳಲ್ಲಿ ಇವುಗಳ ಪಾಲು.',hi+' यह कुल सफेद रक्त कोशिकाओं में इनका हिस्सा है।','blood-differential')
+}

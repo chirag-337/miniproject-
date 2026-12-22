@@ -184,3 +184,8 @@ main{padding:18px 0}
 #reminderTools{padding:12px 0;border-top:1px solid var(--edge);margin-top:12px}
 #reminderTools select{width:auto}
 #createRxPlan{margin-bottom:16px}
+#teamFilm{margin:14px 0;border:1px solid #cfe1dd;padding:12px 16px;border-radius:14px;overflow-wrap:anywhere}
+#teamFilm summary{cursor:pointer;color:#006d63;font-weight:650}
+#filmPlayer{width:100%;max-height:60vh;background:#123330;border-radius:12px}
+#filmAttach{display:block;margin-top:12px}
+#filmStatus:empty{display:none}

@@ -41,7 +41,7 @@ A patient may see a result, a unit and a reference limit on the same line and st
 
 - The fixed comparison suite checks 1,593 generated rows. It tests arithmetic and parser behavior, not the quality of the medical content.
 - The second OCR benchmark matched 52 of 72 rows exactly and left 20 for review. The same small fixture set was used to refine the checks. Do not report this as general medical accuracy.
-- The glossary covers 32 entries with aliases. Clinical validation, translation review and patient comprehension require separate studies.
+- The glossary covers 52 entries with aliases. Clinical validation, translation review and patient comprehension require separate studies.
 - The automated browser test uses mock authentication and a simulated provider outage. A real email, save, reload and signed-in cloud extraction test is still required.
 - Run the commands in [README](README.md) and [QA results](qa/RESULTS.md) before claiming a test passed on a new version.
 
@@ -96,3 +96,7 @@ The first item should display Demo Beta under Medicine. Expand Check extracted t
 2. Open After the visit. Manually enter a confirmed fictional reminder, choose a language and preview its script. Inspect the exported storyboard, including its start and end dates.
 3. Open History → Daily plan and select a reminder date. Download full history, then restore in an empty tab.
 4. Add a checked lab table dated 11 August 2026 and confirm the merge. The questions and reminders should still be there. Try another table with an overlapping test in a different unit. Point out the two values and verify that the saved visit is unchanged.
+
+## Team video handoff
+
+Use the language and report that produced the storyboard. Under Watch a finished video, open the team's local MP4 or WebM and confirm the pairing. Play a scene. Show the matching result and its printed limit. If the timing matches, enable script captions. Explain that the team rendered this file separately. The player checks the timing and script snapshot, but the person attaching the file must verify its content. Reloading requires attaching the file again.
