@@ -19,3 +19,9 @@ The second run filled 52 out of 72 rows exactly, or 72.2%. The rules moved incon
 4. Run `npm test` and `node browser-test.mjs` for parser, boundary, storage and user workflow checks. The browser test simulates authenticated requests and a provider outage.
 
 Before presenting stronger accuracy claims, freeze the rules and evaluate on separate, unseen fictional documents with different layouts, values, lighting, angles and fonts. Handwriting, accuracy of translations and clinical usefulness require separate evaluation.
+
+## Printed prescription layout checks
+
+Run `node test.mjs`. For each supported set of four, five or six columns, the test generates every permutation and encodes each as separate cells, pipe-delimited text and tab-delimited text. The assertions compare the entire normalized output against known fictional fields. All 2,592 combinations passed locally. Negative cases include duplicated headings, truncated rows, a malformed repeated heading and disagreements between OCR passes.
+
+These cases exercise parsing with known cell boundaries. They do not measure how often PDF extraction or OCR recovers those boundaries from hospital documents. No patient documents were used.

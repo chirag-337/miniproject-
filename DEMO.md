@@ -77,3 +77,15 @@ Example Alpha | sample strength | sample dose | sample frequency | sample timing
 ```
 
 Check the six fields. Flag the strength and show that the calendar option disappears. Unflag it to show the empty manual calendar form. The form requires explicit confirmation and does not infer a schedule. Show a poorly scanned printed document separately and explain the limits of OCR. Handwritten prescriptions are outside the project scope.
+
+## Reordered columns and missing data
+
+Paste this fictional table with the document date set.
+
+```text
+Duration | Instructions | Strength | Drug name
+Example duration | Example instructions | Example strength | Demo Beta
+Incomplete | row
+```
+
+The first item should display Demo Beta under Medicine. Expand Check extracted text to show the original order. The warning identifies extracted line 3. The calendar shortcut is hidden because the draft is incomplete. Discard the draft after the demonstration.

@@ -176,3 +176,6 @@ main{padding:18px 0}
 #rxCalendar summary{font-weight:600;color:#09645b}
 #rxCalendarForm button{margin-top:12px}
 #status:not(:empty){padding:12px;background:#fff3db;border-radius:10px;margin-bottom:10px}
+
+.rxSource{overflow-wrap:anywhere;margin:8px 0;padding:10px;border-radius:10px;background:#edf8f5}
+.rxSource summary{font-size:14px;color:#08695e;font-weight:600}

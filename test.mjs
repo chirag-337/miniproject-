@@ -321,3 +321,27 @@ for(const middle of ['Directions','Dose|Frequency','Dose|Frequency|Timing']){
  assert.ok(compareReads(result,undefined).rows[0].every(v=>v==='?'))
 }
 console.log('Printed four, five and six column prescription formats and OCR conflicts passed')
+function *orders(names){
+ if(!names.length){yield [];return}
+ for(const name of names)for(const rest of orders(names.filter(n=>n!==name)))yield [name,...rest]
+}
+let tested=0
+for(const middle of [['Directions'],['Dose','Frequency'],['Dose','Frequency','Timing']]){
+ for(const columns of orders(['Medicine','Strength','Duration',...middle])){
+  const values=columns.map(name=>'sample '+name)
+  const directions=middle.length===1?'sample Directions':middle.map(k=>k+' · sample '+k).join(' / ')
+  for(const sep of ['|','\t',null]){
+   const cells=row=>sep?[row.join(sep)]:row
+   const out=parsePages([[cells(columns),cells(values)]])
+   assert.deepEqual(out.rows,[['sample Medicine','sample Strength',directions,'sample Duration']])
+   assert.equal(out.partial,false)
+   tested++
+  }
+ }
+}
+assert.throws(()=>parsePages([[['Medicine|Strength|Strength|Duration'],['A|B|C|D']]]))
+const incomplete=parsePages([[['Duration|Instructions|Strength|Drug name'],['D|C|B|A'],['missing|column'],['Drug name|Frequency|Strength|Duration'],['A|X|B|D']]])
+assert.deepEqual(incomplete.rows,[['A','B','C','D']])
+assert.equal(incomplete.partial,true)
+assert.deepEqual(incomplete.skipped.map(s=>s.line),[3,4,5])
+console.log(tested+' synthetic prescription layouts passed, including reordered fields and three separator formats')

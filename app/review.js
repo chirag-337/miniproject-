@@ -110,6 +110,10 @@ function review(result,date,file){
  $('scanWarning').hidden=!result.ocr
  $('partial').hidden=!result.conflict&&!result.partial&&result.kind!=='text'
  $('partial').textContent=result.kind==='rx'?'Some printed fields may be missing or unclear. Confirm every line with the prescriber or pharmacist.':result.conflict?'Readings disagreed or a field needs verification. Fill the blank fields from the original document. The transcript below shows only the first reading.':result.kind==='text'?'No complete lab table found. This guide cannot interpret a diagnosis or medicine instructions. No visit has been added.':'Some lines or pages may be missing. Compare every row with the original.'
+ if(result.kind==='rx'&&result.skipped?.length){
+  const missed=result.skipped.map(loc=>'page '+loc.page+', line '+loc.line)
+  $('partial').textContent='Skipped '+missed.length+' line(s) in the prescription table. Check '+missed.slice(0,5).join(' · ')+(missed.length>5?' and the rest of the original.':'.')+' Line numbers refer to extracted text.'
+ }
  draft={date,partial:!!(result.partial||result.ocr),rows:result.rows,rx:result.kind==='rx'}
  if(result.editing)draft.editing=result.editing
  $('reviewTitle').textContent=draft.rx?'Check printed prescription':guide?'Report word guide':result.editing?'Correct checked results':'Check against your original'
@@ -132,6 +136,13 @@ function review(result,date,file){
  const heading=document.createElement('b')
  heading.textContent='Item '+(draft.rows.indexOf(r)+1)+' · Needs verification'
  card.append(heading)
+ const loc=result.evidence?.[draft.rows.indexOf(r)]
+ if(loc){
+  const source=document.createElement('details'),title=document.createElement('summary'),text=document.createElement('p')
+  title.textContent='Check extracted text · Page '+loc.page+', line '+loc.line
+  text.textContent=loc.excerpt
+  source.className='rxSource';source.append(title,text);card.append(source)
+ }
  r.forEach((v,i)=>{
  const uncertain=unclearField(v)
  const detail=document.createElement('div')

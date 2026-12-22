@@ -59,11 +59,36 @@ function codedRow(lines,i,order){
   if(match)return {row:[name,...match],end:j}
  }
 }
+// Positional mapping only when the heading names identify a complete schema.
+function rxCells(cells){
+ const raw=cells.join(' ')
+ if(raw.includes('|')&&raw.includes('\t'))return []
+ return (raw.includes('|')?raw.split('|'):raw.includes('\t')?raw.split('\t'):cells).map(v=>v.trim())
+}
+function rxColumns(cells,line){
+ const columns=rxCells(cells).map(value=>value.toLowerCase().replace(/\s+/g,' ')
+  .replace(/^(medicine|drug|medication)( name)?$/,'medicine')
+  .replace(/^instructions$/,'directions').replace(/^frequency of use$/,'frequency')
+  .replace(/^time of day$/,'timing').replace(/^duration of treatment$/,'duration'))
+ const layout=columns.slice().sort().join(' ')
+ if(['directions duration medicine strength','dose duration frequency medicine strength','dose duration frequency medicine strength timing'].includes(layout))return columns
+ if(/[|\t]/.test(cells.join(' ')))return null
+ const match=line.match(/^(?:medicine|medication|drug)(?: name)? strength (directions|instructions|dose frequency(?: timing)?) duration$/i)
+ return match?['medicine','strength',...match[1].toLowerCase().replace('instructions','directions').split(' '),'duration']:null
+}
+function rxRecord(cells,columns){
+ const values=rxCells(cells).map(v=>v||'?')
+ if(values.length!==columns.length||values.some(v=>v.length>100))return null
+ const fields=Object.fromEntries(columns.map((name,i)=>[name,values[i]]))
+ if(fields.medicine==='?'||/^(medicine|medication|drug)( name)?$/i.test(fields.medicine))return null
+ const directions=fields.directions||['dose','frequency','timing'].filter(k=>fields[k]).map(k=>k[0].toUpperCase()+k.slice(1)+' · '+fields[k]).join(' / ')
+ return [fields.medicine,fields.strength,directions,fields.duration]
+}
 export function parsePages(pages){
  let kind='',rows=[],partial=false
- const evidence=[]
+ const evidence=[],skipped=[]
  for(const [pageIndex,page] of pages.entries()){
-  let schema='',found=0,order='forward',rxWidth=0
+  let schema='',found=0,order='forward',columns=null
   const lines=page.map(cells=>cells.join(' ').trim().replace(/\s+/g,' '))
   for(let i=0;i<lines.length;i++){
    const cells=page[i],line=lines[i]
@@ -74,9 +99,11 @@ export function parsePages(pages){
    let type=''
    const heading=labHeader(line)
    if(heading){type='lab';order=heading}
-   const header=line.replace(/[|]/g,' ').replace(/\s+/g,' ').trim()
-   const rxHeader=header.match(/^(?:medicine|medication|drug)(?: name)? strength (directions|instructions|dose frequency(?: timing)?) duration$/i)
-   if(rxHeader){type='rx';rxWidth=3+rxHeader[1].split(' ').length}
+   const layout=rxColumns(cells,line)
+   if(layout){type='rx';columns=layout}
+   else if(schema==='rx'&&rxCells(cells).some(v=>/^strength$/i.test(v))&&rxCells(cells).some(v=>/^(?:(?:medicine|medication|drug)(?: name)?|duration|frequency)$/i.test(v))){
+    columns=null;partial=true;skipped.push({page:pageIndex+1,line:i+1});continue
+   }
    if(type){
     if(kind&&type!==kind)throw Error('Separate lab reports and prescriptions before importing.')
     schema=kind=type;continue
@@ -91,15 +118,9 @@ export function parsePages(pages){
    }
    if(!schema||/^Fictional document for software testing/.test(line))continue
    if(schema==='rx'){
-    const raw=cells.join(' ')
-    const parts=raw.includes('|')?raw.split('|'):raw.includes('\t')?raw.split('\t'):cells
-    const fields=parts.map(part=>part.trim()||'?')
-    if(fields.length!==rxWidth||fields.some(x=>x.length>100)||fields[0]==='?'){partial=true;continue}
-    if(rxWidth===4)record(fields)
-    else{
-     const directions=fields.slice(2,-1).map((value,j)=>['Dose','Frequency','Timing'][j]+' · '+value).join(' / ')
-     record([fields[0],fields[1],directions,fields.at(-1)])
-    }
+    const row=columns&&rxRecord(cells,columns)
+    if(!row){partial=true;skipped.push({page:pageIndex+1,line:i+1});continue}
+    record(row)
    }else if(schema==='lab'){
     const row=readLabLine(line,order)
     if(row){record(row)}else partial=true
@@ -109,7 +130,7 @@ export function parsePages(pages){
  }
  if(!rows.length)throw Error('No supported table found. Use cloud extraction or enter values manually.')
  if(rows.length>30)throw Error('Split reports over 30 rows before review.')
- return {kind,rows,partial,evidence}
+ return {kind,rows,partial,evidence,skipped}
 }
 // These are accepted spellings for OCR, not medical ranges or conversions.
 // Require the reviewer to retype other units, even if two OCR reads agree.
