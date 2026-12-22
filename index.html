@@ -33,6 +33,33 @@ main{padding:42px 0}.toolbar{margin-bottom:28px}h1,h2,h3,p{margin:0}h1{font-size
 #fields .rxFlag{font-size:13px;margin:0 0 10px;color:#526677}#fields .line{padding:8px 0}
 #review .edit input{min-width:0}.listen{margin-top:10px}
 #backups{margin-top:18px;padding:15px;border-radius:12px;background:#f1f8f7}#backups summary{font-weight:650}#backups .bar{margin:14px 0}#backups input{min-width:0;max-width:100%}
+.pill.Outside{color:#8a4812;background:#fff1db}.range b{display:block;font-size:13px;color:var(--muted)}
+#limitGuide{font-size:13px;line-height:1.5}.edit label{align-self:start}.edit label input{display:block}
+#visitSwitch{display:flex;padding:5px;border-radius:14px;background:#e7efef;max-width:530px;margin:0 0 21px}
+#visitSwitch button{flex:1;background:transparent;color:#415762;padding:9px;line-height:1.3}
+#visitSwitch span{display:grid;place-items:center;width:24px;height:24px;flex-shrink:0;border-radius:50%;background:#d5e3e3;font-size:13px}
+#visitSwitch [aria-pressed=true]{color:#00695f;background:#fff;box-shadow:0 2px 6px #26414112}
+#visitSwitch [aria-pressed=true] span{background:#00796e;color:white}
+#questions p{border:none;padding:0}#questions .choice{display:block}#questions .choice button{margin-top:8px}
+#questions{margin-top:14px}#emptyNotes{padding:14px;background:#f4f7f9;border-radius:10px;font-size:14px}
+#visitSide{position:sticky;top:14px;min-width:0}
+#visitSide article{max-height:calc(100dvh - 28px);overflow:auto}
+.jumpList{display:grid;justify-items:start}.jumpList button{padding:5px 0}
+.callout svg.book{width:25%;top:12px;right:12px}.callout p{max-width:73%}
+.callout #afterOpen{display:flex;background:transparent;margin-top:6px;padding-left:0;min-height:32px}
+#visitPlan #toAccount{padding:0 0 12px;min-height:28px}#notes:not(:empty){margin-top:18px}
+#visitPlan #downloadNotes{margin-top:10px}.edit input{font-size:15px;padding:9px 7px}
+@media(max-width:960px){#visitSide{position:static}#visitSide article{max-height:none}#plan .layout:has(#nextPanel:not([hidden])) #visitSide{order:-1}.jumpList{display:flex;flex-wrap:wrap;gap:12px}}
+@media(max-width:470px){#visitSwitch button{font-size:13px;padding:8px 4px}#visitSwitch span{display:none}}
+@media print{#visitSide{position:static}#visitSide article{max-height:none;overflow:visible}#visitSwitch,#nextPanel{display:none}}
+#modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#modes button{padding:8px 4px}#dropArea{text-align:center;padding:12px 18px 20px}
+#dropArea label{cursor:pointer;display:grid;justify-items:center;gap:5px;padding:14px 0;color:#006d63;font-size:16px;font-weight:650;position:relative}
+#dropArea input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;margin:0}
+#fileName{overflow-wrap:anywhere;max-width:100%}#dropArea label:focus-within,#dropArea.hover{outline:3px solid #177e74;outline-offset:2px;border-radius:10px}
+#dropArea.hover{background:#dbf3eb}#pasted{width:100%;padding:14px;resize:vertical;font:14px/1.6 ui-monospace,monospace;border:1px solid #ced9df;border-radius:10px;margin:8px 0 12px}
+#reviewCount{font-size:14px;font-weight:650;color:#00695f;margin:10px 0}
+@media(max-width:500px){#modes{grid-template-columns:1fr 1fr}#localPanel .bar button{width:100%}}
 </style>
 <header><div class="wrap"><div class="brand"><svg viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#00796e"/><path fill="#fff" d="M14 6h8v8h8v8h-8v8h-8v-8H6v-8h8z"/><path d="M6 18h8l2-4 3 8 2-4h9" stroke="#00796e" stroke-width="2" fill="none"/></svg>MediTalk</div>
 <nav><button id="lab"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg> Reports</button><button id="timelineBtn"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 9-9A9 9 0 0 0 3 12M12 7v5l4 2"/></svg> History</button><button id="planBtn"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M8 4H5v17h14V4h-3M9 2h6v4H9zM9 11h6M9 15h4"/></svg> Visit plan</button></nav>
@@ -46,26 +73,32 @@ main{padding:42px 0}.toolbar{margin-bottom:28px}h1,h2,h3,p{margin:0}h1{font-size
 <div class="bar"><span id="saveState"></span><button id="saveNow" class="flat">Save or back up →</button></div><div class="explain"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M12 11v5M12 7v.5"/></svg> <span id="intro"></span></div></div>
 <aside><article class="callout">
 <svg class="book" aria-hidden="true" viewBox="0 0 120 125"><circle cx="63" cy="62" r="48" fill="#bde5da"/><g transform="rotate(12 62 62)"><rect x="29" y="20" width="63" height="84" rx="9" fill="#168779"/><rect x="34" y="26" width="53" height="72" rx="5" fill="white"/><rect x="48" y="16" width="26" height="15" rx="4" fill="#165b55"/><path d="M55 46h24M55 61h24M55 76h24" stroke="#a2c9c4" stroke-width="4" stroke-linecap="round"/><path d="m40 44 3 4 6-7m-9 18 3 4 6-7m-9 18 3 4 6-7" fill="none" stroke="#118577" stroke-width="3"/></g><circle cx="88" cy="89" r="18" fill="#fff" stroke="#ddf3ec" stroke-width="3"/><path d="M88 80v18m-9-9h18" stroke="#00796e" stroke-width="5"/></svg>
-<h2>Prepare for your visit</h2><p>Keep questions, notes and follow-ups together for this report.</p><button id="planOpen">Open visit plan <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button></article>
+<h2>Your visit plan</h2><p id="planHint">Keep your questions here.</p><button id="planOpen">Open visit plan <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button><button class="flat" id="afterOpen">After the visit →</button></article>
 <article><div class="bar"><h2>Recent reports</h2><button class="flat" id="more">View all</button></div><div id="history"></div></article></aside></section>
 <section id="timeline" hidden><article><h2>Report history</h2><p>Choose a report to see its results and visit plan. Samples are separate from your uploads.</p><div id="fullHistory"></div></article><article><h2>Prescription review</h2><p>Try a fictional draft with missing details. Unverified medicines cannot create reminders.</p><button id="unclear" class="secondary">Review sample draft</button></article></section>
-<section id="plan" class="layout" hidden><div><article id="visitPlan">
-<div class="bar"><h2>Visit notebook</h2><span class="tag" id="progress"></span></div>
+<section id="plan" hidden>
+<div id="visitSwitch" class="noPrint" role="group" aria-label="Visit stage">
+<button id="beforeVisit" aria-pressed="true"><span>1</span> Before the visit</button>
+<button id="afterVisit" aria-pressed="false"><span>2</span> After the visit</button>
+</div>
+<div class="layout"><div><article id="visitPlan">
+<div class="bar"><h2 id="noteTitle">Visit notebook</h2><span class="tag" id="progress"></span></div>
 <p id="scope"></p><div class="bar"><button id="toAccount" class="flat">Save or back up this visit →</button></div>
 <form id="noteForm" class="noPrint">
 <label>Question or note<input id="note" required maxlength="240" autocomplete="off" placeholder="What would I like to ask?"></label>
 <button>Add to visit</button></form>
-<div id="notes"></div>
-<hr>
+<div id="notes"></div><p id="emptyNotes" hidden></p>
+<p id="feedback" role="status"></p>
+<button class="secondary" id="downloadNotes">Download visit summary</button>
+</article><article id="followPanel" hidden>
 <h2>Follow-ups</h2>
 <p>Copy dates from your clinician's instructions. No automatic alerts. Export a date to your calendar to keep it after reload.</p>
 <form id="taskForm" class="noPrint">
 <label>Follow-up<input id="task" required maxlength="100" autocomplete="off" placeholder="Example: Return appointment"></label>
 <label>Confirmed date<input id="due" required type="date" max="9999-12-31"></label>
 <button>Add follow-up</button></form>
-<div id="tasks"></div><p id="feedback" role="status"></p>
-<button class="secondary" id="downloadNotes">Save visit summary (.txt)</button>
-</article><article><h2>Medicine reminders</h2>
+<div id="tasks"></div><p id="taskFeedback" role="status"></p>
+</article><article id="medicinePanel" hidden><h2>Medicine reminders</h2>
 <p>Fictional demo only. Copy one confirmed daily time at a time. Nothing is filled in from handwriting.</p>
 <form id="medForm" class="noPrint">
 <label>Reminder label<input required id="medName" maxlength="64" placeholder="Example: Morning reminder"></label>
@@ -75,12 +108,21 @@ main{padding:42px 0}.toolbar{margin-bottom:28px}h1,h2,h3,p{margin:0}h1{font-size
 <br><button>Add daily reminder</button></form>
 <p role="status" id="medStatus"></p><div id="medList"></div>
 <small>Import the calendar file on your device. Calendar settings control alerts. Removing a reminder here does not remove imported events.</small></article>
-<article id="sharePanel"><h2>Caregiver handout</h2><p>Choose what to include in a text file you can share yourself. Nothing is sent automatically.</p>
+<article id="sharePanel" hidden><h2>Caregiver handout</h2><p>Choose what to include in a text file you can share yourself. Nothing is sent automatically.</p>
 <label><input id="includeResults" type="checkbox"> Lab results and explanations</label><br>
 <label><input id="includeTasks" type="checkbox"> Open follow-ups</label><br>
 <label><input id="includeMeds" type="checkbox"> Manual reminders</label><br>
 <button id="handout" class="secondary">Download selected details</button><p id="shareStatus" role="status"></p></article>
-</div><article><h2>Questions for your clinician</h2><div id="questions"></div><button class="flat" onclick="window.print()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6z"/></svg> Print plan</button></article></section>
+</div><div id="visitSide"><article id="prepPanel"><h2>Questions for your clinician</h2><div id="questions"></div><button class="flat" onclick="window.print()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6z"/></svg> Print plan</button></article><article id="nextPanel" hidden><h2>After your appointment</h2>
+<p id="nextSummary"></p>
+<div class="jumpList noPrint">
+<button class="flat" id="jumpFollow">Follow-ups →</button>
+<button class="flat" id="jumpMed">Medicine reminders →</button>
+<button class="flat" id="jumpShare">Caregiver handout →</button>
+</div>
+<hr><h3>Prescription unclear?</h3><p>Review a fictional prescription and take the questions to your prescriber or pharmacist.</p>
+<button class="secondary" id="openRx">Review prescription</button>
+</article></div></div></section>
 <section id="accountPage" hidden><article><article id="vault"><h2>My visits</h2><p class="notice" id="storageHint"></p>
 <p>One fictional patient per account. Save a checked lab visit with its notes and follow-ups. Original files and prescription drafts stay out of the timeline. Sign in before importing to avoid date conflicts.</p>
 <form id="login"><small>New here? Enter an email and a password of at least 8 characters. Choose Register, confirm the email, then return here to sign in.</small><label>Email<input type="email" id="email" required autocomplete="username"></label>
@@ -90,24 +132,25 @@ main{padding:42px 0}.toolbar{margin-bottom:28px}h1,h2,h3,p{margin:0}h1{font-size
 <p role="status" id="cloudMessage">Guest mode · Save a backup before reloading.</p>
 <details id="backups" open><summary>Offline backup</summary><p>Keep checked reports, notes, answers and reminders together. These JSON files are unencrypted. Use fictional data only.</p><div class="bar"><button id="backupAll">Download full history</button><button class="secondary" id="backup">This visit only</button></div><label>Restore a visit or history · up to 10 MB<input type="file" id="restore" accept=".json"></label></details></article><hr><button id="clear" class="secondary">Clear session</button></article></section>
 <section id="upload" hidden><article><div class="bar"><h2>Choose a document</h2><button id="back" class="flat">Cancel</button></div>
-<p>Use fictional data only. You’ll review the extracted details before adding a report.</p>
+<p>Use a fictional document. Review the draft before adding results.</p>
 <label>Report date<input id="date" required max="9999-12-31" type="date"></label>
-<div class="filters"><button id="localTab" class="active">PDF / photo</button><button id="cloudTab">Cloud AI</button><button id="csvTab">CSV</button></div>
-<div id="localPanel"><p>No sign-in needed. Read a PDF or clear photo of a printed English lab table on this device. PDF pages without text are scanned automatically. For handwriting, try Cloud AI and verify the draft.</p>
-<div class="drop"><label>PDF, JPG or PNG · up to 3 MB<input id="localFile" type="file" accept=".pdf,application/pdf,image/jpeg,image/png"></label><button id="localRead">Read on device</button></div>
+<div class="filters" id="modes"><button id="localTab" class="active">PDF / photo</button><button id="pasteTab">Paste text</button><button id="csvTab">CSV</button><button id="cloudTab">Cloud AI</button></div>
+<div id="localPanel"><p>Printed English reports stay on this device. For handwriting, use Cloud AI and verify every detail.</p>
+<div class="drop" id="dropArea"><label><svg aria-hidden="true" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4M12 16V3m-6 6 6-6 6 6"/></svg><span id="fileName">Choose a file or drop it here</span><small>PDF, JPG or PNG · 3 MB maximum</small><input id="localFile" type="file" accept=".pdf,application/pdf,image/jpeg,image/png"></label><button id="localRead">Read on device</button></div>
 <div class="bar"><button class="secondary" id="exampleLab">Try lab PDF</button><button class="secondary" id="exampleRx">Try prescription PDF</button></div>
 <details class="detailsLink"><summary>Supported columns</summary><p>Lab · Test, Result, Unit, Reference range</p><p>Prescription · Medicine, Strength, Directions, Duration</p><small>Review-only drafts. Always compare each row with the original.</small></details></div>
+<div id="pasteBox" hidden><p>Copy a fictional lab table with the column headings. Keep one result per line. This stays on your device.</p><label>Report text<textarea id="pasted" maxlength="16000" rows="7" spellcheck="false" placeholder="Test   Result   Unit   Reference range"></textarea></label><div class="bar"><button id="parseText">Review pasted values</button><button class="flat" id="fillText">Try sample text</button></div></div>
 <div id="cloudBox" hidden><details class="detailsLink"><summary>Download fictional PDFs for the demo</summary><p>Use the date on each document. Sign in to upload it here, or use the PDF / photo tab without signing in.</p><div class="actions"><button class="secondary" id="labPdf">Lab · 10 Aug 2026</button><button class="secondary" id="rxPdf">Prescription · 11 Aug 2026</button></div></details><p>Gemini reads one report or prescription at a time. Check the draft for missing or incorrect details.</p>
 <div class="drop"><label>PDF, JPG or PNG · up to 3 MB<input type="file" id="doc" accept="application/pdf,image/jpeg,image/png"></label></div>
 <div id="authHint" class="notice">Cloud AI needs a verified account. Your file stays here until you send it.<br><button class="flat" id="cloudLogin">Sign in or register →</button></div><small>12 cloud attempts per account per day, including failed requests. Resets at midnight in India.</small>
 <label><input type="checkbox" id="consent"> This is fictional and can be sent to Gemini.</label><br><button id="read" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5M3 12h18"/></svg> Extract draft</button></div>
 <div id="csvBox" hidden><p>Read a lab report on your device without an access code.</p><div class="drop"><label>CSV · up to 30 results<input type="file" id="csv" accept=".csv"></label></div><button id="template" class="flat"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3v13m-5-5 5 5 5-5M4 19v2h16v-2"/></svg> Download example CSV</button><p>Column order</p><code>test,value,unit,low,high</code></div>
-<hr><button id="manual" class="secondary">Enter lab values manually</button><p><small>Only use numeric tests with both limits printed on the report. Never guess a missing range.</small></p><div id="status" role="alert"></div><button class="secondary" id="localRetry" hidden>Read this printed document on device</button></article></section>
+<hr><button id="manual" class="secondary">Enter lab values manually</button><p><small>For a printed limit such as &lt; 200, put &lt; in Low or sign and 200 in High or limit. Copy the exact sign. Never invent a missing limit.</small></p><div id="status" role="alert"></div><button class="secondary" id="localRetry" hidden>Read this printed document on device</button></article></section>
 <footer>Student demo · Fictional documents only. Check results with a clinician. Test explanations adapted from <a target="_blank" rel="noreferrer" href="https://medlineplus.gov/lab-tests/complete-blood-count-cbc/">MedlinePlus</a>.</footer></main>
 <dialog id="viewer"><div class="bar"><h2 id="summary"></h2><button class="close" id="dismiss" aria-label="Close walkthrough">×</button></div><canvas id="screen" width="1280" height="720" aria-label="Animated report walkthrough"></canvas>
 <div class="bar"><button id="play">▶ Play</button><select id="voice" aria-label="Playback narration"><option value="">Silent</option><option value="en">English voice</option><option value="kn">ಕನ್ನಡ voice</option></select><button class="secondary" id="save">Export WebM</button><a id="link" hidden download="meditalk.webm">Download</a></div>
 <p id="msg" role="status"></p><small>Export is silent. Playback uses available on-device voices.</small></dialog>
-<dialog id="review"><h2>Check against your original</h2><p class="notice">Compare every row, unit and interval. Missing rows may go undetected. Unclear prescriptions must be reviewed by a pharmacist or prescriber.</p><p id="partial" class="notice" hidden>Some lines or pages could not be read. This is a partial draft. Compare with the original before continuing.</p><div id="transcript" hidden><h3>Unverified text from scanned images</h3><p>Compare with the original. OCR can misread decimal points, labels and units. Never use this transcript as medicine instructions.</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto" id="raw"></pre></div><div id="source"></div><div id="fields"></div><button class="flat" id="appendRow">+ Add missing row</button><section id="rxTools" hidden><h3>Check with the prescriber</h3><p id="rxCount"></p><ol id="rxList"></ol>
+<dialog id="review"><h2>Check against your original</h2><p class="notice">Compare every row, unit and interval. Missing rows may go undetected. Unclear prescriptions must be reviewed by a pharmacist or prescriber.</p><p id="partial" class="notice" hidden>Some lines or pages could not be read. This is a partial draft. Compare with the original before continuing.</p><div id="transcript" hidden><h3 id="transcriptTitle">Unverified text from scanned images</h3><p id="scanWarning">Compare with the original. OCR can misread decimal points, labels and units. Never use this transcript as medicine instructions.</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto" id="raw"></pre></div><div id="source"></div><p id="limitGuide" hidden>Copy the printed reference exactly. For a single limit enter &lt;, ≤, &gt; or ≥ in “Low or sign” and the number in “High or limit”. Keep the result numeric.</p><p id="reviewCount" role="status"></p><div id="fields"></div><button class="flat" id="appendRow">+ Add missing row</button><section id="rxTools" hidden><h3>Check with the prescriber</h3><p id="rxCount"></p><ol id="rxList"></ol>
 <div id="rxConnect"><label>Attach questions to a checked lab visit<select id="rxTarget"></select></label><small>Only questions and item numbers are copied. The draft is discarded. Keep the original prescription for reference.</small><button id="rxAttach">Add questions and open visit</button></div>
 <p role="status" id="rxFeedback"></p></section><button class="secondary" id="rxNotes" hidden>Download questions for verification</button><p id="error" role="alert"></p><div class="bar"><button id="accept">Use checked lab values</button><button id="cancel" class="secondary">Discard</button></div></dialog>
 <script>
@@ -123,12 +166,61 @@ const canExport=!!$('screen').captureStream&&window.MediaRecorder?.isTypeSupport
 const aliases=new Map([['hb','haemoglobin'],['hgb','haemoglobin'],['hemoglobin','haemoglobin'],['wbc','white blood cells'],['plt','platelets'],['sodium (na)','sodium']])
 function canonical(n){const name=n.trim().toLowerCase().replace(/\s+/g,' ');return aliases.get(name)||name}
 const key=r=>canonical(r[0])+'|'+r[2]
+// Keep five strings per row for compatibility with saved visits.
+// A numeric fourth field is a lower endpoint. A comparison sign there
+// applies to the single limit in the fifth field.
+const operators=['<','<=','>','>=','≤','≥']
+function singleLimit(r){return operators.includes(r[3])}
+function sign(op){return op==='≤'?'<=':op==='≥'?'>=':op}
+function printedRange(r){
+ return singleLimit(r)?r[3]+' '+r[4]:r[3]+' – '+r[4]
+}
+function sameReference(a,b){
+ if(singleLimit(a)!==singleLimit(b))return false
+ return +a[4]===+b[4]&&(singleLimit(a)?sign(a[3])===sign(b[3]):+a[3]===+b[3])
+}
+function statusFor(r){
+ const [,value,,low,high]=r
+ const v=+value,h=+high
+ if(!singleLimit(r))return v<+low?'Below':v>h?'Above':'Within'
+ const op=sign(low)
+ if(v===h)return op.length===1?'Outside':'Within'
+ if(op.startsWith('<'))return v<h?'Within':'Above'
+ return v>h?'Within':'Below'
+}
+const limitLabels={
+ en:['less than','at most','greater than','at least'],
+ kn:['ಕ್ಕಿಂತ ಕಡಿಮೆ','ಅಥವಾ ಕಡಿಮೆ','ಕ್ಕಿಂತ ಹೆಚ್ಚು','ಅಥವಾ ಹೆಚ್ಚು'],
+ hi:['से कम','या कम','से अधिक','या अधिक']
+}
+function limitPhrase(r,lang){
+ const [, ,u,op,threshold]=r
+ const label=limitLabels[lang][operators.indexOf(sign(op))]
+ return lang==='en'?label+' '+threshold+' '+u:threshold+' '+u+' '+label
+}
+function singleDescription(r,lang){
+ const [name,value,unit]=r
+ const result=value+' '+unit
+ const limit=limitPhrase(r,lang)
+ const state=statusFor(r)
+ const statement=state==='Outside'?
+ {en:'Your result equals the limit. The printed rule excludes that exact value.',kn:'ಫಲಿತಾಂಶವು ಮಿತಿಗೆ ಸಮನಾಗಿದೆ. ವರದಿಯ ನಿಯಮವು ಆ ಮೌಲ್ಯವನ್ನು ಒಳಗೊಂಡಿಲ್ಲ.',hi:'आपका नतीजा ठीक सीमा पर है। रिपोर्ट के नियम में यह मान शामिल नहीं है।'}:
+ state==='Within'?
+ {en:'This meets the printed limit.',kn:'ಇದು ವರದಿಯ ಮಿತಿಗೆ ಹೊಂದಿದೆ.',hi:'यह रिपोर्ट की सीमा के भीतर है।'}:
+ {en:'This falls outside the printed limit.',kn:'ಇದು ವರದಿಯ ಮಿತಿಯಿಂದ ಹೊರಗಿದೆ.',hi:'यह रिपोर्ट की सीमा से बाहर है।'}
+ return name+' · '+gloss(name,lang)+' '+({
+  en:'Your result is '+result+'. The report specifies '+limit+'. ',
+  kn:'ನಿಮ್ಮ ಫಲಿತಾಂಶ '+result+'. ವರದಿಯ ಮಿತಿ '+limit+'. ',
+  hi:'आपका नतीजा '+result+' है। रिपोर्ट की सीमा '+limit+' है। '
+ })[lang]+statement[lang]
+}
+const excludedText={en:'At excluded limit',kn:'ಮಿತಿಗೆ ಸಮ, ಹೊರಗೆ',hi:'सीमा पर, बाहर'}
 function validate(rows){
  if(!rows.length||rows.length>30)throw Error('Use 1–30 results.')
  const seen=new Set()
  rows.forEach((r,i)=>{
  const [n,v,u,l,h]=r
- if(r.length!==5||!n||!u||n.length>40||u.length>16||r.some(x=>!x.trim()||/[?"|]/.test(x))||![v,l,h].every(x=>/^-?\d{1,9}(\.\d{1,6})?$/.test(x))||+l>=+h||seen.has(key(r)))throw Error('Check row '+(i+1)+' for missing fields, duplicates or invalid limits.')
+ if(r.length!==5||!n||!u||n.length>40||u.length>16||r.some(x=>!x.trim()||/[?"|]/.test(x))||!(singleLimit(r)?[v,h]:[v,l,h]).every(x=>/^-?\d{1,9}(\.\d{1,6})?$/.test(x))||(!singleLimit(r)&&+l>=+h)||seen.has(key(r)))throw Error('Check row '+(i+1)+' for missing fields, duplicates or invalid limits.')
  seen.add(key(r))
  })
 }
@@ -142,7 +234,7 @@ function comparison(r,prior){
  const old=prior?.rows.find(o=>key(o)===key(r))
  if(!old)return ''
  const d=+(r[1]-old[1]).toFixed(6)
- return 'Previous '+old[1]+' '+old[2]+' on '+prior.date+' · Change '+(d>0?'+':'')+d+' '+r[2]+(+r[3]!==+old[3]||+r[4]!==+old[4]?' · Interval changed':'')
+ return 'Previous '+old[1]+' '+old[2]+' on '+prior.date+' · Change '+(d>0?'+':'')+d+' '+r[2]+(!sameReference(r,old)?' · Interval changed':'')
 }
 const dictionary=new Map()
 function term(names,en,kn,hi,group='cmp'){
@@ -180,6 +272,7 @@ term('triglycerides|serum triglycerides|triglyceride','These fats store energy f
 term('sodium|serum sodium|sodium (na)','Sodium helps balance water in your body and helps nerves and muscles work.','ಸೋಡಿಯಂ ದೇಹದ ನೀರಿನ ಸಮತೋಲನ ಕಾಪಾಡಿ ನರಗಳು ಮತ್ತು ಸ್ನಾಯುಗಳು ಕೆಲಸ ಮಾಡಲು ನೆರವಾಗುತ್ತದೆ.','सोडियम शरीर में पानी का संतुलन बनाए रखने और नसों व मांसपेशियों के काम में मदद करता है।','sodium-blood-test')
 term('potassium|serum potassium|potassium (k)','Potassium helps nerves and muscles work, including the muscle that keeps your heart beating.','ಹೃದಯದ ಸ್ನಾಯು ಸೇರಿದಂತೆ ಸ್ನಾಯುಗಳು ಮತ್ತು ನರಗಳು ಕೆಲಸ ಮಾಡಲು ಪೊಟ್ಯಾಸಿಯಂ ನೆರವಾಗುತ್ತದೆ.','पोटैशियम नसों और मांसपेशियों को काम करने में मदद करता है, जिनमें दिल की मांसपेशी भी शामिल है।','potassium-blood-test')
 function rangeSentence(r,lang=language){
+ if(singleLimit(r))return singleDescription(r,lang).slice((r[0]+' · '+gloss(r[0],lang)+' ').length)
  const [,v,u,l,h]=r,low=+v<+l
  if(!low&&+v<=+h)return {en:'This falls inside the range printed on this report.',kn:'ಇದು ಈ ವರದಿಯಲ್ಲಿ ಮುದ್ರಿಸಿರುವ ಮಿತಿಯೊಳಗಿದೆ.',hi:'यह इस रिपोर्ट में दी गई सीमा के भीतर है।'}[lang]
  const edge=low?l:h
@@ -189,6 +282,7 @@ function rangeSentence(r,lang=language){
 }
 function gloss(name,lang='en'){return dictionary.get(canonical(name))?.[lang]||''}
 function describe(r){
+ if(singleLimit(r))return {label:statusFor(r),en:singleDescription(r,'en'),kn:singleDescription(r,'kn'),hi:singleDescription(r,'hi')}
  const [n,v,u,l,h]=r
  const i=+v<+l?0:+v>+h?2:1
  return {label:['Below','Within','Above'][i],
@@ -211,7 +305,7 @@ function speakResult(r,button){
  const synth=window.speechSynthesis
  const voice=synth.getVoices().find(v=>v.localService&&v.lang.toLowerCase().split(/[-_]/)[0]===language)
  if(!voice){button.textContent='No local voice for this language · retry';return}
- const utterance=new SpeechSynthesisUtterance(describe(r)[language]+' '+rangeSentence(r))
+ const utterance=new SpeechSynthesisUtterance(describe(r)[language]+(singleLimit(r)?'':' '+rangeSentence(r)))
  utterance.voice=voice;utterance.lang=voice.lang;utterance.rate=.9
  button.dataset.label=button.textContent;speaking=button;button.textContent='Stop audio'
  utterance.onend=utterance.onerror=e=>{if(speaking===button){speaking=null;button.textContent=e.type==='error'?'Audio unavailable · retry':button.dataset.label}}
@@ -231,7 +325,7 @@ const words={
 }
 function askAbout(r){
  const w=words[language],state=describe(r).label
- return r[0]+' ('+r[1]+' '+r[2]+', '+w[{Below:1,Above:2,Within:3}[state]]+') — '+w[gloss(r[0],language)?8:9]
+ return r[0]+' ('+r[1]+' '+r[2]+', '+(state==='Outside'?excludedText[language]:w[{Below:1,Above:2,Within:3}[state]])+') — '+w[gloss(r[0],language)?8:9]
 }
 function addChoice(parent,q){
  const box=document.createElement('div')
@@ -261,14 +355,14 @@ function overview(){
  box.replaceChildren()
  if(current.rx)return
  box.lang=language
- const groups=['Below','Above','Within'].map(state=>current.rows.filter(r=>describe(r).label===state))
+ const groups=['Below','Above','Within','Outside'].map(state=>current.rows.filter(r=>describe(r).label===state))
  add('overview','h2',w[0])
  if(current.partial)add('overview','p',w[4],'notice')
  for(const [i,rows] of groups.entries()){
   if(!rows.length)continue
   const line=add('overview','div','','group')
   const title=document.createElement('strong')
-  title.textContent=w[i+1]+' · '+rows.length
+  title.textContent=(i===3?excludedText[language]:w[i+1])+' · '+rows.length
   const names=document.createElement('span')
   names.textContent=rows.slice(0,3).map(r=>r[0]).join(', ')+(rows.length>3?' +'+(rows.length-3):'')
   line.append(title,names)
@@ -285,7 +379,7 @@ function questionList(report){
  const state=describe(r).label
  if(state!=='Within'||!gloss(r[0]))questions.push(askAbout(r))
  const prior=matchesFor(r)[0]
- if(prior&&(r[3]!==prior.rows[0][3]||r[4]!==prior.rows[0][4]))questions.push('The printed ranges for '+r[0]+' differ between visits. Can these results be compared?')
+ if(prior&&(!sameReference(r,prior.rows[0])))questions.push('The printed ranges for '+r[0]+' differ between visits. Can these results be compared?')
  }
  if(!questions.length)questions.push(askAbout(report.rows[0]))
  return [...questions.slice(0,5),'Should I bring any earlier reports or arrange follow-up tests?']
@@ -312,7 +406,7 @@ function page(id){
 for(const [btn,p] of Object.entries({lab:'home',timelineBtn:'timeline',more:'timeline',planBtn:'plan',planOpen:'plan',profile:'accountPage',toAccount:'accountPage',new:'upload',back:'home'}))$(btn).onclick=()=>page(p)
 function uploadMode(mode){
  $('localRetry').hidden=true
- for(const [panel,btn,name] of [['localPanel','localTab','local'],['cloudBox','cloudTab','cloud'],['csvBox','csvTab','csv']]){
+ for(const [panel,btn,name] of [['localPanel','localTab','local'],['cloudBox','cloudTab','cloud'],['csvBox','csvTab','csv'],['pasteBox','pasteTab','paste']]){
  $(panel).hidden=mode!==name
  $(btn).classList.toggle('active',name===mode)
  $(btn).setAttribute?.('aria-pressed',String(mode===name))
@@ -322,9 +416,55 @@ function uploadMode(mode){
 $('csvTab').onclick=()=>uploadMode('csv')
 $('localTab').onclick=()=>uploadMode('local')
 $('cloudTab').onclick=()=>uploadMode('cloud')
+$('pasteTab').onclick=()=>uploadMode('paste')
+$('fillText').onclick=()=>{
+ $('date').value='2026-09-14'
+ $('pasted').value=[
+  'Test Name | Result | Reference Range | Units',
+  'Sodium (Na) | 148 | 136 - 145 | mmol/L',
+  'Creatinine | 0.9 | 0.6 - 1.2 | mg/dL',
+  'Total cholesterol | 200 | < 200 | mg/dL',
+  'Ferritin | 31 | 12 - 150 | ng/mL'
+ ].join('\n')
+ $('pasted').focus()
+}
+$('parseText').onclick=async()=>{
+ try{
+  const date=visit()
+  const text=$('pasted').value.trim()
+  if(!text||text.length>16000)throw Error('Paste 1–16,000 characters from a fictional lab report.')
+  const {parsePages}=await import('./reader.mjs')
+  const rows=text.split(/\r?\n/).map(s=>s.trim()).filter(Boolean).map(line=>[line])
+  const data=parsePages([rows])
+  if(data.kind!=='lab')throw Error('Only numeric lab tables are supported here.')
+  $('status').textContent=''
+  review({...data,raw:text,pasted:true},date)
+ }catch(err){$('status').textContent=err.message}
+}
+function fileCaption(){
+ const file=$('localFile').files[0]
+ $('fileName').textContent=file?file.name+' · '+Math.ceil(file.size/1024)+' KB':'Choose a file or drop it here'
+ $('status').textContent=''
+}
+$('localFile').onchange=fileCaption
+$('dropArea').ondragover=e=>{e.preventDefault();$('dropArea').classList.add('hover')}
+$('dropArea').ondragleave=()=>$('dropArea').classList.remove('hover')
+$('dropArea').ondrop=e=>{
+ e.preventDefault();$('dropArea').classList.remove('hover')
+ if($('localFile').disabled)return
+ if(e.dataTransfer.files.length!==1){
+  $('localFile').value='';fileCaption();$('status').textContent='Choose one document at a time.';return
+ }
+ $('localFile').files=e.dataTransfer.files;fileCaption()
+}
+function reviewCounts(){
+ if(!draft||draft.rx)return
+ const blanks=draft.rows.flat().filter(x=>!x.trim()||x.includes('?')).length
+ $('reviewCount').textContent=dayLabel(draft.date)+' · '+draft.rows.length+' lab rows'+(blanks?' · '+blanks+' fields to check':' · Check values before using')
+}
 async function localRead(kind,retryFile){
  if($('localRead').disabled)return
- const buttons=['localRead','exampleLab','exampleRx']
+ const buttons=['localRead','exampleLab','exampleRx','localFile','date','cloudTab','csvTab','pasteTab','manual']
  try{
  let file
  if(kind){
@@ -395,8 +535,8 @@ function results(onlyOutside){
  const prev=comparison(r,historyRows[0])
  const def=dictionary.get(canonical(r[0]))
  const source=def?'<a target="_blank" rel="noreferrer" href="https://medlineplus.gov/lab-tests/'+(def.group==='cbc'?'complete-blood-count-cbc':def.group==='cmp'?'comprehensive-metabolic-panel-cmp':def.group)+'/">About this test · MedlinePlus ↗</a>':''
- const trend=historyRows.length?'<table class="trend"><caption>Results over time · '+u+'</caption><tr><th>Date</th><th>Result</th><th>Lab range</th></tr>'+[{date:current.date,rows:[r]},...historyRows].map(p=>'<tr><td>'+escapeHTML(dayLabel(p.date))+'</td><td>'+escapeHTML(p.rows[0][1])+'</td><td>'+escapeHTML(p.rows[0][3])+' – '+escapeHTML(p.rows[0][4])+'</td></tr>').join('')+'</table>':'' 
- line.innerHTML='<summary><div class="row">'+(typeof icon==='string'?icon:'<span class="ico"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6M9 17h4"/></svg></span>')+'<div><div class="test">'+n+'</div><strong class="number">'+v+' <small>'+u+'</small></strong></div></div><div class="range"><div class="gauge" aria-hidden="true"><i style="left:'+position(r)+'%"></i></div><small>Lab range '+l+' – '+h+'</small></div><span class="pill '+status+'">'+({Below:'↓ Below',Within:'✓ Within',Above:'↑ Above'})[status]+'</span><span class="chev"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="answer"><p>'+escapeHTML(describe(r)[language])+'</p><p>'+escapeHTML(prev||(previous?'No matching test and unit at the previous visit.':'No earlier report available.'))+'</p>'+trend+source+'</div>'
+ const trend=historyRows.length?'<table class="trend"><caption>Results over time · '+u+'</caption><tr><th>Date</th><th>Result</th><th>Lab range</th></tr>'+[{date:current.date,rows:[r]},...historyRows].map(p=>'<tr><td>'+escapeHTML(dayLabel(p.date))+'</td><td>'+escapeHTML(p.rows[0][1])+'</td><td>'+escapeHTML(printedRange(p.rows[0]))+'</td></tr>').join('')+'</table>':'' 
+ line.innerHTML='<summary><div class="row">'+(typeof icon==='string'?icon:'<span class="ico"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6M9 17h4"/></svg></span>')+'<div><div class="test">'+n+'</div><strong class="number">'+v+' <small>'+u+'</small></strong></div></div><div class="range">'+(singleLimit(r)?'<b>Lab limit</b>':'<div class="gauge" aria-hidden="true"><i style="left:'+position(r)+'%"></i></div>')+'<small>'+(singleLimit(r)?'':'Lab range ')+escapeHTML(printedRange(r))+'</small></div><span class="pill '+status+'">'+({Below:'↓ Below',Within:'✓ Within',Above:'↑ Above',Outside:'Outside'})[status]+'</span><span class="chev"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="answer"><p>'+escapeHTML(describe(r)[language])+'</p><p>'+escapeHTML(prev||(previous?'No matching test and unit at the previous visit.':'No earlier report available.'))+'</p>'+trend+source+'</div>'
  const tip=gloss(r[0],language)
  if(!tip)line.querySelector?.('.answer')?.append({en:'Only the range was compared. No definition is available.',kn:'ಮಿತಿಯನ್ನು ಮಾತ್ರ ಹೋಲಿಸಲಾಗಿದೆ. ವಿವರಣೆ ಲಭ್ಯವಿಲ್ಲ.',hi:'केवल सीमा से तुलना की गई है। परिभाषा उपलब्ध नहीं है।'}[language])
  const answer=line.querySelector?.('.answer')
@@ -453,13 +593,19 @@ function draw(t){
  if(current.rx){
  txt(u,72,320,58,'#9aeacb');txt(l,72,415,48);rect(72,470,1100*p,12,'#9aeacb');txt('Fictional example only · Do not use as instructions',72,595,35)
  }else{
+ if(singleLimit(r)){
+ txt(gloss(n),72,245,30,'#c8e4dc');txt(v+' '+u,72,326,68,'#a4efce')
+ txt('Printed limit     '+limitPhrase(r,'en'),72,450,39,'#a4efce')
+ txt(statusFor(r)==='Outside'?'Equal to the excluded limit':statusFor(r)+' the printed range',72,555,44)
+ }else{
  const range=h-l,min=Math.min(+v,+l)-range*.3,max=Math.max(+v,+h)+range*.3,x=num=>96+1088*(num-min)/(max-min)
  txt(gloss(n),72,245,30,'#c8e4dc');txt(v+' '+u,72,326,68,'#a4efce')
  rect(96,380,1088,24,'#507771');rect(x(l),380,x(h)-x(l),24,'#9aeacb')
  rect(x(v)-2,333,4,55*p,'#ffda90');ctx.beginPath();ctx.arc(x(v),392,20+12*(1-p),0,Math.PI*2);ctx.fillStyle='#ffda90';ctx.fill()
  txt('Lab interval     '+l+' – '+h+' '+u,72,490,37,'#a4efce')
  txt(describe(r).label+' the interval on this report',72,568,46)
- txt(comparison(r,previous)||'Discuss this result with your clinician.',72,645,30,'#c8e4dc')
+ }
+ txt(comparison(r,matchesFor(r)[0])||'Discuss this result with your clinician.',72,645,30,'#c8e4dc')
  if(playing&&voice&&i!==active){active=i;const speech=new SpeechSynthesisUtterance(describe(r)[$('voice').value]);speech.voice=voice;speech.lang=voice.lang;speechSynthesis.speak(speech)}
  }
  rect(0,708,1280*t/(8000*current.rows.length),12,'#ffda90')
@@ -562,10 +708,14 @@ function review(result,date,file){
  if(['image/jpeg','image/png'].includes(file.type))reviewImage(source.href)
  }
  $('raw').textContent=result.raw||''
- $('transcript').hidden=!result.ocr
+ $('transcript').hidden=!result.ocr&&!result.pasted
+ $('transcriptTitle').textContent=result.pasted?'Original pasted text':'Unverified text from scanned images'
+ $('scanWarning').hidden=!!result.pasted
  $('partial').hidden=!result.conflict&&!result.partial&&result.kind!=='text'
- $('partial').textContent=result.conflict?'Two readings disagreed. Fill the blank fields from the original document. The transcript below shows only the first reading.':result.kind==='text'?'No complete rows found. For lab reports, add missing rows below using the original. For prescriptions, discard this draft.':'Some lines or pages may be missing. Compare every row with the original.'
+ $('partial').textContent=result.conflict?'Readings disagreed or a field needs verification. Fill the blank fields from the original document. The transcript below shows only the first reading.':result.kind==='text'?'No complete rows found. For lab reports, add missing rows below using the original. For prescriptions, discard this draft.':'Some lines or pages may be missing. Compare every row with the original.'
  draft={date,partial:!!(result.partial||result.ocr),rows:result.rows,rx:result.kind==='rx'}
+ $('reviewCount').hidden=draft.rx;reviewCounts()
+ $('limitGuide').hidden=draft.rx
  $('rxTools').hidden=!draft.rx
  if(draft.rx){
   draft.flags=new Set()
@@ -602,6 +752,8 @@ function review(result,date,file){
 $('accept').onclick=()=>{
  if(!draft||draft.rx)return
  try{
+ const blank=Array.from($('fields').querySelectorAll?.('input')||[]).find(i=>!i.value.trim())
+ if(blank){blank.focus();throw Error('Check all highlighted fields against the original or remove the incomplete row.')}
  validate(draft.rows)
  const existing=imported.find(p=>p.date===draft.date)
  if(existing){
@@ -631,7 +783,7 @@ $('localRetry').onclick=()=>{
  if(!file)return
  $('consent').checked=false
  uploadMode('local')
- $('localFile').files=$('doc').files
+ $('localFile').files=$('doc').files;fileCaption()
  localRead(undefined,file)
 }
 $('doc').onchange=()=>{$('consent').checked=false;$('localRetry').hidden=true;$('status').textContent=''}
@@ -686,7 +838,35 @@ function insertItem(report,type,value,day=''){
  report[type].sort((a,b)=>a.day.localeCompare(b.day))
  return true
 }
+function planStats(){
+ if(!current)return
+ const tasks=(current.tasks||[]).filter(t=>!t.done)
+ const meds=current.meds||[]
+ const notes=current.notes||[]
+ $('nextSummary').textContent=tasks.length+' open follow-ups · '+meds.length+' reminders'+(tasks.length?' · Next date '+dayLabel(tasks[0].day):'')
+ $('emptyNotes').hidden=notes.length>0
+ $('emptyNotes').textContent=$('afterVisit').getAttribute?.('aria-pressed')==='true'?'Record a note above or return to Before the visit to choose questions.':'Choose a suggested question or write your own.'
+ $('planHint').textContent=(notes.length?notes.length+' saved in this visit':'Keep your questions here')+(tasks.length?' · Next date '+dayLabel(tasks[0].day):'.')
+}
+function visitStage(after){
+ $('afterVisit').setAttribute?.('aria-pressed',String(after))
+ $('beforeVisit').setAttribute?.('aria-pressed',String(!after))
+ for(const id of ['followPanel','medicinePanel','sharePanel','nextPanel'])$(id).hidden=!after
+ $('prepPanel').hidden=after
+ $('noteTitle').textContent=after?'Answers and notes':'Visit notebook'
+ $('note').placeholder=after?'What did the doctor tell you?':'What would I like to ask?'
+ planStats()
+}
+$('afterVisit').onclick=()=>visitStage(true)
+$('beforeVisit').onclick=()=>visitStage(false)
+$('afterOpen').onclick=()=>{visitStage(true);page('plan')}
+$('planOpen').onclick=()=>{visitStage(false);page('plan')}
+$('openRx').onclick=()=>{page('upload');uploadMode('local');$('status').textContent='Choose a printed prescription PDF or try the sample. Handwriting requires the optional cloud reader and human review.'}
+for(const [id,target] of [['jumpFollow','task'],['jumpMed','medName'],['jumpShare','includeTasks']]){
+ $(id).onclick=()=>{$(target).scrollIntoView({block:'center'});$(target).focus({preventScroll:true})}
+}
 function refreshPlan(){
+ planStats()
  updateChoices()
  const all=[...current.notes,...current.tasks]
  $('progress').textContent=all.filter(x=>x.done).length+' / '+all.length+' done'
@@ -745,18 +925,20 @@ function openPlan(){
  dirty(false)
  current.notes??=[];current.tasks??=[]
  for(const id of ['note','task','due','feedback']){$(id).value=''}
- $('feedback').textContent='';$('due').min=current.date
+ $('feedback').textContent='';$('taskFeedback').textContent='';$('due').min=current.date
+ visitStage(false)
  refreshPlan()
 }
 for(const [form,field,type] of [['noteForm','note','notes'],['taskForm','task','tasks']]){
  $(form).onsubmit=e=>{
  e.preventDefault()
  if(recording)return
+ const feedback=type==='tasks'?$('taskFeedback'):$('feedback')
  const day=type==='tasks'?$('due').value:''
  if(type==='tasks'&&(!day||day<current.date))return
- if(!insertItem(current,type,$(field).value,day)){$('feedback').textContent='Enter a new, non-empty item.';return}
+ if(!insertItem(current,type,$(field).value,day)){feedback.textContent='Enter a new, non-empty item.';return}
  $(field).value='';if(day)$('due').value=''
- $('feedback').textContent='Added to this visit.';dirty();refreshPlan()
+ feedback.textContent='Added to this visit.';dirty();refreshPlan()
  }
 }
 $('downloadNotes').onclick=()=>{
@@ -783,6 +965,7 @@ function medCalendar(m,now=new Date()){
 }
 function medLabel(m){return m.name+' · '+m.day+' · '+m.time+' daily for '+m.days+' day'+(m.days===1?'':'s')}
 function renderMeds(){
+ planStats()
  $('medList').replaceChildren()
  for(const m of current.meds){
  const box=add('medList','div',medLabel(m),'line')
@@ -834,17 +1017,17 @@ $('rxNotes').onclick=()=>{
 function editRow(r){
  const line=add('fields','div','','edit')
  r.forEach((v,i)=>{
- const label=document.createElement('label');label.textContent=['Test','Result','Unit','Low','High'][i]
- const inp=document.createElement('input');inp.value=v;if(!v){inp.placeholder='Check original';inp.style.borderColor='#ae6200'};inp.oninput=()=>r[i]=inp.value.trim()
+ const label=document.createElement('label');label.textContent=['Test','Result','Unit','Low or sign','High or limit'][i]
+ const inp=document.createElement('input');inp.value=v;if(!v){inp.placeholder='Check original';inp.style.borderColor='#ae6200';inp.setAttribute?.('aria-required','true')};inp.oninput=()=>{r[i]=inp.value.trim();inp.style.borderColor=r[i]?'':'#ae6200';reviewCounts()}
  label.append(inp);line.append(label)
  })
  const remove=document.createElement('button');remove.textContent='Remove';remove.className='flat'
- remove.onclick=()=>{draft.rows=draft.rows.filter(x=>x!==r);line.remove()}
+ remove.onclick=()=>{draft.rows=draft.rows.filter(x=>x!==r);line.remove();reviewCounts()}
  line.append(remove)
 }
 $('appendRow').onclick=()=>{
  if(!draft||draft.rx||draft.rows.length>=30){$('error').textContent='Maximum 30 rows.';return}
- const r=['','','','',''];draft.rows.push(r);editRow(r);$('accept').hidden=false;$('fields').lastElementChild?.querySelector('input')?.focus()
+ const r=['','','','',''];draft.rows.push(r);editRow(r);reviewCounts();$('accept').hidden=false;$('fields').lastElementChild?.querySelector('input')?.focus()
 }
 $('manual').onclick=()=>{
  try{review({kind:'lab',rows:[['','','','','']]},visit())}catch(err){$('status').textContent=err.message}

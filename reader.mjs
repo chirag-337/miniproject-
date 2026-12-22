@@ -13,34 +13,68 @@ export function linesOf(items){
 }
 // A lab may print the name above an ICD code and wrap the remaining columns.
 // Never search past a different name, method, page boundary or missing value.
-const labFields=/^(-?\d+(?:\.\d+)?)\s+(?:[HL]\s+)?([a-zµμ%][a-z0-9µμ/%^.*-]{0,15})\s+(-?\d+(?:\.\d+)?)\s*(?:-|–|—|to)\s*(-?\d+(?:\.\d+)?)(?:\s+(NORMAL|HIGH|LOW|H|L))?$/i
+// Identify column order from the header. Never sort numeric fields by value.
+function labHeader(text){
+ const header=text.toLowerCase().replace(/[|:]/g,' ').replace(/\s+/g,' ').trim()
+ const rest=header.replace(/^(?:test|parameter|investigation|analyte|examination|description)(?: name)? (?:observed value|observed result|test result|results?|value|reading) /,'')
+ if(header===rest)return ''
+ const unit='units?'
+ const ref='(?:(?:bio\\.?|biological|normal) )?(?:ref\\.?|reference|normal|biological)(?: (?:interval|range|limits?|values?))?'
+ if(new RegExp('^'+unit+' '+ref+'(?: |$)').test(rest))return 'forward'
+ if(new RegExp('^'+ref+' '+unit+'(?: |$)').test(rest))return 'reverse'
+ return ''
+}
+const number=('-?\\d+(?:\\.\\d+)?')
+const unit=('[a-zA-Zµμ%/][a-zA-Z0-9µμ/%^.*⁹³-]{0,15}|10(?:\\^?\\d{1,2}|[⁹³])/[a-zA-Zµμ]{1,3}')
+const ref='(?:('+number+')\\s*(?:-|–|—|−|to)\\s*('+number+')|(<=|>=|<|>|≤|≥)\\s*('+number+'))'
+const start='^('+number+')\\s+(?:(?:HIGH|LOW|H|L|↑|↓)\\s+)?'
+const end='(?:\\s+(?:NORMAL|HIGH|LOW|H|L|↑|↓))?$'
+const forward=new RegExp(start+'('+unit+')\\s+'+ref+end,'i')
+const reverse=new RegExp(start+ref+'\\s+('+unit+')'+end,'i')
+function readFields(data,order){
+ const opposite=order==='reverse'
+ const m=data.match(opposite?reverse:forward)
+ if(!m)return
+ const i=opposite?2:3
+ return [m[1],opposite?m[6]:m[2],m[i]??m[i+2],m[i+1]??m[i+3]]
+}
+function readLabLine(text,order){
+ const line=text.replace(/\s*\|\s*/g,' ').trim()
+ // A new result starts with a separate numeric token. Do not remove a
+ // comparator or a question mark from an uncertain measurement.
+ const match=line.match(/^([^<>≤≥?|]{1,40}?)\s+(-?\d+(?:\.\d+)?\s+.+)$/)
+ if(!match||!/[a-z]/i.test(match[1])||/^(?:method|date|page|icd[- ]?10)[: ]/i.test(match[1]))return
+ const fields=readFields(match[2],order)
+ if(fields)return [match[1],...fields]
+}
 const code=/^ICD[- ]?10\s*:\s*[A-Z]\d[A-Z0-9](?:\.[A-Z0-9]{1,4})?(?:\s+|$)/i
-function codedRow(lines,i){
+function codedRow(lines,i,order){
  const name=lines[i]
  if(!/^[a-z][a-z0-9 ()/.,+%-]{0,39}$/i.test(name)||!code.test(lines[i+1]||''))return
  let data=lines[i+1].replace(code,'')
  for(let j=i+1;j<lines.length&&j<=i+4;j++){
   if(j>i+1)data=(data+' '+lines[j]).trim()
   if(data.length>110)break
-  const match=data.match(labFields)
-  if(match)return {row:[name,...match.slice(1,5)],end:j}
+  const match=readFields(data,order)
+  if(match)return {row:[name,...match],end:j}
  }
 }
 export function parsePages(pages){
  let kind='',rows=[],partial=false
  for(const page of pages){
-  let schema='',found=0
+  let schema='',found=0,order='forward'
   const lines=page.map(cells=>cells.join(' ').trim().replace(/\s+/g,' '))
   for(let i=0;i<lines.length;i++){
    const cells=page[i],line=lines[i]
    let type=''
-   if(/^(test|parameter|investigation)( name)? (result|value) units? (reference|normal|biological)/i.test(line))type='lab'
+   const heading=labHeader(line)
+   if(heading){type='lab';order=heading}
    if(/^(medicine|drug)( name)? strength (directions|instructions) duration$/i.test(line))type='rx'
    if(type){
     if(kind&&type!==kind)throw Error('Separate lab reports and prescriptions before importing.')
     schema=kind=type;continue
    }
-   const coded=codedRow(lines,i)
+   const coded=codedRow(lines,i,order)
    if(coded){
     if(kind==='rx')throw Error('Separate lab reports and prescriptions before importing.')
     kind=schema='lab'
@@ -52,8 +86,8 @@ export function parsePages(pages){
    if(schema==='rx'&&cells.length===4&&cells.every(c=>c.length<=100)){
     rows.push(cells);found++
    }else if(schema==='lab'){
-    const match=line.match(/^([^<>?]{1,40}?)\s+(-?\d+(?:\.\d+)?)\s+(?:[HL]\s+)?([^\s]{1,16})\s+(-?\d+(?:\.\d+)?)\s*(?:-|–|—|to)\s*(-?\d+(?:\.\d+)?)(?:\s+(?:NORMAL|HIGH|LOW|H|L))?$/i)
-    if(match){rows.push(match.slice(1));found++}else partial=true
+    const row=readLabLine(line,order)
+    if(row){rows.push(row);found++}else partial=true
    }else partial=true
   }
   if(!found)partial=true
@@ -62,13 +96,27 @@ export function parsePages(pages){
  if(rows.length>30)throw Error('Split reports over 30 rows before review.')
  return {kind,rows,partial}
 }
+// These are accepted spellings for OCR, not medical ranges or conversions.
+// Require the reviewer to retype other units, even if two OCR reads agree.
+const printedUnits=new Set((
+ '% g/dL g/dl g/L mg/dL mg/dl mg/L mg/l ng/mL ng/ml pg/mL pg/ml pg fL '+
+ 'mmol/L mmol/l mmol/dL mEq/L mEq/l U/L IU/L U/mL mIU/L mIU/mL μIU/mL µIU/mL '+
+ 'µmol/L μmol/L umol/L µg/dL μg/dL ug/dL µg/L μg/L ng/dL nmol/L pmol/L '+
+ '10^9/L 10^12/L 10^3/µL 10^6/µL /µL /μL /mm3 cells/mm3 cells/µL mm/hr sec s'
+).trim().split(/\s+/))
 // Agreement is a check for inconsistent OCR, never proof of accuracy.
 export function compareReads(first,second){
  if(first.kind!=='lab')return first
  const rows=first.rows.map(row=>{
   const matches=second?.kind==='lab'?second.rows.filter(other=>other[0]===row[0]):[]
   const other=matches.length===1?matches[0]:[]
-  return row.map((cell,i)=>i===0||cell===other[i]?cell:'')
+  const checked=row.map((cell,i)=>i===0||cell===other[i]?cell:'')
+  if(!printedUnits.has(checked[2]))checked[2]=''
+  // A reading such as 04 may have lost a decimal. Treat its paired
+  // interval as uncertain too. Never insert an inferred decimal.
+  if(/^-?0\d/.test(checked[1]))checked[1]=''
+  if(!checked[3]||!checked[4]||checked.slice(3).some(x=>/^-?0\d/.test(x)))checked[3]=checked[4]=''
+  return checked
  })
  return {...first,rows,conflict:rows.some(r=>r.includes(''))}
 }

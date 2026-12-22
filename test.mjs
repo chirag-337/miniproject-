@@ -10,6 +10,37 @@ const env={crypto,AbortSignal,window:{},document:{getElementById:id=>elements[id
 vm.runInNewContext(src+`
 assert.equal(describe(examples[0].rows[0]).label,'Below')
 assert.equal(describe(examples[0].rows[2]).label,'Above')
+const edgeRow=['LDL','200','mg/dL','<','200']
+for(const [symbol,labels] of [
+ ['<',['Within','Outside','Above']],
+ ['≤',['Within','Within','Above']],
+ ['<=',['Within','Within','Above']],
+ ['>',['Below','Outside','Within']],
+ ['≥',['Below','Within','Within']],
+ ['>=',['Below','Within','Within']]
+]){
+ for(const [index,value] of ['-0.001','0','0.001'].entries()){
+  const r=['Test',value,'U',symbol,'0']
+  validate([r])
+  const result=describe(r)
+  assert.equal(result.label,labels[index])
+  for(const lang of ['en','hi','kn']){
+   assert.ok(result[lang].includes(value))
+   assert.ok(!result[lang].includes('undefined'))
+   assert.ok(!rangeSentence(r,lang).includes('NaN'))
+  }
+  show({sample:true,rows:[r],date:'2026-01-01'})
+  draw(1000)
+ }
+}
+assert.match(describe(edgeRow).en,/excludes/)
+assert.ok(sameReference(['Test','1','U','≤','200.0'],['Test','1','U','<=','200']))
+assert.ok(!sameReference(edgeRow,['LDL','200','mg/dL','<=','200']))
+assert.throws(()=>validate([['X','<2','U','<','5']]))
+assert.throws(()=>validate([['X','2','U','=>','5']]))
+assert.throws(()=>validate([['X','2','U','','5']]))
+assert.equal(parseCSV('test,value,unit,low,high\\nA,3,U,<=,3')[0][3],'<=')
+show(examples[0])
 const row=parseCSV('test,value,unit,low,high\\nA,2,U,2,5')[0]
 assert.equal(describe(row).label,'Within')
 assert.throws(()=>validate([row,row]))
@@ -158,3 +189,21 @@ const lostDot={kind:'lab',rows:[['Calcium','94','mg/dL','8.6','10.2']]}
 assert.deepEqual(compareReads(lostDot,decimal).rows,[['Calcium','','mg/dL','8.6','10.2']])
 assert.ok(compareReads(decimal,undefined).conflict)
 assert.equal(compareReads(decimal,decimal).conflict,false)
+const forwardTable='Test Name | Result | Units | Reference Range'
+const reverseTable='Investigation Observed Value Biological Reference Interval Units'
+for(const op of ['<','>','≤','≥','<=','>=']){
+ for(const header of [forwardTable,reverseTable]){
+  const fields=header===forwardTable?'mg/dL '+op+' 200':op+'200 mg/dL'
+  assert.deepEqual(printedDraft(header+'\nLDL 196 '+fields).rows,[['LDL','196','mg/dL',op,'200']])
+ }
+}
+assert.deepEqual(printedDraft(reverseTable+'\nWBC 5 4 - 11 10^9/L').rows,[['WBC','5','10^9/L','4','11']])
+assert.deepEqual(printedDraft(forwardTable+'\nHaemoglobin | 11 | g/dL | 12 to 16').rows,[['Haemoglobin','11','g/dL','12','16']])
+for(const line of ['CRP <5 mg/L 0-6','Marker ? 2 U 0-6','LDL 200 mg/dL 200','Total 1 2 3 4','TSH 0.8 mIU/L <=','Method: 0.1 U 1-2']){
+ assert.equal(printedDraft(forwardTable+'\n'+line).kind,'text')
+}
+console.log('One-sided and reversed lab tables passed')
+for(const unit of ['miU/L','mlU/L','mg/di']){
+ const uncertain={kind:'lab',rows:[['Example','0.8',unit,'04','40']]}
+ assert.deepEqual(compareReads(uncertain,uncertain).rows,[['Example','0.8','','','']])
+}

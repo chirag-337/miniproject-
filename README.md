@@ -11,12 +11,12 @@ Choose a visit date, import a CSV and check all fields against the original. Rep
     Haemoglobin,11.2,g/dL,12,16
     Platelets,245,10^9/L,150,450
 
-The supplied lower and upper bounds are inclusive. The lookup covers 32 entries across blood counts, metabolic tests, lipids, thyroid, iron stores, vitamins and inflammation, plus aliases. English, Kannada and Hindi text is selected from a small dictionary. The source label, number and unit remain unchanged. Unknown tests receive a numeric comparison only. Expand a result for the source link and a local read-aloud option when supported. Voices depend on the installed language packs. Definitions are based on individual MedlinePlus test pages, including [MedlinePlus CBC](https://medlineplus.gov/lab-tests/complete-blood-count-cbc/) and [comprehensive metabolic panel](https://medlineplus.gov/lab-tests/comprehensive-metabolic-panel-cmp/). The translations have not been clinically validated. Compare only compatible results. [Different labs can use different methods](https://medlineplus.gov/lab-tests/how-to-understand-your-lab-results/).
+Numeric endpoints are inclusive. For a single printed limit, put its operator (<, <=, ≤, >, >= or ≥) in the low column and the number in the high column. A result on a strict boundary is flagged separately. The measured value itself must be numeric. The lookup covers 32 entries across blood counts, metabolic tests, lipids, thyroid, iron stores, vitamins and inflammation, plus aliases. English, Kannada and Hindi text is selected from a small dictionary. The source label, number and unit remain unchanged. Unknown tests receive a numeric comparison only. Expand a result for the source link and a local read-aloud option when supported. Voices depend on the installed language packs. Definitions are based on individual MedlinePlus test pages, including [MedlinePlus CBC](https://medlineplus.gov/lab-tests/complete-blood-count-cbc/) and [comprehensive metabolic panel](https://medlineplus.gov/lab-tests/comprehensive-metabolic-panel-cmp/). The translations have not been clinically validated. Compare only compatible results. [Different labs can use different methods](https://medlineplus.gov/lab-tests/how-to-understand-your-lab-results/).
 
 ## Local PDF reader
 Run npm install and npm run build with Node 22.13+ or 24. Serve public over HTTP. For example, use python -m http.server 8080 --directory public. Vercel also serves api/config and api/read. Never serve the whole development directory.
 
-PDF.js runs locally in the browser. It groups text at nearby vertical positions, sorts each row by horizontal coordinates and recognises specific header and column patterns. Unsupported lines can be missed. PDF pages with no extracted lines are rendered at 2200 and 2600 pixels along their longest edge and processed sequentially by one English OCR worker per file. A scan with a selectable header may skip this fallback. Narrative documents, variable columns, one-sided limits and mixed documents remain unreliable. Check every page against the original. The browser sends a document to the cloud only after the cloud option and confirmation. The demo PDFs are generated examples, not a medical benchmark.
+PDF.js runs locally in the browser. It groups text at nearby vertical positions, sorts each row by horizontal coordinates and recognises specific header and column patterns. Unsupported lines can be missed. PDF pages with no extracted lines are rendered at 2200 and 2600 pixels along their longest edge and processed sequentially by one English OCR worker per file. A scan with a selectable header may skip this fallback. Narrative documents, ambiguous columns, qualitative values and mixed documents remain unreliable. Check every page against the original. The browser sends a document to the cloud only after the cloud option and confirmation. The demo PDFs are generated examples, not a medical benchmark.
 
 ## Report review and visit notes
 
@@ -57,3 +57,10 @@ Before demonstrating, test with two separate accounts. Save a fictional lab visi
 - The walkthrough opens separately from the results. The browser checks below do not test recording or voice output.
 
 After building public, for a headless Linux UI test, install playwright-core@1.55.0 and @sparticuz/chromium@140.0.0 as temporary test dependencies and run node browser-test.mjs. The test serves the real HTML through a browser route and simulates remote responses. No account, API credentials or patient data are required. This is separate from live service verification.
+
+
+## More import options
+
+Use Upload report → Paste text to enter a table with headings. Try sample text demonstrates a different column order and a strict upper limit. The local reader supports result then unit then range, and result then range then unit. The optional cloud lab reader remains limited to two-sided intervals. Review all values against the original.
+
+Open Visit plan → Before the visit for questions. After the visit includes answers, follow-ups, manual reminders and a selective handout. Save or export before closing. See [the evaluation](qa/RESULTS.md) for the synthetic OCR experiment.
