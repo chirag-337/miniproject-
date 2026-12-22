@@ -67,3 +67,18 @@ function parseCSV(text){
  const rows=lines.map(l=>l.split(',').map(x=>x.trim()))
  validate(rows);return rows
 }
+
+// Give an explicit reason for rejecting an overlapping same-day reading.
+// Numeric equality does not permit automatic unit conversion or replacement.
+function visitConflicts(existing,incoming){
+ const messages=[]
+ for(const r of incoming){
+  const matches=existing.filter(x=>canonical(x[0])===canonical(r[0]))
+  if(!matches.length)continue
+  const old=matches.find(x=>key(x)===key(r))||matches[0]
+  const why=old[2]!==r[2]?'Different units':+old[1]!==+r[1]?'Different results':!sameReference(old,r)?'Different reference limits':'Repeated result'
+  const label=x=>x[0]+' '+x[1]+' '+x[2]+' ('+printedRange(x)+')'
+  messages.push(why+' · Saved '+label(old)+' · Incoming '+label(r))
+ }
+ return messages
+}

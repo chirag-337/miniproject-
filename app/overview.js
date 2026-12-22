@@ -111,7 +111,7 @@ function page(id){
  $('pendingFiles').hidden=!batchQueue.length||id==='upload'
  if(id==='timeline')renderAgenda()
  if(id==='upload')uploadLanguage()
- if(id==='accountPage')$('storageHint').textContent=current.sample?'Sample visits cannot be saved. Upload a lab report first.':'Selected lab report · '+dayLabel(current.date)
+ if(id==='accountPage')$('storageHint').textContent=current.sample?'Sample visits cannot be saved. Start a visit first.':'Selected visit · '+dayLabel(current.date)
  for(const [j,btn] of ['lab','timelineBtn','planBtn','profile'].entries())$(btn).classList.toggle('active',id===pages[j])
  const title=current.rx?'Prescription':current.sample?'Blood test results':'Lab results'
  $('heading').textContent=({welcome:'MediTalk',home:title,timeline:'Your history',plan:'Visit plan',accountPage:'Account & backups',upload:'Upload document'})[id]

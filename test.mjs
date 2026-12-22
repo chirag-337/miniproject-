@@ -156,6 +156,26 @@ assert.throws(()=>checkedMeds([{...reminder,time:'26:89'}],current.date))
 assert.throws(()=>checkedMeds([{...reminder,days:0}],current.date))
 assert.equal(reminderDay('2028-02-28',1),'2028-02-29')
 for(const completed of [[1,1],[7],[-1],[0.5],'all'])assert.throws(()=>checkedMeds([{...reminder,completed}],current.date))
+const overlap=[['Hb','11','g/dL','12','16']]
+for(const [val,unit,low,label] of [['11','g/dL','12','Repeated result'],['11','g/L','12','Different units'],['11','g/dL','10','Different reference limits'],['9','g/dL','12','Different results']]){
+ assert.ok(visitConflicts(overlap,[['HGB',val,unit,low,'16']])[0].startsWith(label))
+}
+assert.equal(visitConflicts(overlap,[['Other','11','g/dL','12','16']]).length,0)
+const stand=newPrescriptionVisit('2026-01-01')
+stand.meds=[reminder]
+stand.notes=[{text:'Unshared note',day:'',done:false}]
+const restored=restoredVisits(JSON.parse(JSON.stringify(stand)),[])[0]
+assert.ok(planOnly(restored)&&restored.rx)
+assert.equal(seriesFor([restored]).length,0)
+assert.equal(agendaFor([restored],'2026-02-01').rows.length,1)
+assert.throws(()=>checkedVisit({...stand,rows:[['unverified medicine']]}))
+assert.equal(handoutText(restored,{results:true}),'')
+for(const lang of ['en','kn','hi']){
+ const storyboard=reminderPlan(restored,lang)
+ assert.equal(storyboard.facts[0].end,'2026-02-07')
+ assert.ok(subtitles(storyboard).includes('09:15'))
+ assert.ok(!JSON.stringify(storyboard).includes('Unshared note'))
+}
 const schedule=[{meds:[{...reminder,completed:[0,1]}]},{tasks:[{day:'2026-02-01',text:'Check',done:false}]},{sample:true,meds:[reminder]}]
 assert.equal(agendaFor(schedule,'2026-02-01').rows.length,2)
 assert.equal(agendaFor(schedule,'2026-01-31').next,'2026-02-01')
@@ -195,6 +215,9 @@ assert.throws(()=>restoredVisits(snap,imported),/Duplicate date/)
 const records=[{report:snap,visit_date:snap.date,revision:'abcdeabc-1234-1234-1234-abcdef123456'}]
 assert.throws(()=>mergeVisits(records,imported))
 assert.equal(mergeVisits(records,[]).length,1)
+const reloadedPlan=mergeVisits([{...records[0],visit_date:stand.date,report:checkedVisit(stand)}],[])[0]
+assert.ok(planOnly(reloadedPlan)&&reloadedPlan.rx)
+assert.equal(reloadedPlan.meds[0].time,reminder.time)
 assert.throws(()=>mergeVisits([...records,...records],[]))
 assert.equal(checkedVisit({...snap,sample:true,rx:true}).rx,undefined)
 `,env)

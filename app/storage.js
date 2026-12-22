@@ -8,10 +8,13 @@ function expire(){
  message('Session expired. Sign in again with the same account.')
 }
 $('cloudLogin').onclick=()=>{fromUpload=true;page('accountPage');$('email').focus()}
-function checkedVisit({date,rows,partial,corrected,notes=[],tasks=[],meds=[]}){
+function checkedVisit({date,rows,kind,partial,corrected,notes=[],tasks=[],meds=[]}){
  const iso=d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)&&new Date(d).toISOString().slice(0,10)===d
  if(!iso(date)||!Array.isArray(rows)||!rows.every(r=>Array.isArray(r)&&r.every(v=>typeof v==='string')))throw Error('Invalid lab data.')
- validate(rows)
+ const standalone=kind==='prescription-plan'
+ if(standalone){
+  if(JSON.stringify(rows)!=='[["prescription-plan"]]')throw Error('Invalid prescription plan.')
+ }else validate(rows)
  function items(list,task){
  if(!Array.isArray(list)||list.length>100)throw Error('Invalid list.')
  return list.map(({text,day,done,answer})=>{
@@ -20,10 +23,10 @@ function checkedVisit({date,rows,partial,corrected,notes=[],tasks=[],meds=[]}){
  return {text,day,done,...(answer?{answer}:{})}
  })
  }
- return {date,rows,...(corrected===true?{corrected:true}:{}),...(partial===true?{partial:true}:{}),notes:items(notes,false),tasks:items(tasks,true),meds:checkedMeds(meds,date)}
+ return {date,rows,...(standalone?{kind,rx:true}:{}),...(corrected===true?{corrected:true}:{}),...(partial===true?{partial:true}:{}),notes:items(notes,false),tasks:items(tasks,true),meds:checkedMeds(meds,date)}
 }
 function snapshot(){
- if(!imported.includes(current)||current.rx)throw Error('Open an imported lab visit first. Samples cannot be saved.')
+ if(!imported.includes(current)||current.rx&&!planOnly(current))throw Error('Open an imported visit first. Samples cannot be saved.')
  return checkedVisit(current)
 }
 function message(text){$('cloudMessage').textContent=text;if(account)$('identity').textContent='Account'}
@@ -106,7 +109,7 @@ function restoredVisits(data,existing){
 }
 $('backupAll').onclick=()=>{
  try{
-  if(!imported.length)throw Error('Import a lab report first. Samples are excluded.')
+  if(!imported.length)throw Error('Start a visit first. Samples are excluded.')
   const text=JSON.stringify({format:'meditalk-visits-v1',visits:imported.map(checkedVisit)})
   if(imported.length>200||new Blob([text]).size>maxBackupBytes)throw Error('Full backup exceeds 200 visits or 10 MB. Download individual visits.')
   download(text,'application/json','meditalk-history.json')

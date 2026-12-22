@@ -37,6 +37,13 @@ function results(onlyOutside){
  const rx=current.rx,rows=current.rows
  $('entries').replaceChildren()
  $('filters').hidden=!!rx
+ $('planScenes').hidden=!!rx
+ $('walk').hidden=planOnly(current)
+ if(planOnly(current)){
+  $('title').textContent='Your prescription plan'
+  $('intro').textContent='Only questions, personal notes and manually entered plans are kept. Refer to the original printed prescription.'
+  showAftercare();updateChoices();return
+ }
  $('title').textContent=rx?'Fictional schedule':t.title
  const out=rx?0:rows.filter(r=>describe(r).label!=='Within').length
  $('all').textContent=t.all+' ('+rows.length+')';$('outside').textContent=t.out+' ('+out+')'
@@ -181,5 +188,5 @@ function show(report){
  historyTools()
  $('msg').textContent=report.rows.length+' scenes · '+report.rows.length*8+' seconds'
  $('voice').disabled=rx;if(rx)$('voice').value=''
- openPlan();draw(1800)
+ openPlan();if(!planOnly(report))draw(1800)
 }

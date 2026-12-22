@@ -46,14 +46,14 @@ Cloud AI requires a confirmed account. Set the Supabase Auth site URL and allowe
 
 Guest mode requires no credentials. Open Guest → Offline backup. Download the selected visit or the full imported history (up to 200 visits and 10 MB). Restore in a fresh session. Any invalid visit or overlapping date blocks the entire import. The selected visit and full history exclude sample reports, raw documents, prescription drafts and credentials. JSON is unencrypted. Use fictional data only. For a quick test import two CSVs on separate dates, replacing Haemoglobin with Hb in one file while preserving the unit.
 
-For a dedicated empty Supabase project, run supabase/visits.sql then supabase/reader_quota.sql once. Set SUPABASE_URL (https://PROJECTREF.supabase.co without a trailing slash) and SUPABASE_PUBLISHABLE_KEY on the host. Never use a secret or service role key. Configure email/password authentication and the site URL for confirmation. Redeploy. Register, confirm by email if requested, then sign in. Save each visit explicitly. Cloud saves include lab values, notes, manual reminders and follow-ups. Session tokens are memory-only. Sign in again after expiry or reload. Back up unsaved edits first. One fictional patient per account, one lab visit per date. Clear session reloads the page without deleting remote rows.
+For a dedicated empty Supabase project, run supabase/visits.sql then supabase/reader_quota.sql once. Set SUPABASE_URL (https://PROJECTREF.supabase.co without a trailing slash) and SUPABASE_PUBLISHABLE_KEY on the host. Never use a secret or service role key. Configure email/password authentication and the site URL for confirmation. Redeploy. Register, confirm by email if requested, then sign in. Save each visit explicitly. Cloud saves include lab values, notes, manual reminders and follow-ups. Session tokens are memory-only. Sign in again after expiry or reload. Back up unsaved edits first. One fictional patient per account, one visit per date. Clear session reloads the page without deleting remote rows.
 
 Before demonstrating, test with two separate accounts. Save a fictional lab visit in A. Confirm B cannot see or change it, even for the same date. Reopen A, change a note, save, reload and verify it persists. Use two tabs to confirm a stale update reports a conflict. These are live acceptance checks, separate from the mocked tests. Do not use real health data.
 
 ## Using the interface
 - Reports opens the selected visit. Filter values outside the lab interval and expand a test to compare the previous visit. The dot shows position relative to the printed interval and stops at the edge of the scale for extreme values. Read the exact number next to the test name.
 - Upload document opens a separate workflow. Select the report date first. Choose PDF / photo for a supported local table, Cloud AI for a synthetic cloud demo, or CSV file to download a template and import locally. Review the draft against the original before accepting it.
-- History holds lab visits and sample prescriptions. Unverified prescriptions remain review-only. Visit plan keeps notes and follow-ups for the selected report. Guest or Account opens sign-in and offline backup.
+- History holds lab visits, prescription plans and examples. Unverified prescriptions remain review-only. Visit plan keeps notes and follow-ups for the selected report. Guest or Account opens sign-in and offline backup.
 - The walkthrough opens separately from the results. The browser checks below do not test recording or voice output.
 
 After building public, for a headless Linux UI test, install playwright-core@1.55.0 and @sparticuz/chromium@140.0.0 as temporary test dependencies and run node browser-test.mjs. The test serves the real HTML through a browser route and simulates remote responses. No account, API credentials or patient data are required. This is separate from live service verification.
@@ -132,3 +132,11 @@ Reference pages on MedlinePlus
 - [Electrolyte panel](https://medlineplus.gov/lab-tests/electrolyte-panel/)
 - [Cholesterol levels](https://medlineplus.gov/lab-tests/cholesterol-levels/)
 - [HbA1c](https://medlineplus.gov/lab-tests/hemoglobin-a1c-hba1c-test/)
+
+## Prescription-only visits
+
+Start a plan for this date keeps the review questions, even when no lab visit exists. This visit carries a prescription-plan marker in the existing visit envelope and stores no extracted medicine fields. Manually entered notes, answers, follow-ups and reminders are separate. Save or download a backup to retain them. History and the daily plan include these visits. Comparisons exclude them. A later checked lab import for the same date can join the plan after confirmation, retaining its questions and reminders.
+
+In After the visit, add a confirmed daily reminder to enable Preview reminder script. The English, Hindi and Kannada scripts contain the exact manual reminder labels, dates and local times. Labels remain in the language entered. Do not put private details into them. The JSON and SRT files exclude the prescription draft, notebook and completion log. They are a handoff for rendering and do not provide dosing instructions.
+
+When importing a second report into an existing lab visit, overlapping normalized test names block merging. The review distinguishes duplicate readings, different values, different limits and incompatible units. Check the date and remove overlapping rows from the incoming draft or correct the saved results. The app does not represent multiple measurements of the same test at different times on one date.

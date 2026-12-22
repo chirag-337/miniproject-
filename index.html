@@ -73,7 +73,7 @@
 <label>Number of days (1–90)<input type="number" min="1" max="90" id="medDays" required></label>
 <label><input type="checkbox" id="verified" required> I checked the fictional timing against the confirmed instructions.</label>
 <br><button>Add daily reminder</button></form>
-<p role="status" id="medStatus"></p><div id="medList"></div>
+<p role="status" id="medStatus"></p><div id="medList"></div><div id="reminderTools" hidden class="bar noPrint"><label>Script language <select id="reminderLang"><option value="en">English</option><option value="hi">हिन्दी</option><option value="kn">ಕನ್ನಡ</option></select></label><button id="reminderScript" class="secondary">Preview reminder script</button></div>
 <small>Import the calendar file on your device. Calendar settings control alerts. Removing a reminder here does not remove imported events.</small></article>
 <article id="sharePanel" hidden><h2>Caregiver handout</h2><p>Choose what to include in a text file you can share yourself. Nothing is sent automatically.</p>
 <label><input id="includeResults" type="checkbox"> Lab results and explanations</label><br>
@@ -91,7 +91,7 @@
 <button class="secondary" id="openRx">Review prescription</button>
 </article></div></div></section>
 <section id="accountPage" hidden><article><article id="vault"><h2>My visits</h2><p class="notice" id="storageHint"></p>
-<p>One fictional patient per account. Save a checked lab visit with its notes and follow-ups. Original files and prescription drafts stay out of the timeline. Sign in before importing to avoid date conflicts.</p>
+<p>One fictional patient per account. Save lab visits or prescription plans with notes and follow-ups. Original files and prescription drafts stay out of the timeline. Sign in before importing to avoid date conflicts.</p>
 <form id="login"><small>New here? Enter an email and a password of at least 8 characters. Choose Register, confirm the email, then return here to sign in.</small><label>Email<input type="email" id="email" required autocomplete="username"></label>
 <label>Password<input type="password" id="password" required minlength="8" autocomplete="current-password"></label>
 <div class="bar"><button>Sign in</button><button class="secondary" id="join">Register</button></div></form>
@@ -135,7 +135,7 @@
 <button class="secondary" id="guideRx">Printed prescription questions Prepare questions</button><div id="definitions"></div><div id="wordSources"></div>
 <button id="guideQuestions" class="secondary">Download questions to ask</button>
 </section><p id="limitGuide" hidden>Copy the printed reference exactly. For a single limit enter &lt;, ≤, &gt; or ≥ in “Low or sign” and the number in “High or limit”. Keep the result numeric.</p><p id="reviewCount" role="status"></p><div id="fields"></div><button class="flat" id="appendRow">+ Add missing row</button><section id="rxTools" hidden><h3>Check with the prescriber</h3><section id="paperTools" hidden><p>Match each item number to the original prescription. Select what you want to ask. No medicine names or doses are copied.</p><label>Question language<select id="paperLang"><option value="en">English</option><option value="kn">ಕನ್ನಡ</option><option value="hi">हिन्दी</option></select></label><div id="paperItems"></div><button class="secondary" id="morePaper">Add item</button><button class="flat" id="lessPaper">Remove last item</button></section><p id="rxCount"></p><ol id="rxList"></ol>
-<div id="rxConnect"><label>Attach questions to a checked lab visit<select id="rxTarget"></select></label><small>Only questions and item numbers are copied. The draft is discarded. Keep the original prescription for reference.</small><button id="rxAttach">Add questions and open visit</button></div>
+<p>Keep these questions with your visit date. Medicine details and the original file are excluded.</p><button id="createRxPlan">Start a plan for this date</button><div id="rxConnect"><label>Attach questions to a checked lab visit<select id="rxTarget"></select></label><small>Only questions and item numbers are copied. The draft is discarded. Keep the original prescription for reference.</small><button id="rxAttach">Add questions and open visit</button></div>
 <details id="rxCalendar" hidden><summary>Set a daily calendar reminder</summary>
 <p>For a confirmed daily schedule only. Enter one time per file. Check the original printed prescription with a pharmacist or prescriber first. Nothing is filled from the draft.</p>
 <form id="rxCalendarForm"><div class="pair"><label>First day<input type="date" id="rxFirst" max="9999-12-31" required></label><label>Local time<input type="time" id="rxTime" required></label></div>
@@ -160,5 +160,6 @@
 <script src="app/paper.js"></script>
 <script src="app/organize.js"></script>
 <script src="app/welcome.js"></script>
+<script src="app/aftercare.js"></script>
 <script src="app/startup.js"></script>
 </html>

@@ -66,7 +66,7 @@ function agendaFor(visits,date){
  let next=''
  function offer(day){if(day>date&&(!next||day<next))next=day}
  for(const visit of visits){
-  if(visit.sample||visit.rx)continue
+  if(visit.sample||visit.rx&&!planOnly(visit))continue
   for(const task of visit.tasks||[]){
    if(!task.done)offer(task.day)
    if(task.day===date)rows.push({visit,label:task.text,time:'Follow-up',done:task.done})

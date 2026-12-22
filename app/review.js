@@ -26,9 +26,9 @@ function rxSummary(){
  if(draft.paper)$('rxCount').textContent=paperText[draft.lang][0]
  $('rxFeedback').textContent=''
 }
-function attachQuestions(){
+function attachQuestions(target,isNew=false){
  if(!draft?.rx)return
- const report=imported.find(v=>v.date===$('rxTarget').value&&!v.rx)
+ const report=target||imported.find(v=>v.date===$('rxTarget').value&&!v.rx)
  if(!report){$('rxFeedback').textContent='Select a checked lab visit first.';return}
  const notes=[...(report.notes||[])]
  let added=0
@@ -38,10 +38,12 @@ function attachQuestions(){
   notes.push({text,day:'',done:false});added++
  }
  report.notes=notes;report.dirty=true
+ if(isNew)imported.push(report)
+ acceptedBatch(draft)
  $('review').close();show(report);page('plan')
  $('feedback').textContent=added?added+' verification questions added. Save or back up this visit.':'These questions are already in this visit.'
 }
-$('rxAttach').onclick=attachQuestions
+$('rxAttach').onclick=()=>attachQuestions()
 function reviewImage(url){
  const wrap=add('source','details','')
  const label=document.createElement('summary')
@@ -175,9 +177,14 @@ $('accept').onclick=()=>{
   show(draft.editing);$('review').close();return
  }
  const existing=imported.find(p=>p.date===draft.date)
+ if(planOnly(existing)){
+ if(!confirm('Add checked results to the prescription plan for '+draft.date+'? Only combine documents for one fictional person.'))return
+ delete existing.kind;delete existing.rx;existing.rows=draft.rows;existing.partial=draft.partial;existing.dirty=true
+ acceptedBatch(draft);show(existing);$('review').close();return
+ }
  if(existing){
- const duplicate=draft.rows.filter(r=>existing.rows.some(old=>key(r)===key(old)))
- if(duplicate.length)throw Error('This date already has '+duplicate.map(r=>r[0]).join(', ')+'. Remove repeated rows or check the date.')
+ const conflicts=visitConflicts(existing.rows,draft.rows)
+ if(conflicts.length)throw Error('Nothing added for '+draft.date+'. Check the date or remove overlapping rows from this draft. Use Correct values on the saved visit for corrections.\n'+conflicts.join('\n'))
  if(existing.rows.length+draft.rows.length>30)throw Error('The combined visit would exceed 30 results.')
  if(!confirm('Add these results to the existing visit for '+draft.date+'? Only combine reports from the same fictional person.'))return
  rowUndo.delete(existing);existing.partial||=draft.partial;existing.rows.push(...draft.rows);existing.dirty=true;acceptedBatch(draft);show(existing);$('review').close();return

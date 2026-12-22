@@ -104,6 +104,7 @@ function refreshPlan(){
 }
 function openPlan(){
  current.meds??=[]
+ $('reminderLang').value=language
  $('medForm').reset?.();$('medDate').min=current.date;$('medStatus').textContent='';$('shareStatus').textContent=''
  for(const id of ['includeResults','includeTasks','includeMeds'])$(id).checked=false
  $('includeResults').disabled=!!current.rx
@@ -128,7 +129,7 @@ for(const [form,field,type] of [['noteForm','note','notes'],['taskForm','task','
  }
 }
 $('downloadNotes').onclick=()=>{
- const lines=['MediTalk | Fictional demo | '+current.date,current.sample?'Sample':'Manually checked import','Educational summary only. Refer to the original document.','',...current.rows.map(r=>current.rx?'Fictional example: '+r.join(' / '):describe(r)[language]+' '+comparison(r,matchesFor(r)[0],language)),'','Questions',...questionList(current)]
+ const lines=['MediTalk | Fictional demo | '+current.date,current.sample?'Sample':'Manually checked import','Educational summary only. Refer to the original document.','',...(planOnly(current)?[]:current.rows).map(r=>current.rx?'Fictional example: '+r.join(' / '):describe(r)[language]+' '+comparison(r,matchesFor(r)[0],language)),'','Questions',...questionList(current)]
  if(!current.rx){
  lines.push('','Report references')
  for(const r of current.rows){
@@ -190,6 +191,7 @@ function reminderLog(m){
 }
 function renderMeds(){
  planStats()
+ $('reminderTools').hidden=!current.meds.length
  $('medList').replaceChildren()
  for(const m of current.meds){
  const box=add('medList','div',medLabel(m),'line')

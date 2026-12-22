@@ -179,3 +179,8 @@ main{padding:18px 0}
 
 .rxSource{overflow-wrap:anywhere;margin:8px 0;padding:10px;border-radius:10px;background:#edf8f5}
 .rxSource summary{font-size:14px;color:#08695e;font-weight:600}
+
+#error{white-space:pre-line;overflow-wrap:anywhere}
+#reminderTools{padding:12px 0;border-top:1px solid var(--edge);margin-top:12px}
+#reminderTools select{width:auto}
+#createRxPlan{margin-bottom:16px}

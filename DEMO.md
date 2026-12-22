@@ -89,3 +89,10 @@ Incomplete | row
 ```
 
 The first item should display Demo Beta under Medicine. Expand Check extracted text to show the original order. The warning identifies extracted line 3. The calendar shortcut is hidden because the draft is incomplete. Discard the draft after the demonstration.
+
+## Prescription without a lab report
+
+1. In a new tab choose Upload document → Try prescription PDF → Start a plan for this date. Show the verification questions. No medicine reminders should exist.
+2. Open After the visit. Manually enter a confirmed fictional reminder, choose a language and preview its script. Inspect the exported storyboard, including its start and end dates.
+3. Open History → Daily plan and select a reminder date. Download full history, then restore in an empty tab.
+4. Add a checked lab table dated 11 August 2026 and confirm the merge. The questions and reminders should still be there. Try another table with an overlapping test in a different unit. Point out the two values and verify that the saved visit is unchanged.
