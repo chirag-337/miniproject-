@@ -17,6 +17,14 @@ main{padding:42px 0}.toolbar{margin-bottom:28px}h1,h2,h3,p{margin:0}h1{font-size
 #medList button{margin:6px 6px 0 0}#saveState{font-size:13px;color:#526b73}#handout,#medForm button{margin-top:10px}.edit{grid-template-columns:minmax(92px,1.6fr) repeat(4,minmax(44px,1fr)) auto;align-items:center}
 @media(max-width:710px){.edit{grid-template-columns:1fr 1fr;border-top:1px solid var(--edge);padding-top:14px}.edit button{align-self:end}.pair{grid-template-columns:1fr}}
 @media print{.lang select,#medForm,#sharePanel,.explain{display:none}}
+#overview{background:#eff8f6;border:1px solid #cce6df;padding:18px 20px;margin:18px 0;border-radius:15px;overflow-wrap:anywhere}
+#overview h2{font-size:19px;margin-bottom:10px}#overview h3{font-size:14px;color:#17675f;margin:14px 0 2px;padding-top:12px;border-top:1px solid #cce0de}
+.group,.choice{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.group{justify-content:flex-start;margin:5px 0;font-size:14px}.group strong{min-width:145px}.group span,.choice p{flex:1;min-width:min(180px,100%)}
+.choice{padding:6px 0;overflow-wrap:anywhere}.choice p{margin:0;color:#233f49}.choice button{font-size:13px;padding:6px 12px;min-height:36px}
+#questions .choice{border-top:1px solid var(--edge);padding:14px 0}
+#notes textarea{width:100%;resize:vertical;min-height:76px;font:inherit;padding:10px;border:1px solid #adc4c3;border-radius:9px;color:inherit}
+#notes .reply{white-space:pre-wrap;padding:10px;background:#eff8f6;border-radius:8px;margin:8px 0}
 </style>
 <header><div class="wrap"><div class="brand"><svg viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#00796e"/><path fill="#fff" d="M14 6h8v8h8v8h-8v8h-8v-8H6v-8h8z"/><path d="M6 18h8l2-4 3 8 2-4h9" stroke="#00796e" stroke-width="2" fill="none"/></svg>MediTalk</div>
 <nav><button id="lab"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg> Reports</button><button id="timelineBtn"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 9-9A9 9 0 0 0 3 12M12 7v5l4 2"/></svg> History</button><button id="planBtn"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M8 4H5v17h14V4h-3M9 2h6v4H9zM9 11h6M9 15h4"/></svg> Visit plan</button></nav>
@@ -26,7 +34,7 @@ main{padding:42px 0}.toolbar{margin-bottom:28px}h1,h2,h3,p{margin:0}h1{font-size
 <section id="home" class="layout">
 <div><article><div class="bar"><h2 id="title">Test results</h2><div class="filters" id="filters"><button class="active" aria-pressed="true" id="all">All</button><button aria-pressed="false" id="outside">Outside range</button></div></div>
 <div class="lang" id="langBox"><label>Explain in <select id="language"><option value="en">English</option><option value="kn">ಕನ್ನಡ</option><option value="hi">हिन्दी</option></select></label><small id="coverage"></small></div>
-<div id="entries"></div><div class="bar footrow"><button class="flat" id="walk"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M10 8l6 4-6 4z"/></svg> View walkthrough</button><button class="flat" onclick="window.print()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6z"/></svg> Print results</button></div></article>
+<section id="overview"></section><div id="entries"></div><div class="bar footrow"><button class="flat" id="walk"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M10 8l6 4-6 4z"/></svg> View walkthrough</button><button class="flat" onclick="window.print()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6z"/></svg> Print results</button></div></article>
 <div class="bar"><span id="saveState"></span><button id="saveNow" class="flat">Save or back up →</button></div><div class="explain"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M12 11v5M12 7v.5"/></svg> <span id="intro"></span></div></div>
 <aside><article class="callout">
 <svg class="book" aria-hidden="true" viewBox="0 0 120 125"><circle cx="63" cy="62" r="48" fill="#bde5da"/><g transform="rotate(12 62 62)"><rect x="29" y="20" width="63" height="84" rx="9" fill="#168779"/><rect x="34" y="26" width="53" height="72" rx="5" fill="white"/><rect x="48" y="16" width="26" height="15" rx="4" fill="#165b55"/><path d="M55 46h24M55 61h24M55 76h24" stroke="#a2c9c4" stroke-width="4" stroke-linecap="round"/><path d="m40 44 3 4 6-7m-9 18 3 4 6-7m-9 18 3 4 6-7" fill="none" stroke="#118577" stroke-width="3"/></g><circle cx="88" cy="89" r="18" fill="#fff" stroke="#ddf3ec" stroke-width="3"/><path d="M88 80v18m-9-9h18" stroke="#00796e" stroke-width="5"/></svg>
@@ -77,7 +85,7 @@ main{padding:42px 0}.toolbar{margin-bottom:28px}h1,h2,h3,p{margin:0}h1{font-size
 <p>Use fictional data only. You’ll review the extracted details before adding a report.</p>
 <label>Report date<input id="date" required max="9999-12-31" type="date"></label>
 <div class="filters"><button id="localTab" class="active">PDF / photo</button><button id="cloudTab">Cloud AI</button><button id="csvTab">CSV</button></div>
-<div id="localPanel"><p>No sign-in needed. Read a text PDF or a clear photo of a printed English lab table on this device. For handwriting, try Cloud AI and verify the draft.</p>
+<div id="localPanel"><p>No sign-in needed. Read a PDF or clear photo of a printed English lab table on this device. PDF pages without text are scanned automatically. For handwriting, try Cloud AI and verify the draft.</p>
 <div class="drop"><label>PDF, JPG or PNG · up to 3 MB<input id="localFile" type="file" accept=".pdf,application/pdf,image/jpeg,image/png"></label><button id="localRead">Read on device</button></div>
 <div class="bar"><button class="secondary" id="exampleLab">Try lab PDF</button><button class="secondary" id="exampleRx">Try prescription PDF</button></div>
 <details class="detailsLink"><summary>Supported columns</summary><p>Lab · Test, Result, Unit, Reference range</p><p>Prescription · Medicine, Strength, Directions, Duration</p><small>Review-only drafts. Always compare each row with the original.</small></details></div>
@@ -91,7 +99,7 @@ main{padding:42px 0}.toolbar{margin-bottom:28px}h1,h2,h3,p{margin:0}h1{font-size
 <dialog id="viewer"><div class="bar"><h2 id="summary"></h2><button class="close" id="dismiss" aria-label="Close walkthrough">×</button></div><canvas id="screen" width="1280" height="720" aria-label="Animated report walkthrough"></canvas>
 <div class="bar"><button id="play">▶ Play</button><select id="voice" aria-label="Playback narration"><option value="">Silent</option><option value="en">English voice</option><option value="kn">ಕನ್ನಡ voice</option></select><button class="secondary" id="save">Export WebM</button><a id="link" hidden download="meditalk.webm">Download</a></div>
 <p id="msg" role="status"></p><small>Export is silent. Playback uses available on-device voices.</small></dialog>
-<dialog id="review"><h2>Check against your original</h2><p class="notice">Compare every row, unit and interval. Missing rows may go undetected. Unclear prescriptions must be reviewed by a pharmacist or prescriber.</p><p id="partial" class="notice" hidden>Some lines or pages could not be read. This is a partial draft. Compare with the original before continuing.</p><div id="transcript" hidden><h3>Unverified text from the image</h3><p>Compare with the original. OCR can misread decimal points, labels and units. Never use this transcript as medicine instructions.</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto" id="raw"></pre></div><div id="source"></div><div id="fields"></div><button class="flat" id="appendRow">+ Add missing row</button><button class="secondary" id="rxNotes" hidden>Download questions for verification</button><p id="error" role="alert"></p><div class="bar"><button id="accept">Use checked lab values</button><button id="cancel" class="secondary">Discard</button></div></dialog>
+<dialog id="review"><h2>Check against your original</h2><p class="notice">Compare every row, unit and interval. Missing rows may go undetected. Unclear prescriptions must be reviewed by a pharmacist or prescriber.</p><p id="partial" class="notice" hidden>Some lines or pages could not be read. This is a partial draft. Compare with the original before continuing.</p><div id="transcript" hidden><h3>Unverified text from scanned images</h3><p>Compare with the original. OCR can misread decimal points, labels and units. Never use this transcript as medicine instructions.</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto" id="raw"></pre></div><div id="source"></div><div id="fields"></div><button class="flat" id="appendRow">+ Add missing row</button><button class="secondary" id="rxNotes" hidden>Download questions for verification</button><p id="error" role="alert"></p><div class="bar"><button id="accept">Use checked lab values</button><button id="cancel" class="secondary">Discard</button></div></dialog>
 <script>
 'use strict'
 const $=id=>document.getElementById(id),ctx=$('screen').getContext('2d')
@@ -165,16 +173,70 @@ function matchesFor(r){
  return match?[{date:p.date,rows:[match]}]:[]
  })
 }
+const words={
+ en:['Your results at a glance','Below range','Above range','Within range','Only the results shown here were checked. Other rows or pages may be missing.','Ask your doctor','Add to visit','In visit plan ✓','What does this result mean for me?','Can you explain what this test measures?','All listed results are within their printed ranges.'],
+ kn:['ನಿಮ್ಮ ಫಲಿತಾಂಶಗಳ ಸಾರಾಂಶ','ಮಿತಿಗಿಂತ ಕಡಿಮೆ','ಮಿತಿಗಿಂತ ಹೆಚ್ಚು','ಮಿತಿಯೊಳಗೆ','ಇಲ್ಲಿ ತೋರಿಸಿರುವ ಫಲಿತಾಂಶಗಳನ್ನು ಮಾತ್ರ ಪರಿಶೀಲಿಸಲಾಗಿದೆ. ಕೆಲವು ಸಾಲುಗಳು ಅಥವಾ ಪುಟಗಳು ತಪ್ಪಿರಬಹುದು.','ವೈದ್ಯರನ್ನು ಕೇಳಿ','ಪಟ್ಟಿಗೆ ಸೇರಿಸಿ','ಪಟ್ಟಿಯಲ್ಲಿದೆ ✓','ಈ ಫಲಿತಾಂಶ ನನಗೆ ಏನನ್ನು ಸೂಚಿಸುತ್ತದೆ?','ಈ ಪರೀಕ್ಷೆ ಏನನ್ನು ಅಳೆಯುತ್ತದೆ ಎಂದು ವಿವರಿಸುವಿರಾ?','ಪಟ್ಟಿಯಲ್ಲಿನ ಎಲ್ಲಾ ಫಲಿತಾಂಶಗಳು ವರದಿಯ ಮಿತಿಯೊಳಗಿವೆ.'],
+ hi:['आपके नतीजे एक नज़र में','सीमा से कम','सीमा से अधिक','सीमा के भीतर','सिर्फ़ यहाँ दिखाए गए नतीजों की जाँच हुई है। कुछ पंक्तियाँ या पन्ने छूट सकते हैं।','डॉक्टर से पूछें','सूची में जोड़ें','सूची में है ✓','मेरे लिए इस नतीजे का क्या मतलब है?','क्या आप समझा सकते हैं कि यह जाँच क्या मापती है?','सूची के सभी नतीजे रिपोर्ट में दी गई सीमाओं के भीतर हैं।']
+}
+function askAbout(r){
+ const w=words[language],state=describe(r).label
+ return r[0]+' ('+r[1]+' '+r[2]+', '+w[{Below:1,Above:2,Within:3}[state]]+') — '+w[gloss(r[0],language)?8:9]
+}
+function addChoice(parent,q){
+ const box=document.createElement('div')
+ box.className='choice'
+ const label=document.createElement('p')
+ label.textContent=q
+ const btn=document.createElement('button')
+ btn.className='secondary noPrint'
+ btn.type='button'
+ btn.dataset.question=q
+ btn.onclick=()=>{
+  if(insertItem(current,'notes',q)){dirty();refreshPlan()}
+  else if(!current.notes.some(n=>n.text.toLowerCase()===q.toLowerCase()))btn.textContent='Notebook full'
+ }
+ box.append(label,btn);parent.append(box)
+}
+function updateChoices(){
+ for(const btn of document.querySelectorAll?.('button[data-question]')||[]){
+  const saved=current.notes?.some(n=>n.text.toLowerCase()===btn.dataset.question.toLowerCase())
+  btn.disabled=!!saved
+  btn.textContent=words[language][saved?7:6]
+ }
+}
+function overview(){
+ const box=$('overview'),w=words[language]
+ box.hidden=!!current.rx
+ box.replaceChildren()
+ if(current.rx)return
+ box.lang=language
+ const groups=['Below','Above','Within'].map(state=>current.rows.filter(r=>describe(r).label===state))
+ add('overview','h2',w[0])
+ if(current.partial)add('overview','p',w[4],'notice')
+ for(const [i,rows] of groups.entries()){
+  if(!rows.length)continue
+  const line=add('overview','div','','group')
+  const title=document.createElement('strong')
+  title.textContent=w[i+1]+' · '+rows.length
+  const names=document.createElement('span')
+  names.textContent=rows.slice(0,3).map(r=>r[0]).join(', ')+(rows.length>3?' +'+(rows.length-3):'')
+  line.append(title,names)
+ }
+ if(groups[2].length===current.rows.length)add('overview','p',w[10])
+ const first= current.rows.find(r=>describe(r).label!=='Within')||current.rows.find(r=>!gloss(r[0]))||current.rows[0]
+ add('overview','h3',w[5])
+ addChoice(box,askAbout(first))
+}
 function questionList(report){
  if(report.rx)return ['Can you confirm each medicine and strength?','What timing and duration did you prescribe?','When should I return?']
  const questions=[]
  for(const r of report.rows){
  const state=describe(r).label
- if(state!=='Within')questions.push('My '+r[0]+' result is '+r[1]+' '+r[2]+', '+state.toLowerCase()+' the printed range. What does that mean for me?')
+ if(state!=='Within'||!gloss(r[0]))questions.push(askAbout(r))
  const prior=matchesFor(r)[0]
  if(prior&&(r[3]!==prior.rows[0][3]||r[4]!==prior.rows[0][4]))questions.push('The printed ranges for '+r[0]+' differ between visits. Can these results be compared?')
  }
- if(!questions.length)questions.push('What was the reason for checking '+report.rows[0][0]+'?')
+ if(!questions.length)questions.push(askAbout(report.rows[0]))
  return [...questions.slice(0,5),'Should I bring any earlier reports or arrange follow-up tests?']
 }
 function add(id,tag,text,cls=''){
@@ -229,7 +291,7 @@ async function localRead(kind){
  }
  const [reader,pdf]=await Promise.all([import('./reader.mjs'),import('./pdf.mjs')])
  pdf.GlobalWorkerOptions.workerSrc=new URL('./pdf.worker.mjs',location.href).href
- const result=await reader.readFile(file,pdf)
+ const result=await reader.readFile(file,pdf,text=>$('status').textContent=text)
  $('status').textContent=''
  review(result,date,file)
  }catch(e){$('status').textContent=/^Select |^Choose |^Photo processing|^No text|^No supported|^Separate |^Split /.test(e.message)?e.message:'Cannot read this document locally. Try the hosted app, cloud reader or manual entry.'}
@@ -250,6 +312,9 @@ function position(r){
 }
 function results(onlyOutside){
  outsideOnly=onlyOutside
+ overview()
+ $('questions').replaceChildren()
+ for(const q of questionList(current))addChoice($('questions'),q)
  $('langBox').hidden=!!current.rx
  const covered=current.rows.filter(r=>gloss(r[0])).length
  $('coverage').textContent=covered+' of '+current.rows.length+' terms explained. '+(covered<current.rows.length?'Other tests show range comparisons only.':'')
@@ -279,9 +344,13 @@ function results(onlyOutside){
  const trend=historyRows.length>1?'<table class="trend"><caption>Previous results · '+u+'</caption><tr><th>Date</th><th>Result</th><th>Lab range</th></tr>'+historyRows.map(p=>'<tr><td>'+escapeHTML(dayLabel(p.date))+'</td><td>'+escapeHTML(p.rows[0][1])+'</td><td>'+escapeHTML(p.rows[0][3])+' – '+escapeHTML(p.rows[0][4])+'</td></tr>').join('')+'</table>':'' 
  line.innerHTML='<summary><div class="row">'+(typeof icon==='string'?icon:'<span class="ico"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6M9 17h4"/></svg></span>')+'<div><div class="test">'+n+'</div><strong class="number">'+v+' <small>'+u+'</small></strong></div></div><div class="range"><div class="gauge" aria-hidden="true"><i style="left:'+position(r)+'%"></i></div><small>Lab range '+l+' – '+h+'</small></div><span class="pill '+status+'">'+({Below:'↓ Below',Within:'✓ Within',Above:'↑ Above'})[status]+'</span><span class="chev"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="answer"><p>'+escapeHTML(describe(r)[language])+'</p><p>'+escapeHTML(prev||(previous?'No matching test and unit at the previous visit.':'No earlier report available.'))+'</p>'+trend+source+'</div>'
  const tip=gloss(r[0],language)
+ if(!tip)line.querySelector?.('.answer')?.append({en:'Only the range was compared. No definition is available.',kn:'ಮಿತಿಯನ್ನು ಮಾತ್ರ ಹೋಲಿಸಲಾಗಿದೆ. ವಿವರಣೆ ಲಭ್ಯವಿಲ್ಲ.',hi:'केवल सीमा से तुलना की गई है। परिभाषा उपलब्ध नहीं है।'}[language])
+ const answer=line.querySelector?.('.answer')
+ if(answer)addChoice(answer,askAbout(r))
  line.lang=language
  if(tip){const el=document.createElement('p');el.className='insight';el.textContent=tip;el.lang=language;line.after?.(el)}
  }
+ updateChoices()
 }
 $('outside').onclick=()=>results(true);$('all').onclick=()=>results(false)
 function show(report){
@@ -295,7 +364,7 @@ function show(report){
  $('summary').textContent=(report.sample?'Sample · ':'Checked import · ')+dayLabel(report.date)
  for(const id of ['history','fullHistory','questions'])$(id).replaceChildren()
  results(false)
- for(const q of questionList(report))add('questions','p',q)
+
   const all=[...imported,...examples].sort((a,b)=>b.date.localeCompare(a.date))
  for(const id of ['history','fullHistory']){
  for(const p of (id==='history'?[current,...all.filter(x=>x!==current&&x.sample===current.sample)].slice(0,3):all)){
@@ -371,9 +440,9 @@ function review(result,date,file){
  }
  $('raw').textContent=result.raw||''
  $('transcript').hidden=!result.ocr
- $('partial').hidden=!result.partial&&result.kind!=='text'
- $('partial').textContent=result.kind==='text'?'No complete rows found. For lab reports, add missing rows below using the original. For prescriptions, discard this draft.':'Some lines or pages could not be read. Check every row against the original.'
- draft={date,rows:result.rows,rx:result.kind==='rx'}
+ $('partial').hidden=!result.conflict&&!result.partial&&result.kind!=='text'
+ $('partial').textContent=result.conflict?'Two readings disagreed. Fill the blank fields from the original document. The transcript below shows only the first reading.':result.kind==='text'?'No complete rows found. For lab reports, add missing rows below using the original. For prescriptions, discard this draft.':'Some lines or pages could not be read. Check every row against the original.'
+ draft={date,partial:!!(result.partial||result.ocr),rows:result.rows,rx:result.kind==='rx'}
  $('rxNotes').hidden=!draft.rx;$('appendRow').hidden=draft.rx
  $('accept').hidden=draft.rx||result.kind==='text'
  for(const r of draft.rows){
@@ -399,7 +468,7 @@ $('accept').onclick=()=>{
  if(duplicate.length)throw Error('This date already has '+duplicate.map(r=>r[0]).join(', ')+'. Remove repeated rows or check the date.')
  if(existing.rows.length+draft.rows.length>30)throw Error('The combined visit would exceed 30 results.')
  if(!confirm('Add these results to the existing visit for '+draft.date+'? Only combine reports from the same fictional person.'))return
- existing.rows.push(...draft.rows);existing.dirty=true;show(existing);$('review').close();return
+ existing.partial||=draft.partial;existing.rows.push(...draft.rows);existing.dirty=true;show(existing);$('review').close();return
  }
  draft.dirty=true;imported.push(draft);show(draft);$('review').close()
  }catch(e){$('error').textContent=e.message}
@@ -462,6 +531,7 @@ function insertItem(report,type,value,day=''){
  return true
 }
 function refreshPlan(){
+ updateChoices()
  const all=[...current.notes,...current.tasks]
  $('progress').textContent=all.filter(x=>x.done).length+' / '+all.length+' done'
  $('scope').textContent=(current.sample?'Sample':'Imported')+' · '+current.date+' · Edits stay in this tab until you save or download.'
@@ -484,6 +554,28 @@ function refreshPlan(){
  download(calendar(item.day,item.uid,new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z'),'text/calendar','follow-up.ics')
  })
  action('Remove',()=>{current[type]=current[type].filter(x=>x!==item);dirty();refreshPlan()})
+ if(type==='notes'){
+  if(item.answer){
+   const reply=document.createElement('p');reply.className='reply'
+   reply.textContent='Your record of the answer · '+item.answer
+   line.append(reply)
+  }
+  action(item.answer?'Edit answer':'Record answer',()=>{
+   if(line.querySelector('textarea'))return
+   const input=document.createElement('textarea')
+   input.maxLength=500;input.value=item.answer||''
+   input.setAttribute('aria-label','Answer from your clinician')
+   input.placeholder='After the visit, write what the clinician told you.'
+   line.append(input)
+   action('Keep answer',()=>{
+    if(input.value.trim())item.answer=input.value.trim()
+    else delete item.answer
+    dirty();refreshPlan()
+   })
+   action('Cancel',refreshPlan)
+   input.focus()
+  })
+ }
  line.append(controls)
  }
  }
@@ -512,10 +604,11 @@ for(const [form,field,type] of [['noteForm','note','notes'],['taskForm','task','
  }
 }
 $('downloadNotes').onclick=()=>{
- const lines=['MediTalk | Fictional demo | '+current.date,current.sample?'Sample':'Manually checked import','Educational summary only. Refer to the original document.','',...current.rows.map(r=>current.rx?'Fictional example: '+r.join(' / '):describe(r)[language]+' '+comparison(r,matchesFor(r)[0])),'','Questions',...Array.from($('questions').children,q=>q.textContent)]
+ const lines=['MediTalk | Fictional demo | '+current.date,current.sample?'Sample':'Manually checked import','Educational summary only. Refer to the original document.','',...current.rows.map(r=>current.rx?'Fictional example: '+r.join(' / '):describe(r)[language]+' '+comparison(r,matchesFor(r)[0])),'','Questions',...questionList(current)]
+ if(current.partial)lines.splice(3,0,words[language][4])
  for(const type of ['notes','tasks']){
  lines.push('',type==='tasks'?'Follow-ups':'Personal notes')
- for(const item of current[type])lines.push((item.done?'[x] ':'[ ] ')+item.day+' '+item.text)
+ for(const item of current[type])lines.push((item.done?'[x] ':'[ ] ')+item.day+' '+item.text+(item.answer?'\nYour record of the answer · '+item.answer:''))
  }
  if(current.meds.length)lines.push('','Manual reminders',...current.meds.map(medLabel))
  download(lines.join('\n'),'text/plain;charset=utf-8','visit-'+current.date+'.txt')
@@ -558,6 +651,7 @@ $('medForm').onsubmit=e=>{
 }
 function handoutText(report,options){
  const lines=[]
+ if(options.results&&!report.rx&&report.partial)lines.push(words[language][4])
  if(options.results&&!report.rx)lines.push(...report.rows.map(r=>describe(r)[language]))
  if(options.tasks)lines.push(...report.tasks.filter(t=>!t.done).map(t=>'Follow-up · '+t.day+' · '+t.text))
  if(options.meds)lines.push(...report.meds.map(m=>'Manual reminder · '+medLabel(m)))
@@ -585,7 +679,7 @@ function editRow(r){
  const line=add('fields','div','','edit')
  r.forEach((v,i)=>{
  const label=document.createElement('label');label.textContent=['Test','Result','Unit','Low','High'][i]
- const inp=document.createElement('input');inp.value=v;inp.oninput=()=>r[i]=inp.value.trim()
+ const inp=document.createElement('input');inp.value=v;if(!v){inp.placeholder='Check original';inp.style.borderColor='#ae6200'};inp.oninput=()=>r[i]=inp.value.trim()
  label.append(inp);line.append(label)
  })
  const remove=document.createElement('button');remove.textContent='Remove';remove.className='flat'
@@ -608,18 +702,19 @@ function expire(){
  message('Session expired. Sign in again with the same account.')
 }
 $('cloudLogin').onclick=()=>{fromUpload=true;page('accountPage');$('email').focus()}
-function checkedVisit({date,rows,notes=[],tasks=[],meds=[]}){
+function checkedVisit({date,rows,partial,notes=[],tasks=[],meds=[]}){
  const iso=d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)&&new Date(d).toISOString().slice(0,10)===d
  if(!iso(date)||!Array.isArray(rows)||!rows.every(r=>Array.isArray(r)&&r.every(v=>typeof v==='string')))throw Error('Invalid lab data.')
  validate(rows)
  function items(list,task){
  if(!Array.isArray(list)||list.length>100)throw Error('Invalid list.')
- return list.map(({text,day,done})=>{
+ return list.map(({text,day,done,answer})=>{
  if(typeof text!=='string'||!text.trim()||text.length>(task?100:240)||typeof done!=='boolean'||(task?(!iso(day)||day<date):day!==''))throw Error('Invalid notebook entry.')
- return {text,day,done}
+ if(answer!==undefined&&(task||typeof answer!=='string'||answer.length>500))throw Error('Invalid answer.')
+ return {text,day,done,...(answer?{answer}:{})}
  })
  }
- return {date,rows,notes:items(notes,false),tasks:items(tasks,true),meds:checkedMeds(meds,date)}
+ return {date,rows,...(partial===true?{partial:true}:{}),notes:items(notes,false),tasks:items(tasks,true),meds:checkedMeds(meds,date)}
 }
 function snapshot(){
  if(!imported.includes(current)||current.rx)throw Error('Open an imported lab visit first. Samples cannot be saved.')

@@ -5,7 +5,7 @@ import handler from './api/read.mjs'
 const src=readFileSync('index.html','utf8').split('<script>')[1].split('</script>')[0]
 const elements={}
 const context=new Proxy({},{get:()=>()=>{}})
-function element(){return {hidden:true,classList:{toggle(){}},getContext:()=>context,append(){},replaceChildren(){},close(){},showModal(){},value:''}}
+function element(){return {dataset:{},hidden:true,classList:{toggle(){}},getContext:()=>context,append(){},replaceChildren(){},close(){},showModal(){},value:''}}
 const env={crypto,AbortSignal,window:{},document:{getElementById:id=>elements[id]??=element(),createElement:element},cancelAnimationFrame(){},assert}
 vm.runInNewContext(src+`
 assert.equal(describe(examples[0].rows[0]).label,'Below')
@@ -54,7 +54,15 @@ current.notes=[{text:'Private note',day:'',done:false}]
 assert.ok(!handoutText(current,{meds:true}).includes('Private note'))
 assert.equal(handoutText(current,{}),'')
 assert.equal(snapshot().meds.length,1)
+current.partial=true
+current.notes[0].answer='Private answer'
 const snap=snapshot()
+assert.equal(checkedVisit(snap).partial,true)
+assert.equal(checkedVisit(snap).notes[0].answer,'Private answer')
+assert.throws(()=>checkedVisit({...snap,notes:[{...snap.notes[0],answer:42}]}))
+assert.ok(!handoutText(current,{results:true,meds:true}).includes('Private answer'))
+assert.match(askAbout(row),/what this test measures/)
+
 const records=[{report:snap,visit_date:snap.date,revision:'abcdeabc-1234-1234-1234-abcdef123456'}]
 assert.throws(()=>mergeVisits(records,imported))
 assert.equal(mergeVisits(records,[]).length,1)
@@ -130,3 +138,9 @@ assert.equal(printedDraft('Creatinine\nICD-10: R94.4\nMethod: ISE\n148 mmol/L 13
 assert.equal(printedDraft('Medicine Strength Directions Duration\n'+wrappedLab).kind,'text')
 assert.deepEqual(printedDraft('Test Result Unit Reference range\nCalcium 9.4 mg/dL 8.6-10.2 NORMAL').rows,[['Calcium','9.4','mg/dL','8.6','10.2']])
 console.log('Split lab rows, status flags and incomplete data checks passed')
+const {compareReads}=await import('./reader.mjs')
+const decimal={kind:'lab',rows:[['Calcium','9.4','mg/dL','8.6','10.2']]}
+const lostDot={kind:'lab',rows:[['Calcium','94','mg/dL','8.6','10.2']]}
+assert.deepEqual(compareReads(lostDot,decimal).rows,[['Calcium','','mg/dL','8.6','10.2']])
+assert.ok(compareReads(decimal,undefined).conflict)
+assert.equal(compareReads(decimal,decimal).conflict,false)

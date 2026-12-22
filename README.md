@@ -16,14 +16,20 @@ The supplied lower and upper bounds are inclusive. The lookup covers 21 CBC and 
 ## Local PDF reader
 Run npm install and npm run build with Node 22.13+ or 24. Serve public over HTTP. For example, use python -m http.server 8080 --directory public. Vercel also serves api/config and api/read. Never serve the whole development directory.
 
-PDF.js runs locally in the browser. It groups text at nearby vertical positions, sorts each row by horizontal coordinates and recognises specific header and column patterns. Unsupported lines can be missed. The text-PDF path does not use OCR. Scans, narrative documents, variable columns, one-sided limits and mixed documents are outside its reliable scope. The browser sends a document to the cloud only after the cloud option and confirmation. The demo PDFs are generated examples, not a medical benchmark.
+PDF.js runs locally in the browser. It groups text at nearby vertical positions, sorts each row by horizontal coordinates and recognises specific header and column patterns. Unsupported lines can be missed. PDF pages with no extracted lines are rendered at 2200 and 2600 pixels along their longest edge and processed sequentially by one English OCR worker per file. A scan with a selectable header may skip this fallback. Narrative documents, variable columns, one-sided limits and mixed documents remain unreliable. Check every page against the original. The browser sends a document to the cloud only after the cloud option and confirmation. The demo PDFs are generated examples, not a medical benchmark.
+
+## Report review and visit notes
+
+The overview groups checked values using the interval printed on each row. Both endpoints count as within range. It never infers the cause or urgency of a result. Questions are generated from fixed wording and the confirmed values. The first suggestion follows report order, not clinical priority. English, Kannada and Hindi summaries use a fixed glossary. The app interface remains partly English.
+
+Use Add to visit, then Record answer in the visit notebook. Keep answer updates the current tab. Save the visit or download an offline backup before leaving. Answers appear in personal summaries and backups. They are excluded from the selective caregiver handout.
 
 ## Reminders and handout
 Create a local-time daily event manually from a confirmed fictional schedule. Check the calendar import before relying on an alert. Reminders cannot be generated from recognised prescriptions. The caregiver handout is a selective, unencrypted export, with no shared account access or revocation. Personal notes are omitted. Review before sharing. The shared report and visit backups are for fictional data only.
 
 ## Local printed-image reader
 
-Choose a report date, select a fictional JPG or PNG under 3 MB, then use Read on device. The browser loads the OCR worker, WebAssembly and English language data from the same deployment. It adjusts size and contrast and recognises printed English text using Tesseract.js. A table with recognised lab headers and two numeric bounds can become a draft. Unrecognised layouts show a transcript for manual checking. No image is sent to the cloud by this workflow. It does not recognise handwriting reliably. Keep the image upright and check the original even when the table appears complete.
+Choose a report date, select a fictional JPG or PNG under 3 MB, then use Read on device. The browser loads the OCR worker, WebAssembly and English language data from the same deployment. It adjusts size and contrast and recognises printed English text using Tesseract.js. For supported lab drafts, a second OCR pass uses a different scale. When an exact test name cannot be matched uniquely or field readings differ, affected fields are left blank. Both reads can still make the same mistake. A table with recognised lab headers and two numeric bounds can become a draft. Unrecognised layouts show a transcript for manual checking. No image is sent to the cloud by this workflow. It does not recognise handwriting reliably. Keep the image upright and check the original even when the table appears complete.
 
 ## Optional cloud reader
 Import this repository into Vercel with the Other preset, root directory and the included vercel.json. Set server-only environment variables before deploying.

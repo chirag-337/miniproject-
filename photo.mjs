@@ -1,4 +1,4 @@
-import {parsePages} from './reader.mjs'
+import {parsePages,compareReads} from './reader.mjs'
 
 const folder=new URL('./ocr/',import.meta.url).href
 let moduleReady
@@ -31,17 +31,39 @@ export async function photo(file,update){
  g.fillStyle='white';g.fillRect(0,0,canvas.width,canvas.height)
  g.filter='grayscale(100%) contrast(115%)'
  g.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close()
- const T=await loadEngine()
- let worker,timer
+ const reader=ocrSession()
  try{
-  const pipeline=async()=>{
-   worker=await T.createWorker('eng',1,{workerPath:folder+'worker.min.js',workerBlobURL:false,corePath:folder.slice(0,-1),langPath:folder.slice(0,-1),cacheMethod:'none',logger:e=>{
-    if(e.status==='recognizing text')update('Reading printed text · '+Math.round(100*e.progress)+'%')
-   }})
-   await worker.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'})
-   const {data}=await worker.recognize(canvas)
-   return printedDraft(data.text)
-  }
-  return await Promise.race([pipeline(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Photo processing timed out. Crop the image and try again.')),65000)})])
- }finally{clearTimeout(timer);await worker?.terminate()}
+  const first=printedDraft(await reader.read(canvas,t=>update('1/2 · '+t)))
+  if(first.kind!=='lab')return first
+  const copy=document.createElement('canvas')
+  copy.width=Math.ceil(canvas.width*.85);copy.height=Math.ceil(canvas.height*.85)
+  copy.getContext('2d').drawImage(canvas,0,0,copy.width,copy.height)
+  const second=printedDraft(await reader.read(copy,t=>update('2/2 · '+t)))
+  return compareReads(first,second)
+ }
+ finally{reader.close()}
+}
+export function ocrSession(){
+ let worker,closed=false,notify
+ return {
+  async read(canvas,update){
+   notify=update
+   let timer
+   async function run(){
+    if(!worker){
+     const T=await loadEngine()
+     if(closed)return ''
+     worker=await T.createWorker('eng',1,{workerPath:folder+'worker.min.js',workerBlobURL:false,corePath:folder.slice(0,-1),langPath:folder.slice(0,-1),cacheMethod:'none',logger:e=>{
+      if(e.status==='recognizing text')notify('Reading printed text · '+Math.round(100*e.progress)+'%')
+     }})
+     if(closed){await worker.terminate();return ''}
+     await worker.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'})
+    }
+    return (await worker.recognize(canvas)).data.text
+   }
+   try{return await Promise.race([run(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Photo processing timed out. Try a smaller scan.')),65000)})])}
+   finally{clearTimeout(timer)}
+  },
+  close(){closed=true;worker?.terminate()}
+ }
 }
