@@ -61,14 +61,14 @@ function reviewImage(url){
 const rowUndo=new WeakMap()
 function correctVisit(){
  if(!imported.includes(current)||current.rx||recording||busy)return
- review({kind:'lab',rows:current.rows.map(row=>row.slice()),editing:current},current.date)
+ review({kind:'lab',rows:current.rows.map(copyLabRow),editing:current},current.date)
 }
 function applyEdits(target,rows){
  if(!imported.includes(target)||target!==current||target.rx)throw Error('Reopen this visit before editing.')
  validate(rows)
  if(JSON.stringify(rows)===JSON.stringify(target.rows))return
  rowUndo.set(target,{rows:target.rows,corrected:!!target.corrected})
- target.rows=rows.map(r=>r.slice())
+ target.rows=rows.map(copyLabRow)
  target.corrected=true;target.dirty=true
 }
 $('correct').onclick=correctVisit
@@ -80,6 +80,10 @@ $('undo').onclick=()=>{
  show(current)
 }
 function review(result,date,file){
+ if(result.kind==='lab'&&!result.editing)result.rows.forEach((r,i)=>{
+  const source=result.pasted?'Pasted text':result.csv?'CSV':result.cloud?'Cloud AI':result.ocr?'Local reader with OCR':file?'PDF':'Manual entry'
+  rememberLabRow(r,source,result.evidence?.[i])
+ })
  if(recording||$('review').open)return
  stop();$('fields').replaceChildren();$('error').textContent=''
  if(file){
@@ -167,7 +171,7 @@ $('csv').onchange=async()=>{
  try{
  const file=$('csv').files[0];if(!file)return
  if(file.size>32768)throw Error('CSV exceeds 32 KB.')
- const date=visit();review({kind:'lab',rows:parseCSV(await file.text())},date)
+ const date=visit();review({kind:'lab',csv:true,rows:parseCSV(await file.text())},date)
  }catch(e){$('status').textContent=e.message}
  finally{$('csv').value=''}
 }
@@ -202,7 +206,7 @@ $('read').onclick=async()=>{
  if(response.status===401){expire();throw Error('Session expired. Sign in again to continue.')}
  if(!response.ok)throw Error(result.error||'Could not extract a draft. Please retry.')
  signal.throwIfAborted();finishRead()
- $('status').textContent='';review({...result,partial:true},date,file)
+ $('status').textContent='';review({...result,cloud:true,partial:true},date,file)
  }catch(e){
  $('status').textContent=activeRead?.signal.aborted?'Request stopped. Nothing added.':e.name==='TimeoutError'?'The cloud reader timed out. Please check the original.':e.message
  $('localRetry').hidden=!sent||$('cloudBox').hidden

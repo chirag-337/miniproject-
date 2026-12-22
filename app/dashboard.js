@@ -28,6 +28,9 @@ function results(onlyOutside){
  overview()
  $('questions').replaceChildren()
  for(const q of questionList(current))addChoice($('questions'),q)
+ $('briefBar').hidden=!!current.rx
+ $('explainReport').textContent=briefWords[language].report
+ $('planScenes').textContent=briefWords[language].script
  $('langBox').hidden=!!current.rx
  const covered=current.rows.filter(r=>gloss(r[0])).length
  $('coverage').textContent=covered+' / '+current.rows.length+' '+t.coverage+'. '+(covered<current.rows.length?t.unknown:'')
@@ -53,13 +56,16 @@ function results(onlyOutside){
  const historyRows=matchesFor(r)
  const prev=comparison(r,historyRows[0],language)
  const def=dictionary.get(canonical(r[0]))
- const source=def?'<a target="_blank" rel="noreferrer" href="https://medlineplus.gov/lab-tests/'+(def.group==='cbc'?'complete-blood-count-cbc':def.group==='cmp'?'comprehensive-metabolic-panel-cmp':def.group)+'/">'+t.reference+' · MedlinePlus ↗</a>':''
+ const source=def?'<a target="_blank" rel="noreferrer" href="'+labReference(r[0])+'">'+t.reference+' · MedlinePlus ↗</a>':''
  const trend=historyRows.length?'<table class="trend"><caption>'+t.history+' · '+u+'</caption><tr><th>'+t.day+'</th><th>'+t.value+'</th><th>'+t.range+'</th></tr>'+[{date:current.date,rows:[r]},...historyRows].map(p=>'<tr><td>'+escapeHTML(dayLabel(p.date))+'</td><td>'+escapeHTML(p.rows[0][1])+'</td><td>'+escapeHTML(printedRange(p.rows[0]))+'</td></tr>').join('')+'</table>':'' 
  line.innerHTML='<summary><div class="row">'+(typeof icon==='string'?icon:'<span class="ico"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6M9 17h4"/></svg></span>')+'<div><div class="test">'+n+'</div><strong class="number">'+v+' <small>'+u+'</small></strong></div></div><div class="range">'+(singleLimit(r)?'<b>'+t.limit+'</b>':'<div class="gauge" aria-hidden="true"><i style="left:'+position(r)+'%"></i></div>')+'<small>'+(singleLimit(r)?'':t.range+' ')+escapeHTML(printedRange(r))+'</small></div><span class="pill '+status+'">'+t.labels[status]+'</span><span class="chev"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="answer"><p>'+escapeHTML(describe(r)[language])+'</p><p>'+escapeHTML(prev||(previous?t.noUnit:t.noPrior))+'</p>'+trend+source+'</div>'
  const tip=gloss(r[0],language)
  if(!tip)line.querySelector?.('.answer')?.append({en:'Only the range was compared. No definition is available.',kn:'ಮಿತಿಯನ್ನು ಮಾತ್ರ ಹೋಲಿಸಲಾಗಿದೆ. ವಿವರಣೆ ಲಭ್ಯವಿಲ್ಲ.',hi:'केवल सीमा से तुलना की गई है। परिभाषा उपलब्ध नहीं है।'}[language])
  const answer=line.querySelector?.('.answer')
  if(answer){
+  const inspect=document.createElement('button')
+  inspect.className='secondary noPrint';inspect.textContent=briefWords[language].source
+  inspect.onclick=()=>openEvidence(r);answer.append(inspect)
   addChoice(answer,askAbout(r))
   const listen=document.createElement('button')
   listen.className='flat noPrint listen'

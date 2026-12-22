@@ -44,3 +44,10 @@ A patient may see a result, a unit and a reference limit on the same line and st
 - The glossary covers 32 entries with aliases. Clinical validation, translation review, handwriting performance and patient comprehension require separate studies.
 - The automated browser test uses mock authentication and a simulated provider outage. A real email, save, reload and signed-in cloud extraction test is still required.
 - Run the commands in [README](README.md) and [QA results](qa/RESULTS.md) before claiming a test passed on a new version.
+
+## Optional panel demonstration
+
+1. Import a fictional table and expand a result. Choose **Check source** to show the extracted line. Use **Correct values** to simulate fixing a reading. Reopen **Check source**, then undo the simulation.
+2. Switch to Kannada and open **Explain my report**. Point out the value, printed limits and previous reading when present. Show a test outside the glossary to demonstrate what is withheld.
+3. Open **Video script**. Match one scene ID to its facts in the JSON. Open the subtitle file to show estimated timing. The app plans the narration locally using the checked data and fixed language templates. Rendering is separate.
+4. Mark one fictional reminder date, download full history and restore in a fresh tab. Compare the retained checkmark with the absent source excerpt. Explain the privacy tradeoff.

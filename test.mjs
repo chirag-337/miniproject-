@@ -50,6 +50,35 @@ assert.equal(serial.length,1)
 assert.equal(serial[0].length,2)
 assert.equal(serial[0][0].date,'2026-07-01')
 assert.doesNotMatch(chartMarkup(serial[0]),/NaN|undefined/)
+const original=current
+for(const lang of ['en','kn','hi']){
+ language=lang
+ const plan=reportPlan()
+ checkPlan(plan)
+ assert.equal(plan.facts.length,3)
+ assert.ok(plan.facts.every(f=>f.baseline&&f.reference))
+ assert.equal(plan.scenes[1].ids[0],'R1')
+ assert.ok(briefText(plan).includes('11.2 g/dL'))
+ assert.ok(subtitles(plan).includes(clock(plan.seconds)+',000'))
+ assert.ok(!JSON.stringify(plan).includes('undefined'))
+ plan.scenes[1].narration='tampered'
+ assert.throws(()=>checkPlan(plan),/changed/)
+}
+language='en'
+current={sample:true,date:'2026-08-01',rows:[['Hb','10','g/L','9','11'],edgeRow],partial:true}
+const mixed=reportPlan()
+assert.equal(mixed.facts[0].baseline,null)
+assert.equal(mixed.facts[0].skipped.unit,'g/dL')
+assert.equal(mixed.scenes[1].visual,'limit')
+assert.equal(mixed.facts[1].status,'Outside')
+rememberLabRow(current.rows[0],'PDF',{excerpt:'PRIVATE'})
+const copied=copyLabRow(current.rows[0]);copied[1]='12'
+assert.equal(labOrigins.get(copied).draft[1],'10')
+assert.ok(!JSON.stringify(reportPlan()).includes('PRIVATE'))
+current.rows[0]=copied
+assert.throws(()=>checkPlan(mixed))
+current=examples[2];assert.throws(()=>reportPlan())
+current=original
 const row=parseCSV('test,value,unit,low,high\\nA,2,U,2,5')[0]
 assert.equal(describe(row).label,'Within')
 assert.throws(()=>validate([row,row]))
@@ -102,6 +131,8 @@ assert.match(describe(row).kn,/2 U/)
 const reminder={name:'Fictional',day:'2026-02-01',time:'09:15',days:7,id:crypto.randomUUID()}
 assert.throws(()=>checkedMeds([{...reminder,time:'26:89'}],current.date))
 assert.throws(()=>checkedMeds([{...reminder,days:0}],current.date))
+assert.equal(reminderDay('2028-02-28',1),'2028-02-29')
+for(const completed of [[1,1],[7],[-1],[0.5],'all'])assert.throws(()=>checkedMeds([{...reminder,completed}],current.date))
 assert.match(medCalendar(reminder),/COUNT=7/)
 assert.ok(!medCalendar(reminder).includes('Fictional'))
 current.meds=[reminder]
@@ -240,3 +271,11 @@ for(const lang of ['en','hi','kn']){
  const closed=lesson(['Example','4','U','4','5'],lang,'4 – 5',true,'Example')
  assert.deepEqual(closed.questions[0].options,['4 U','5 U'])
 }
+const {parsePages}=await import('./reader.mjs')
+const splitEvidence=parsePages([[['Cover']],[
+ ['Creatinine'],['ICD-10: R94.4 0.9 mg/dL 0.6'],['- 1.2 NORMAL'],
+ ['Sodium (Na)'],['ICD-10: E87.1 148'],['mmol/L 136 - 145 HIGH']
+]])
+assert.deepEqual(splitEvidence.rows,[['Creatinine','0.9','mg/dL','0.6','1.2'],['Sodium (Na)','148','mmol/L','136','145']])
+assert.deepEqual(splitEvidence.evidence[1],{page:2,line:4,excerpt:'Sodium (Na) ICD-10: E87.1 148 mmol/L 136 - 145 HIGH'})
+console.log('Multiline evidence, planner integrity and reminder validation passed')

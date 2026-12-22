@@ -129,6 +129,14 @@ for(const [form,field,type] of [['noteForm','note','notes'],['taskForm','task','
 }
 $('downloadNotes').onclick=()=>{
  const lines=['MediTalk | Fictional demo | '+current.date,current.sample?'Sample':'Manually checked import','Educational summary only. Refer to the original document.','',...current.rows.map(r=>current.rx?'Fictional example: '+r.join(' / '):describe(r)[language]+' '+comparison(r,matchesFor(r)[0],language)),'','Questions',...questionList(current)]
+ if(!current.rx){
+ lines.push('','Report references')
+ for(const r of current.rows){
+  const e=labOrigins.get(r)?.evidence
+  const {other}=relatedResult(r)
+  lines.push([r[0],e?'Page '+e.page+' · Extracted line '+e.line:'',labReference(r[0])||briefWords[language].missing,other?other.date+' · '+other.unit+' · '+briefWords[language].unit:''].filter(Boolean).join(' · '))
+ }
+ }
  if(current.corrected)lines.splice(3,0,'Corrected values. Saved questions may refer to an earlier reading.')
  if(current.partial)lines.splice(3,0,words[language][4])
  for(const type of ['notes','tasks']){
@@ -141,16 +149,45 @@ $('downloadNotes').onclick=()=>{
 $('unclear').onclick=()=>review({kind:'rx',rows:[['Demo A','?','Morning','?'],['?','?','?','?']]},examples[2].date)
 function checkedMeds(items,date){
  if(!Array.isArray(items)||items.length>24)throw Error('Use up to 24 reminders.')
- return items.map(({name,day,time,days,id})=>{
+ return items.map(({name,day,time,days,id,completed=[]})=>{
  if(typeof name!=='string'||!name.trim()||name.length>64||typeof day!=='string'||!/^\d{4}-\d\d-\d\d$/.test(day)||day<date||new Date(day).toISOString().slice(0,10)!==day||
  typeof time!=='string'||!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)||!Number.isInteger(days)||days<1||days>90||typeof id!=='string'||!/^[a-f0-9-]{36}$/.test(id))throw Error('Check the reminder date, time and duration.')
- return {name:name.trim(),day,time,days,id}
+ if(!Array.isArray(completed)||completed.length>days||new Set(completed).size!==completed.length||completed.some(i=>!Number.isInteger(i)||i<0||i>=days)||reminderDay(day,days-1).startsWith('+'))throw Error('Check the daily reminder log.')
+ return {name:name.trim(),day,time,days,id,completed:completed.slice().sort((a,b)=>a-b)}
  })
 }
 function medCalendar(m,now=new Date()){
  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//MediTalk//Reminder//EN','BEGIN:VEVENT','UID:'+m.id+'@meditalk.local','DTSTAMP:'+now.toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART:'+m.day.replaceAll('-','')+'T'+m.time.replace(':','')+'00','DURATION:PT5M','RRULE:FREQ=DAILY;COUNT='+m.days,'SUMMARY:Private reminder','CLASS:PRIVATE','BEGIN:VALARM','TRIGGER:PT0S','ACTION:DISPLAY','DESCRIPTION:Private reminder','END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n')
 }
 function medLabel(m){return m.name+' · '+m.day+' · '+m.time+' daily for '+m.days+' day'+(m.days===1?'':'s')}
+function reminderDay(day,offset){
+ const d=new Date(day+'T00:00:00Z')
+ d.setUTCDate(d.getUTCDate()+offset)
+ return d.toISOString().slice(0,10)
+}
+function reminderLog(m){
+ const log=document.createElement('details'),label=document.createElement('summary')
+ log.className='reminderLog'
+ log.append(label)
+ m.completed??=[]
+ function update(){label.textContent=m.completed.length+' / '+m.days+' days checked · Ends '+reminderDay(m.day,m.days-1)}
+ update()
+ log.ontoggle=()=>{
+  if(!log.open||log.childElementCount>1)return
+  for(let i=0;i<m.days;i++){
+   const line=document.createElement('label'),input=document.createElement('input')
+   input.type='checkbox';input.checked=m.completed.includes(i)
+   input.onchange=()=>{
+    if(input.checked)m.completed.push(i)
+    else m.completed=m.completed.filter(n=>n!==i)
+    update();dirty()
+   }
+   line.append(input,' '+reminderDay(m.day,i)+' · '+m.time)
+   log.append(line)
+  }
+ }
+ return log
+}
 function renderMeds(){
  planStats()
  $('medList').replaceChildren()
@@ -162,7 +199,7 @@ function renderMeds(){
  btn.onclick=()=>{if(title==='Remove'){current.meds=current.meds.filter(x=>x!==m);renderMeds();dirty()}else download(medCalendar(m),'text/calendar','private-reminder.ics')}
  controls.append(btn)
  }
- box.append(controls)
+ box.append(reminderLog(m),controls)
  }
 }
 $('medForm').onsubmit=e=>{
@@ -214,7 +251,7 @@ function editRow(r){
 }
 $('appendRow').onclick=()=>{
  if(!draft||draft.rx||draft.rows.length>=30){$('error').textContent='Maximum 30 rows.';return}
- const r=['','','','',''];draft.rows.push(r);editRow(r);reviewCounts();$('accept').hidden=false;$('fields').lastElementChild?.querySelector('input')?.focus()
+ const r=['','','','',''];rememberLabRow(r,'Manual entry');draft.rows.push(r);editRow(r);reviewCounts();$('accept').hidden=false;$('fields').lastElementChild?.querySelector('input')?.focus()
 }
 $('manual').onclick=()=>{
  try{review({kind:'lab',rows:[['','','','','']]},visit())}catch(err){$('status').textContent=err.message}

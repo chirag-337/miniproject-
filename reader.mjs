@@ -61,11 +61,16 @@ function codedRow(lines,i,order){
 }
 export function parsePages(pages){
  let kind='',rows=[],partial=false
- for(const page of pages){
+ const evidence=[]
+ for(const [pageIndex,page] of pages.entries()){
   let schema='',found=0,order='forward'
   const lines=page.map(cells=>cells.join(' ').trim().replace(/\s+/g,' '))
   for(let i=0;i<lines.length;i++){
    const cells=page[i],line=lines[i]
+   const record=(row,end=i)=>{
+    rows.push(row);found++
+    evidence.push({page:pageIndex+1,line:i+1,excerpt:lines.slice(i,end+1).join(' ').slice(0,400)})
+   }
    let type=''
    const heading=labHeader(line)
    if(heading){type='lab';order=heading}
@@ -78,23 +83,23 @@ export function parsePages(pages){
    if(coded){
     if(kind==='rx')throw Error('Separate lab reports and prescriptions before importing.')
     kind=schema='lab'
-    rows.push(coded.row);found++;i=coded.end
+    record(coded.row,coded.end);i=coded.end
     partial=true
     continue
    }
    if(!schema||/^Fictional document for software testing/.test(line))continue
    if(schema==='rx'&&cells.length===4&&cells.every(c=>c.length<=100)){
-    rows.push(cells);found++
+    record(cells)
    }else if(schema==='lab'){
     const row=readLabLine(line,order)
-    if(row){rows.push(row);found++}else partial=true
+    if(row){record(row)}else partial=true
    }else partial=true
   }
   if(!found)partial=true
  }
  if(!rows.length)throw Error('No supported table found. Use cloud extraction or enter values manually.')
  if(rows.length>30)throw Error('Split reports over 30 rows before review.')
- return {kind,rows,partial}
+ return {kind,rows,partial,evidence}
 }
 // These are accepted spellings for OCR, not medical ranges or conversions.
 // Require the reviewer to retype other units, even if two OCR reads agree.

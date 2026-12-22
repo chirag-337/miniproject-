@@ -82,3 +82,18 @@ main{padding:42px 0}.toolbar{margin-bottom:28px}h1,h2,h3,p{margin:0}h1{font-size
 
 #readDialog{width:min(92%,460px)}#readProgress{font-weight:650;color:#11685d}
 #readDialog progress{width:100%;accent-color:#00796e}
+
+#briefBar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:16px 0}
+#briefBar[hidden]{display:none}
+#briefDialog{width:min(680px,94vw);overflow-wrap:anywhere}
+#briefDialog .bar{gap:12px}
+#briefBody{line-height:1.58}
+#briefBody button,.answer .secondary{margin:6px 8px 6px 0}
+#briefBody blockquote,.historyFact{margin:12px 0;padding:12px 16px;border-left:3px solid #08796e;background:#edf8f5}
+#briefBody .sceneTitle{display:block;border-top:1px solid #dce5e3;padding-top:18px;margin:20px 0 8px;color:#095e56}
+#briefBody .fact,#briefBody .revision{padding:10px 6px;border-bottom:1px solid #e1e8e7}
+#briefBody .revision{background:#fff3db;color:#714810;font-weight:600}
+
+.reminderLog{margin:10px 0;max-height:255px;overflow:auto}
+.reminderLog summary{color:#08695e;cursor:pointer;font-weight:600}
+.reminderLog label{display:block;padding:8px 4px}
